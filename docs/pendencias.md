@@ -6,8 +6,8 @@
 ## Perguntas para a pessoa
 
 1. Quer criar a conta no itch.io agora (Fase 0, Tarefa 5) ou mais tarde?
-2. Brainstorming da história, em andamento: como o personagem perdeu as
-   partes do corpo?
+2. Brainstorming da história, em andamento: o que o personagem queria
+   salvar com o pacto?
 
 ## Para testar no navegador
 

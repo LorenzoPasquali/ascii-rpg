@@ -400,7 +400,11 @@ responsável pelo projeto arrastar no editor, sem configuração especial (ver 8
   - Cada parte do boneco (seção 7.5) precisa de duas versões: prótese e
     demoníaca. A armadura cobre a parte, mas alguma marca continua visível.
     **[proposta]**
-- **Em aberto [a definir]**: como ele perdeu as partes e por quê, qual parte
+- **A origem** **[usuário]**: ele mesmo entregou as partes do corpo, num
+  pacto para salvar algo. Deu errado e o mundo escureceu. O jogo é ele
+  consertando o próprio erro, e o jogador descobre isso aos poucos.
+  - Contado por pistas em itens e falas, sem cenas longas. **[proposta]**
+- **Em aberto [a definir]**: o que ele queria salvar com o pacto, qual parte
   cada demônio guarda, e como é o final.
 - A história vira uma fase própria do plano.
 
