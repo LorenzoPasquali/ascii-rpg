@@ -172,7 +172,9 @@ e comparar antes de qualquer outra coisa:
 
 **Critérios para escolher**: parecer com 5.1/5.2; 60 FPS no navegador
 (seção 4); oclusão correta (personagem atrás de árvore some atrás dela);
-ser simples o bastante para o resto do projeto conviver com a técnica.
+ser simples o bastante para o resto do projeto conviver com a técnica;
+e **funcionar sozinho em qualquer peça ou modelo** que o dono do projeto
+arrastar no editor, sem configuração especial (ver 8.1).
 **[proposta: decidir por protótipo, não por opinião]**
 
 ## 6. Câmera e controles
@@ -251,6 +253,14 @@ ser simples o bastante para o resto do projeto conviver com a técnica.
 - Itens caídos aparecem no chão com o nome; pegar com E. **[proposta]**
 - Armas escalam com atributos. Peso, durabilidade e troca rápida de
   armas: **[a definir]** na fase de itens.
+- **Equipamento muda a aparência do personagem.** **[usuário]** Armas e
+  escudos aparecem nas mãos; armaduras aparecem no corpo. O visual de
+  cada armadura é desenhado na fase de itens, mas o **boneco do
+  personagem já nasce na Fase 2 montado em partes trocáveis** (corpo
+  base + cabeça, peito, mãos, pernas, e pontos de encaixe nas mãos),
+  para não precisar refazer modelo, esqueleto e animações depois.
+  (Leitura do Claude da resposta "inicialmente visível, em outra fase
+  fazer o design de itens que devem mudar a aparência".)
 
 ## 8. Mundo e estrutura
 
@@ -267,6 +277,26 @@ ser simples o bastante para o resto do projeto conviver com a técnica.
 - **Atalhos** que voltam para o HUB, como no DS1 (abrir uma porta ou
   descer um elevador que conecta a área de volta). **[proposta]**
 - Regiões depois do primeiro boss: **[a definir]**.
+- **Áreas separadas** **[usuário]**: cada área é uma cena própria. Ao
+  passar de uma área para outra, a tela escurece por ~1 segundo e a
+  próxima carrega. A sensação de mundo conectado vem dos atalhos e de
+  vistas de longe (ex.: ver o HUB lá embaixo). O salvamento guarda em
+  que área o jogador está e o estado de cada área (portas e atalhos
+  abertos, itens pegos, bosses mortos). Descansar faz os inimigos
+  comuns voltarem em todas as áreas.
+
+### 8.1 Quem monta os mapas **[usuário: "os dois"]**
+
+- O **Claude monta** as áreas (cenas da Godot, que são arquivos de texto).
+- O **dono do projeto também pode montar e ajustar** no editor da Godot,
+  arrastando **peças prontas** de um kit (chão, paredes, escadas, pedras,
+  árvores, portas, ponto de descanso, inimigos, itens).
+- Por isso: as peças do kit precisam ser fáceis de encaixar, e o efeito
+  ASCII precisa funcionar sozinho em tudo que for colocado (ver 5.3).
+- Ele pediu para **entender bem como vai funcionar na hora**: quando a
+  montagem de mapas começar (Fase 7), a fase inclui um passo a passo
+  guiado, em linguagem simples, de como abrir uma área no editor, colocar
+  e mover peças, testar e salvar.
 
 ```
                     [ Região 2 ]  ← liberada pelo Boss 1
@@ -324,6 +354,9 @@ ser simples o bastante para o resto do projeto conviver com a técnica.
 | Online | MMO real, online leve (mensagens/fantasmas), solo | **Solo, modo história** **[usuário]** | MMO exigiria servidor 24h, contas, banco de dados e combate decidido pelo servidor (ruim para timing souls). |
 | Câmera | Alta na diagonal, atrás do ombro | **Alta na diagonal** **[usuário]** | ASCII fica legível, é o visual da referência, bem mais simples e cabe num primeiro jogo. Perde a escala de "olhar para cima" para bosses gigantes. |
 | Técnica ASCII | Pós-processo, material por objeto, híbrido | **Decidir no protótipo da Fase 1** **[proposta]** | Ver 5.3. |
+| Mundo | Contínuo (sem carregamento), áreas separadas | **Áreas separadas** **[usuário]** | Contínuo causa travadas na web (exportação single-threaded) e é bem mais difícil. Atalhos e vistas mantêm a sensação de mundo conectado. |
+| Quem monta os mapas | Só o Claude, só o dono, os dois | **Os dois** **[usuário]** | Claude monta; o dono ajusta e cria com peças prontas no editor (8.1). |
+| Aparência do equipamento | Só números, visível | **Visível** **[usuário]** | Boneco em partes trocáveis desde a Fase 2; visuais desenhados na fase de itens. |
 | Plataforma | Navegador desktop, celular, download | **Navegador desktop, só teclado** **[usuário]** | Plano B se a web não aguentar: exportar para download (Windows/Linux/Mac) sem trocar de engine. |
 
 ## 12. Fases (visão geral)
@@ -338,7 +371,7 @@ boss**, depois **itens**, depois **poderes/armas**. **[usuário + proposta]**
    árvore, grama, água, chuva e um boneco andando; escolher a técnica
    (5.3), medir FPS no navegador, escrever o guia de estilo.
 2. **Personagem e câmera**: andar, correr, rolar, stamina, câmera alta,
-   colisões.
+   colisões; boneco montado em partes trocáveis (7.5).
 3. **Combate base**: ataques leve e forte, uma arma em cada mão (armas
    fixas de teste), bloqueio, dano, vida, morte, travar no alvo, boneco
    de treino.
@@ -348,12 +381,15 @@ boss**, depois **itens**, depois **poderes/armas**. **[usuário + proposta]**
    moeda caída na morte, inimigos voltando, salvar no navegador.
 6. **Níveis e atributos**: subir de nível no descanso, Vigor, Fôlego,
    Força, Destreza.
-7. **HUB e caminho principal** (fatia jogável): o HUB e a primeira área
-   do caminho principal, com atalho.
+7. **HUB e caminho principal** (fatia jogável): kit de peças para montar
+   mapas, troca de área com tela escurecendo, o HUB e a primeira área do
+   caminho principal, com atalho; passo a passo guiado de como montar e
+   ajustar mapas no editor (8.1).
 8. **Design do primeiro boss**: arena, padrões de ataque com fases,
    barra de boss, recompensa, liberar a próxima região.
-9. **Itens e equipamento**: armas, escudos, armaduras, itens no chão,
-   inventário, escala com atributos, itens espalhados pelos caminhos.
+9. **Itens e equipamento**: armas, escudos, armaduras (com visual
+   próprio no personagem), itens no chão, inventário, escala com
+   atributos, itens espalhados pelos caminhos.
 10. **Poderes e armas especiais**: magias/habilidades e seus atributos.
 11. **Regiões opcionais**: Pântano, terceiro lugar e Catacumbas.
 12. **Clima e destruição**: relâmpago, árvore que cai e queima (a chuva
@@ -407,7 +443,8 @@ explicado em linguagem simples para o dono do projeto.
 - Escolha da técnica ASCII dentro dos critérios de 5.3.
 - Fonte monoespaçada (licença aberta) e rampa de glifos.
 - Origem dos modelos 3D e animações (pacotes CC0, formas simples, ou
-  Blender), desde que com licença registrada em `CREDITS.md`.
+  Blender), desde que com licença registrada em `CREDITS.md` e que o
+  boneco do jogador permita trocar partes (7.5).
 - Números de balanceamento (dano, custos de stamina, curva de nível).
 - Ferramenta de testes automatizados para a lógica (ex.: GUT ou
   gdUnit4) e como rodar a Godot pela linha de comando para testes e
