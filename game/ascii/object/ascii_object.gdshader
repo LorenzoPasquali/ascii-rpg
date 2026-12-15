@@ -5,6 +5,7 @@ render_mode unshaded, fog_disabled, shadows_disabled;
 
 #include "res://ascii/ascii_common.gdshaderinc"
 #include "res://ascii/ascii_lighting.gdshaderinc"
+#include "res://ascii/player_shadow.gdshaderinc"
 
 // Camada 3 (`reflection_only`): só a câmera do reflexo da água a enxerga.
 const uint LAYER_REFLECTION = 4u;
@@ -56,6 +57,9 @@ void fragment() {
 		// O contorno acompanha a luz do lugar: some no escuro total.
 		vec3 around = ascii_light_at(pos, to_camera, 1.0);
 		light += around * (0.35 + rim * 1.3);
+	}
+	if (!in_reflection && character == 0.0) {
+		light = apply_player_shadow(light, pos);
 	}
 	vec3 color = base * light + emission.rgb * emission_energy;
 	if (in_reflection) {

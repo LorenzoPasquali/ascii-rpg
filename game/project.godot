@@ -155,6 +155,14 @@ renderer/rendering_method.mobile="gl_compatibility"
 
 [shader_globals]
 
+player_shadow={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
+player_shadow_ring={
+"type": "float",
+"value": 0.0
+}
 player_position={
 "type": "vec3",
 "value": Vector3(0, 0, 0)

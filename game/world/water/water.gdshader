@@ -4,6 +4,7 @@ render_mode unshaded, fog_disabled, shadows_disabled;
 
 #include "res://ascii/ascii_common.gdshaderinc"
 #include "res://ascii/ascii_lighting.gdshaderinc"
+#include "res://ascii/player_shadow.gdshaderinc"
 
 const int MAX_RIPPLES = 8;
 const float RIPPLE_LIFE_S = 2.2;
@@ -63,7 +64,7 @@ void fragment() {
 	vec2 bent = center_uv + vec2(wave * 0.006 + ring * 0.01, wave * 0.004);
 	vec3 mirrored = texture(reflection_texture, vec2(bent.x, 1.0 - bent.y)).rgb;
 
-	vec3 light = ascii_light_at(pos, vec3(0.0, 1.0, 0.0), 0.5);
+	vec3 light = apply_player_shadow(ascii_light_at(pos, vec3(0.0, 1.0, 0.0), 0.5), pos);
 	float crest = smoothstep(0.1, 0.75, wave);
 	vec3 surface = water_color.rgb * light * (0.45 + crest * 0.5) + light * ring * 0.3;
 

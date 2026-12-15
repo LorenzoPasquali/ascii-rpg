@@ -72,6 +72,11 @@ devolve a escala certa.
 | Grupo | `ascii_light` | `OmniLight3D` que ilumina o mundo (até 4 por vez) |
 | Grupo | `ascii_moon` | a luz do luar |
 | Grupo | `water_area` | área de água |
+| Grupo | `solid` | peças que ganham colisão sozinhas |
+| Física 1 | `world` | chão, paredes e peças sólidas |
+| Física 2 | `player` | o jogador |
+| Física 3 | `enemies` | inimigos |
+| Física 4 | `water` | áreas de água |
 
 A câmera do jogo **não pode** enxergar a camada 3 (`cull_mask = 0b011`): é
 por ela que o material sabe que está sendo desenhado num reflexo.
@@ -81,4 +86,5 @@ por ela que o material sabe que está sendo desenhado num reflexo.
 Valores que todos os shaders leem: `player_position`, `ascii_glyph_atlas`,
 `ascii_glyph_count`, `ascii_background`, `ascii_moon_dir`,
 `ascii_moon_color`, `ascii_ambient`, `ascii_light_0..3` e
-`ascii_light_color_0..3`.
+`ascii_light_color_0..3`,
+`player_shadow` (x, altura do chão, z, raio) e `player_shadow_ring`.

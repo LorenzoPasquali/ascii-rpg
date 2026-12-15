@@ -807,7 +807,7 @@ A técnica (b) não tem sombras projetadas. A marca escurece a **luz** que
 chega ao chão, e as letras ali ficam ralas sozinhas. Na cena escura isso pode
 não bastar, então no ar aparece também um anel fino e claro em volta.
 
-- [ ] **Step 1: Escrever os testes**
+- [x] **Step 1: Escrever os testes**
 
 ```gdscript
 func test_shadow_shrinks_with_height():
@@ -821,8 +821,8 @@ func test_ring_only_in_the_air():
 	assert_eq(GroundShadow.ring_for(0.4), 1.0)
 ```
 
-- [ ] **Step 2: Rodar** `tools/test.sh`. Esperado: falha, `GroundShadow` não existe.
-- [ ] **Step 3: Implementar.** Raio de 20 m para baixo, máscara 1; sem chão
+- [x] **Step 2: Rodar** `tools/test.sh`. Esperado: falha, `GroundShadow` não existe.
+- [x] **Step 3: Implementar.** Raio de 20 m para baixo, máscara 1; sem chão
   embaixo, raio 0. O include:
 
 ```glsl
@@ -845,13 +845,13 @@ vec3 apply_player_shadow(vec3 light, vec3 pos) {
   água, em `root` na grama. Não aplicar no reflexo. Na grama, a abertura em
   volta do jogador some com a altura dele:
   `push *= 1.0 - smoothstep(0.1, 0.8, player_position.y - root.y)`.
-- [ ] **Step 4: Rodar** `tools/test.sh`, exportar e fotografar no Chrome um
+- [x] **Step 4: Rodar** `tools/test.sh`, exportar e fotografar no Chrome um
   pulo parado sobre grama, sobre o chão da fogueira, na água e na masmorra.
   Esperado: testes passam; a marca aparece nos quatro lugares e o console não
   tem erro de shader.
-- [ ] **Step 5:** Acrescentar os uniformes, as camadas de física e o grupo
+- [x] **Step 5:** Acrescentar os uniformes, as camadas de física e o grupo
   `solid` ao guia de estilo.
-- [ ] **Step 6: Commit** `feat: marca no chão para ler o pulo`
+- [x] **Step 6: Commit** `feat: marca no chão para ler o pulo`
 
 ---
 
