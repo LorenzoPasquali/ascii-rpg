@@ -1,0 +1,10 @@
+# Godot
+.godot/
+# saída da exportação
+build/
+# caminho da Godot nesta máquina
+tools/godot-path.local
+# vídeos de referência: conteúdo de outra pessoa, não vai para o repositório
+examples/
+# rascunho das sessões do Claude
+.superpowers/

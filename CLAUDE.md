@@ -101,11 +101,11 @@ Claude Code usa.
 
 ## Ambiente local (preenchido na Fase 0)
 
-- Sistema operacional: _a preencher_
-- Versão da Godot: _a preencher_
+- Sistema operacional: Linux (Ubuntu 24.04, x86_64), placa Intel integrada + NVIDIA
+- Versão da Godot: 4.8 (`4.8.stable`, edição padrão), em `~/godot/4.8/`
 - Versão do GUT: _a preencher_
-- Python para servir: _a preencher_
-- Navegador dos testes: _a preencher_
+- Python para servir: `python3` (3.12)
+- Navegador dos testes: Google Chrome (suposto: é o instalado; confirmar com a pessoa)
 - Página no itch.io: _a preencher_
 - Técnica ASCII escolhida (Fase 1): _a preencher_
 

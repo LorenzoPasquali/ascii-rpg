@@ -99,13 +99,13 @@ confere e registra. Não há código nem teste automático aqui.
   executável de linha de comando da Godot, no formato que o bash
   entende. Todos os scripts de `tools/` leem esse arquivo.
 
-- [ ] **Step 1: Perguntar o sistema operacional e o navegador**
+- [x] **Step 1: Perguntar o sistema operacional e o navegador**
 
 Perguntar (uma pergunta por vez): Windows, macOS ou Linux? Qual
 navegador usa no dia a dia? Explicar em uma frase por que importa (o
 download da Godot muda; o navegador é onde o jogo vai ser testado).
 
-- [ ] **Step 2: Guiar o download da Godot**
+- [x] **Step 2: Guiar o download da Godot**
 
 Mandar a pessoa a https://godotengine.org/download, edição **padrão**
 (não ".NET"), versão estável mais recente. Explicar que a Godot não
@@ -117,7 +117,7 @@ precisa de instalador: é um arquivo que se descompacta e roda.
   `/Applications/Godot.app/Contents/MacOS/Godot`.
 - Linux: descompactar e dar permissão de execução (`chmod +x`).
 
-- [ ] **Step 3: Registrar o caminho e conferir a versão**
+- [x] **Step 3: Registrar o caminho e conferir a versão**
 
 Escrever o caminho em `tools/godot-path.local` (no Windows, no formato
 do Git Bash: `/c/Godot/Godot_v4.X-stable_win64_console.exe`). Criar o
@@ -138,7 +138,7 @@ Expected: uma linha como `4.X.Y.stable.official.<hash>` (anotar `4.X.Y`).
 Run: `git check-ignore tools/godot-path.local`
 Expected: imprime `tools/godot-path.local` (fica fora do git).
 
-- [ ] **Step 4: Instalar os modelos de exportação (export templates)**
+- [x] **Step 4: Instalar os modelos de exportação (export templates)**
 
 Guiar pelo editor: abrir a Godot, no gerenciador de projetos ir em
 **Editor → Gerenciar modelos de exportação → Baixar e instalar**. Avisar
@@ -155,7 +155,7 @@ Expected: a pasta tem `web_nothreads_release.zip` e
 `web_nothreads_debug.zip`, e o `4.X.Y` do nome da pasta é igual ao da
 saída de `--version`.
 
-- [ ] **Step 5: Conferir o Python (para servir o jogo localmente)**
+- [x] **Step 5: Conferir o Python (para servir o jogo localmente)**
 
 Run: `python3 --version || python --version || py --version`
 Expected: `Python 3.x`. Se nenhum existir, guiar a instalação (no
@@ -163,12 +163,12 @@ Windows, python.org, marcando "Add python.exe to PATH") ou anotar que a
 Tarefa 4 vai usar o botão "Executar no navegador" do editor no lugar do
 `tools/serve_web.sh`.
 
-- [ ] **Step 6: Registrar o ambiente no `CLAUDE.md`**
+- [x] **Step 6: Registrar o ambiente no `CLAUDE.md`**
 
 Preencher a seção "Ambiente local": sistema operacional, versão da Godot
 (`4.X.Y`), navegador, comando do Python que funcionou.
 
-- [ ] **Step 7: Commit**
+- [x] **Step 7: Commit**
 
 ```bash
 git add .gitignore CLAUDE.md
