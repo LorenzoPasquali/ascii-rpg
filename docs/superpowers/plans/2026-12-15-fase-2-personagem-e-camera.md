@@ -208,7 +208,7 @@ func test_mouse_buttons_attack():
 Regra dos souls: com qualquer stamina acima de zero a ação sai, e o que
 faltar é perdoado (para em zero). Com zero, não sai.
 
-- [ ] **Step 1: Escrever os testes**
+- [x] **Step 1: Escrever os testes**
 
 ```gdscript
 var stamina: Stamina
@@ -250,11 +250,11 @@ func test_changed_fires_only_on_change():
 	assert_signal_emit_count(stamina, "changed", 1)
 ```
 
-- [ ] **Step 2: Rodar** `tools/test.sh`. Esperado: falha, `Stamina` não existe.
-- [ ] **Step 3: Implementar.** O `tick` que completa a espera não recupera
+- [x] **Step 2: Rodar** `tools/test.sh`. Esperado: falha, `Stamina` não existe.
+- [x] **Step 3: Implementar.** O `tick` que completa a espera não recupera
   nada; a recuperação começa no seguinte.
-- [ ] **Step 4: Rodar** `tools/test.sh`. Esperado: tudo passa.
-- [ ] **Step 5: Commit** `feat: stamina com espera para recuperar`
+- [x] **Step 4: Rodar** `tools/test.sh`. Esperado: tudo passa.
+- [x] **Step 5: Commit** `feat: stamina com espera para recuperar`
 
 ---
 

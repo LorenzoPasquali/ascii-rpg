@@ -1,0 +1,55 @@
+class_name Stamina
+extends RefCounted
+## Fôlego para agir. Como nos souls: com qualquer resto a ação sai, e o que
+## faltar é perdoado. Depois de um gasto, espera um pouco e recupera sozinha.
+
+signal changed(current: float, maximum: float)
+
+var maximum: float
+var current: float
+
+var _regen_per_s: float
+var _regen_delay_s: float
+var _wait_s := 0.0
+
+
+func _init(p_maximum: float, regen_per_s: float, regen_delay_s: float) -> void:
+	maximum = p_maximum
+	current = p_maximum
+	_regen_per_s = regen_per_s
+	_regen_delay_s = regen_delay_s
+
+
+## Gasta se houver qualquer stamina; devolve se a ação pode sair.
+func try_spend(cost: float) -> bool:
+	if current <= 0.0:
+		return false
+	drain(cost)
+	return true
+
+
+func drain(amount: float) -> void:
+	_wait_s = _regen_delay_s
+	_set_current(current - amount)
+
+
+func tick(delta: float) -> void:
+	if _wait_s > 0.0:
+		_wait_s = maxf(_wait_s - delta, 0.0)
+		# Sobra de conta com vírgula não pode custar mais um quadro de espera.
+		if _wait_s < 0.0001:
+			_wait_s = 0.0
+		return
+	_set_current(current + _regen_per_s * delta)
+
+
+func ratio() -> float:
+	return current / maximum
+
+
+func _set_current(value: float) -> void:
+	var clamped := clampf(value, 0.0, maximum)
+	if clamped == current:
+		return
+	current = clamped
+	changed.emit(current, maximum)
