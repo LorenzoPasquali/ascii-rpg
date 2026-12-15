@@ -1,6 +1,7 @@
 # Design: jogo souls-like em ASCII 3D (nome provisório: ascii-rpg)
 
-> Documento de design aprovado em conversa de brainstorming (2026-12-15).
+> Documento de design escrito a partir da conversa de brainstorming
+> (2026-12-15). **Status: aguardando aprovação do dono do projeto.**
 > Serve de base para o plano de implementação em fases e para qualquer
 > sessão futura do Claude neste repositório. Marcações usadas:
 > **[usuário]** = decisão do dono do projeto; **[proposta]** = escolha do
@@ -85,8 +86,19 @@ que vira nível, e derruba bosses para liberar o resto do mundo.
 
 ### 5.1 O que os vídeos de referência mostram
 
-Análise quadro a quadro de três vídeos ("Fixing visual", "Water
-reflection test", "Destruction testing"), ~2 minutos no total:
+Análise quadro a quadro de três vídeos curtos do canal
+[Senje (@Ansenje)](https://www.youtube.com/@Ansenje), ~2 minutos no
+total. Os vídeos e quadros não são guardados no repositório (conteúdo
+de outra pessoa); assista pelos links:
+
+- ["Fixing visual"](https://www.youtube.com/shorts/ZBZ-LdcRZZM): floresta,
+  esqueletos, combate, item caído, zoom.
+- ["Water reflection test"](https://www.youtube.com/shorts/9aY_LANwN3Y):
+  ruínas, lago com reflexo e anéis na água.
+- ["Destruction testing"](https://www.youtube.com/shorts/enczz4sBy-s):
+  chuva, relâmpago, árvores caindo e pegando fogo.
+
+O que eles mostram:
 
 - **Câmera** alta, olhando na diagonal (3/4 de cima), seguindo o
   personagem. Às vezes aproxima (zoom) e os caracteres crescem junto.
@@ -355,7 +367,26 @@ Depois (fora do escopo atual): controle (gamepad), celular.
 Cada fase termina com algo **jogável no navegador** e com o que mudou
 explicado em linguagem simples para o dono do projeto.
 
-## 13. Riscos técnicos
+## 13. Como cada fase é testada **[proposta]**
+
+- O dono do projeto **instala a Godot no próprio computador**: é lá que
+  a sessão do Claude roda o jogo, os testes e a exportação web (pela
+  linha de comando da Godot), e é lá que ele joga. A Fase 0 começa
+  perguntando o sistema operacional e guiando a instalação.
+- **Quem julga** se o visual "está certo" e se o combate "está bom" é o
+  dono do projeto, jogando a exportação web no navegador do próprio
+  computador (servida localmente). O Claude não consegue ver o jogo
+  rodando nem medir FPS real; por isso, toda fase termina com um pedido
+  claro do que ele deve testar e observar.
+- Versões de teste mostram um **contador de FPS** na tela, para ele
+  informar o número.
+- A **lógica** (stamina, dano, custo de nível, salvar/carregar) tem
+  testes automatizados que o Claude roda sozinho.
+- **Link público** para compartilhar: itch.io por padrão (funciona mesmo
+  com o repositório privado); GitHub Pages só se o repositório for
+  público.
+
+## 14. Riscos técnicos
 
 1. **Desempenho na web** (o maior): grama densa + efeito ASCII + brilho
    em WebGL 2. Mitigação: a Fase 1 mede antes de tudo; o próprio ASCII
@@ -369,7 +400,7 @@ explicado em linguagem simples para o dono do projeto.
 4. **Escopo**: um souls inteiro é grande. Mitigação: fases pequenas,
    cada uma jogável; regiões e conteúdo depois do núcleo.
 
-## 14. O que fica a critério de quem constrói
+## 15. O que fica a critério de quem constrói
 
 - Estrutura de pastas e arquitetura dos scripts (sugestão: projeto Godot
   numa pasta `game/`, separado de `docs/`).
