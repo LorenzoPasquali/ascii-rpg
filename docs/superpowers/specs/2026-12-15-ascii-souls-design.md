@@ -427,8 +427,13 @@ responsável pelo projeto arrastar no editor, sem configuração especial (ver 8
   | `BossFinal` | Última região | Coração | leva à escolha final |
 
   Quem pula os opcionais chega ao fim mais fraco, porém mais humano.
-- **Em aberto [a definir]**: se o protagonista é homem, mulher ou escolha do
-  jogador, e quem são os inimigos comuns.
+- **Protagonista** **[usuário]**: sem rosto e sem gênero dito. Capuz e
+  próteses; um boneco só. Os textos do jogo nunca dizem se é homem ou
+  mulher (o "ele" deste documento se refere a "o personagem").
+- **O grande amor** **[usuário, fixo]**: uma donzela de cabelos loiros.
+  - O cabelo é um dourado pálido, cor exclusiva dela, bem diferente do
+    laranja do fogo. **[proposta]**
+- **Em aberto [a definir]**: quem são os inimigos comuns.
 - A história vira uma fase própria do plano.
 
 ## 11. Abordagens consideradas
