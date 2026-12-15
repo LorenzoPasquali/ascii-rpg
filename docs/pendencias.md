@@ -17,7 +17,7 @@ esquiva; **Espaço** pula; o personagem olha para o **cursor do mouse**.
 **H** liga e desliga a segunda mão; **J**, o pulo; **K** troca o que está
 na mão esquerda (garra, escudo, espada).
 
-### Polimento do boneco (antes da Fase 7, esperando o teste da pessoa)
+### Polimento do boneco (aprovado; ajustes finos quando quiser)
 
 1. Parado e andando: o braço e o pulso da espada parecem naturais?
 2. Correndo: a espada fica firme à frente e o corpo reto? Ele ainda se arrasta?
@@ -40,7 +40,7 @@ três inimigos.
 revisou esse código a fundo. A regra "teclado e mouse" do `CLAUDE.md` e a
 seção 6 do design ainda não citam o controle.
 
-### Fase 6: níveis e atributos (esperando o teste da pessoa)
+### Fase 6: níveis e atributos (aprovada; ajustes finos quando quiser)
 
 A tela abre sozinha ao descansar nas mãos de pedra. **W** e **S** escolhem o
 atributo, **A** e **D** tiram e põem pontos, **E** confirma (ou levanta, se
@@ -141,7 +141,7 @@ Nenhuma atrapalha o teste; ficam para quando a pessoa quiser.
 - Shift no mesmo instante em que a janela perde o foco ainda esquiva.
 - Dá para subir nas mãos do descanso pulando.
 - A luz da masmorra pode tremer de leve em telas acima de 60 Hz.
-- O padrão de `ascii_style.gd` ainda diz 6 x 9 (o valor usado é 4 x 6).
+- O padrão de `ascii_style.gd` ainda diz 6 x 9 (o valor usado é 3 x 4).
 
 ## Limites conhecidos da Fase 4
 
