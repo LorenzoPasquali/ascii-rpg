@@ -17,7 +17,7 @@ esquiva; **Espaço** pula; o personagem olha para o **cursor do mouse**.
 **H** liga e desliga a segunda mão; **J**, o pulo; **K** troca o que está
 na mão esquerda (garra, escudo, espada).
 
-### Fase 4: inimigos comuns (esperando teste)
+### Fase 4: inimigos comuns (aprovada; ajustes finos quando quiser)
 
 **N** troca os inimigos: nenhum, arrastado, ligeiro, pesado, os três. Com eles
 na tela, os bonecos de treino somem. Eles voltam 4 s depois de morrer o
