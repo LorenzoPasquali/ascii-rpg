@@ -38,13 +38,13 @@ que vira nível, e derruba bosses para liberar o resto do mundo.
 - Combate souls: vida, stamina, esquiva, travar no alvo, uma arma em cada
   mão, bosses com padrões de ataque. **[usuário]**
 - Estrutura de mundo com HUB e caminhos (seção 7). **[usuário]**
-- Rodar liso no navegador de um PC comum, só com teclado. **[usuário]**
+- Rodar liso no navegador de um PC comum, com teclado e mouse. **[usuário]**
 - Cada fase do plano termina com algo jogável no navegador. **[proposta]**
 
 **Não-objetivos (por enquanto)**
 - **Online / MMO**: o jogo é só modo história, um jogador. **[usuário]**
-- **Celular e toque**: fora por agora; só teclado. **[usuário]**
-- **Controle (gamepad) e mouse**: fora por agora. **[proposta]** (o
+- **Celular e toque**: fora por agora. **[usuário]**
+- **Controle (gamepad)**: fora por agora. **[proposta]** (o
   sistema de entrada deve permitir adicionar depois sem reescrever.)
 - História e mundo detalhados: ficam para uma fase própria. **[usuário]**
 
@@ -77,7 +77,7 @@ que vira nível, e derruba bosses para liberar o resto do mundo.
   Pages. **[proposta]**
 - **Salvamento local no navegador** (o `user://` da Godot vira IndexedDB
   na web). Salva sozinho. **[proposta]**
-- **Só teclado.** **[usuário]**
+- **Teclado e mouse** (controles na seção 6). **[usuário]**
 - **Licenças**: todo asset de terceiros (modelos, animações, fontes,
   sons) precisa ter licença que permita uso em jogo (ex.: CC0, OFL).
   Registrar origem e licença de cada asset num arquivo `CREDITS.md`.
@@ -180,30 +180,35 @@ arrastar no editor, sem configuração especial (ver 8.1).
 ## 6. Câmera e controles
 
 - **Câmera alta na diagonal**, seguindo o jogador. **[usuário]** O
-  jogador não controla a câmera (não há mouse). Aproximação (zoom) fica
+  jogador não gira nem afasta a câmera. Aproximação (zoom) fica
   reservada para momentos especiais, como a entrada de um boss.
   **[proposta]**
-- **Só teclado.** **[usuário]** Mapeamento inicial **[proposta]**,
-  ajustável na fase de combate:
+- **Teclado e mouse.** **[usuário]**
 
-| Tecla | Ação |
-|---|---|
-| W A S D | mover |
-| Shift (segurar) | correr (gasta stamina) |
-| Espaço | rolar / esquivar (gasta stamina, instante de invencibilidade) |
-| J | ataque leve (mão direita) |
-| K | ataque forte (mão direita) |
-| L (segurar) | mão esquerda: bloquear com escudo, ou atacar se for arma |
-| O | ação especial da mão esquerda (ex.: aparo) |
-| Q | travar / soltar o alvo |
-| Tab | trocar de alvo travado |
-| R | usar frasco de cura |
-| E | interagir / pegar item / descansar |
-| Esc | menu (inventário, equipamento, opções) |
+| Entrada | Ação | Origem |
+|---|---|---|
+| W A S D | mover | **[usuário]** |
+| Clique esquerdo | ataque da **mão esquerda** | **[usuário]** |
+| Clique direito | ataque da **mão direita** | **[usuário]** |
+| Segurar o clique | **ataque pesado**: demora mais, dá mais dano | **[usuário]** |
+| Espaço | **pular** | **[usuário]** |
+| Shift (tocar) | **rolamento rápido / dash** (gasta stamina, instante de invencibilidade) | **[usuário]** |
+| Shift (segurar) | correr (gasta stamina) | **[proposta]** |
+| C | usar o utilizável do espaço 1 | **[usuário]** |
+| V | usar o utilizável do espaço 2 | **[usuário]** |
+| Q | travar / soltar o alvo | **[proposta]** |
+| Tab | trocar de alvo travado | **[proposta]** |
+| E | interagir / pegar item / descansar | **[proposta]** |
+| Esc | menu (inventário, equipamento, escolher utilizáveis, opções) | **[proposta]** |
 
+- **Escudo na mão**: se a mão tem escudo em vez de arma, segurar o
+  clique daquela mão **bloqueia** (enquanto segura), em vez de ataque
+  pesado. **[proposta]**
+- **Para onde o ataque vai**: **[a definir — pergunta em aberto]**.
 - Todas as ações passam pelo `InputMap` da Godot, com nomes de ação
-  (`attack_light`, `dodge`…), para dar para remapear e adicionar
-  controle/celular no futuro sem mexer na lógica do jogo.
+  (`attack_left`, `attack_right`, `dodge`, `jump`, `use_slot_1`…), para
+  dar para remapear e adicionar controle/celular no futuro sem mexer na
+  lógica do jogo.
 
 ## 7. Jogabilidade
 
@@ -227,15 +232,30 @@ arrastar no editor, sem configuração especial (ver 8.1).
 - Bosses derrotados não voltam; inimigos comuns voltam ao descansar.
 
 ### 7.3 Combate
-- **Vida e stamina** **[usuário]**. Atacar, rolar, bloquear e correr
-  gastam stamina; ela recupera sozinha quando você para. **[proposta]**
-- **Uma arma em cada mão** **[usuário]**: mão direita ataca (leve e
-  forte); mão esquerda bloqueia (escudo), apara, ou ataca se for arma.
-- **Rolamento** com um instante de invencibilidade. **[proposta]**
+- **Vida e stamina** **[usuário]**. Atacar, rolar, pular, bloquear e
+  correr gastam stamina; ela recupera sozinha quando você para.
+  **[proposta]**
+- **Uma arma em cada mão** **[usuário]**: clique esquerdo usa a mão
+  esquerda, clique direito usa a mão direita; clicar = ataque normal,
+  segurar = ataque pesado (mais lento, mais dano). **[usuário]** Com
+  escudo, segurar bloqueia. **[proposta]** Aparo (parry) fica para a
+  fase de itens, como habilidade de certos escudos. **[proposta]**
+- **Rolamento rápido / dash** no Shift, com um instante de
+  invencibilidade. **[usuário + proposta]**
+- **Pulo** no Espaço. **[usuário]** Visto de cima, a altura do pulo é
+  difícil de ler: o personagem precisa de uma **sombra/marca no chão**
+  embaixo dele. O pulo abre espaço para buracos, plataformas e quedas
+  nos mapas. **[proposta]**
 - **Travar no alvo**: o personagem passa a encarar o inimigo travado; um
   círculo marca o alvo no chão. **[proposta]**
-- **Frasco de cura** com poucas doses, reabastecido ao descansar.
-  **[proposta]**
+- **Utilizáveis (C e V)** **[usuário]**: dois espaços rápidos. O
+  jogador escolhe no menu qual item vai em cada espaço. Exemplos dados
+  pelo dono do projeto: poção de vida, poção de aumento de dano, poção
+  de recuperação de stamina mais rápida, etc.
+- **Frasco de cura**: um item de cura que **reabastece ao descansar**
+  (como o Estus), com poucas doses; ocupa um espaço de utilizável como
+  qualquer outro item. As outras poções são achadas no mapa e acabam
+  quando usadas. **[proposta]**
 - Ataques de inimigos e bosses sempre têm um **aviso visual** antes do
   golpe (pose, brilho), para dar para reagir: o jogo é difícil, mas
   justo. **[proposta]**
@@ -251,6 +271,9 @@ arrastar no editor, sem configuração especial (ver 8.1).
 - Armas (por mão), escudos e peças de armadura (cabeça, peito, mãos,
   pernas). **[proposta]**
 - Itens caídos aparecem no chão com o nome; pegar com E. **[proposta]**
+- **Consumíveis** coletáveis no mapa (poções de vida, de aumento de dano,
+  de recuperação de stamina, etc.), usados pelos espaços C e V.
+  **[usuário]**
 - Armas escalam com atributos. Peso, durabilidade e troca rápida de
   armas: **[a definir]** na fase de itens.
 - **Equipamento muda a aparência do personagem.** **[usuário]** Armas e
@@ -314,7 +337,7 @@ arrastar no editor, sem configuração especial (ver 8.1).
 
 - **Canto superior esquerdo**: barra de vida e barra de stamina.
 - **Canto inferior esquerdo**: equipamento atual (mão esquerda, mão
-  direita, item de uso, e depois magia).
+  direita) e os dois utilizáveis (C e V) com a quantidade; depois, magia.
 - **Canto inferior direito**: quantidade de moeda.
 - **Embaixo, no centro**: barra grande do boss com o nome, só durante a
   luta.
@@ -357,7 +380,7 @@ arrastar no editor, sem configuração especial (ver 8.1).
 | Mundo | Contínuo (sem carregamento), áreas separadas | **Áreas separadas** **[usuário]** | Contínuo causa travadas na web (exportação single-threaded) e é bem mais difícil. Atalhos e vistas mantêm a sensação de mundo conectado. |
 | Quem monta os mapas | Só o Claude, só o dono, os dois | **Os dois** **[usuário]** | Claude monta; o dono ajusta e cria com peças prontas no editor (8.1). |
 | Aparência do equipamento | Só números, visível | **Visível** **[usuário]** | Boneco em partes trocáveis desde a Fase 2; visuais desenhados na fase de itens. |
-| Plataforma | Navegador desktop, celular, download | **Navegador desktop, só teclado** **[usuário]** | Plano B se a web não aguentar: exportar para download (Windows/Linux/Mac) sem trocar de engine. |
+| Plataforma | Navegador desktop, celular, download | **Navegador desktop, teclado e mouse** **[usuário]** | Plano B se a web não aguentar: exportar para download (Windows/Linux/Mac) sem trocar de engine. |
 
 ## 12. Fases (visão geral)
 
@@ -370,14 +393,17 @@ boss**, depois **itens**, depois **poderes/armas**. **[usuário + proposta]**
 1. **Protótipo do visual ASCII** (decisivo): cena de teste com pedra,
    árvore, grama, água, chuva e um boneco andando; escolher a técnica
    (5.3), medir FPS no navegador, escrever o guia de estilo.
-2. **Personagem e câmera**: andar, correr, rolar, stamina, câmera alta,
+2. **Personagem e câmera**: andar, correr, pular (com sombra no chão),
+   rolamento/dash, stamina, câmera alta,
    colisões; boneco montado em partes trocáveis (7.5).
-3. **Combate base**: ataques leve e forte, uma arma em cada mão (armas
-   fixas de teste), bloqueio, dano, vida, morte, travar no alvo, boneco
+3. **Combate base**: clique esquerdo/direito para cada mão, segurar
+   para ataque pesado, uma arma em cada mão (armas fixas de teste),
+   bloqueio com escudo, dano, vida, morte, travar no alvo, boneco
    de treino.
 4. **Inimigos comuns**: IA simples (patrulhar, perseguir, atacar com
    aviso), 2–3 tipos.
-5. **Ciclo souls**: ponto de descanso, frasco de cura, moeda dos mobs,
+5. **Ciclo souls**: ponto de descanso, frasco de cura, espaços de
+   utilizáveis C e V, moeda dos mobs,
    moeda caída na morte, inimigos voltando, salvar no navegador.
 6. **Níveis e atributos**: subir de nível no descanso, Vigor, Fôlego,
    Força, Destreza.
@@ -388,8 +414,9 @@ boss**, depois **itens**, depois **poderes/armas**. **[usuário + proposta]**
 8. **Design do primeiro boss**: arena, padrões de ataque com fases,
    barra de boss, recompensa, liberar a próxima região.
 9. **Itens e equipamento**: armas, escudos, armaduras (com visual
-   próprio no personagem), itens no chão, inventário, escala com
-   atributos, itens espalhados pelos caminhos.
+   próprio no personagem), poções e outros consumíveis, aparo em
+   escudos, itens no chão, inventário, escala com atributos, itens
+   espalhados pelos caminhos.
 10. **Poderes e armas especiais**: magias/habilidades e seus atributos.
 11. **Regiões opcionais**: Pântano, terceiro lugar e Catacumbas.
 12. **Clima e destruição**: relâmpago, árvore que cai e queima (a chuva
@@ -431,8 +458,9 @@ explicado em linguagem simples para o dono do projeto.
 2. **Limites do renderizador Compatibility**: alguns efeitos podem não
    existir ou funcionar diferente. Mitigação: testar cada efeito no
    navegador logo que ele nasce, não só no editor.
-3. **Combate só no teclado**: travar no alvo e esquiva precisam ser bons
-   sem mouse. Mitigação: testar o "sentir" cedo (Fase 2–3).
+3. **Combate com teclado e mouse**: mira, travar no alvo, pulo e dash
+   precisam ser bons vistos de cima. Mitigação: testar o "sentir" cedo
+   (Fase 2–3).
 4. **Escopo**: um souls inteiro é grande. Mitigação: fases pequenas,
    cada uma jogável; regiões e conteúdo depois do núcleo.
 
