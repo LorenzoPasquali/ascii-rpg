@@ -375,6 +375,13 @@ responsável pelo projeto arrastar no editor, sem configuração especial (ver 8
 - **Sentimento no fim do jogo**: esperança (uma luz pequena num mundo
   acabado), com um pouco de vitória amarga (venceu, mas custou caro).
   **[usuário, 2026-12-15; "talvez", pode mudar no brainstorming]**
+- **Premissa**: o personagem teve partes do corpo tomadas. Matando
+  demônios ele recupera partes importantes, que passam a servir na batalha.
+  Inspiração de clima: o anime *Dororo*, misturado com dark fantasy e
+  souls. **[usuário, 2026-12-15]** Só a ideia geral serve de inspiração:
+  personagens, trama e demônios são nossos.
+- **Em aberto [a definir]**: como as partes mudam os controles, quem tomou
+  as partes e por quê, e o que custa recuperá-las.
 - A história vira uma fase própria do plano.
 
 ## 11. Abordagens consideradas
