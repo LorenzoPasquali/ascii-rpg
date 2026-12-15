@@ -2,7 +2,8 @@
 
 [ext_resource type="PackedScene" path="res://player/player.tscn" id="1"]
 [ext_resource type="PackedScene" path="res://world/water/water.tscn" id="2"]
-[ext_resource type="PackedScene" path="res://world/fx/fire.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://world/interact/rest_point.tscn" id="rest"]
+[ext_resource type="PackedScene" path="res://world/interact/dropped_money.tscn" id="dropped"]
 [ext_resource type="PackedScene" path="res://world/grass/grass_field.tscn" id="4"]
 [ext_resource type="PackedScene" path="res://world/weather/rain.tscn" id="5"]
 [ext_resource type="PackedScene" path="res://world/training/dummy.tscn" id="dummy"]
@@ -45,26 +46,6 @@ albedo_color = Color(0.09804, 0.1137, 0.09804, 1)
 albedo_texture = SubResource("noise_tex")
 uv1_scale = Vector3(14, 14, 14)
 
-[sub_resource type="StandardMaterial3D" id="stone"]
-albedo_color = Color(0.5529, 0.5804, 0.6392, 1)
-albedo_texture = SubResource("noise_tex")
-uv1_scale = Vector3(2, 2, 2)
-
-[sub_resource type="StandardMaterial3D" id="log"]
-albedo_color = Color(0.2902, 0.2275, 0.1882, 1)
-albedo_texture = SubResource("noise_tex")
-
-[sub_resource type="SphereMesh" id="rock"]
-radial_segments = 9
-rings = 5
-
-[sub_resource type="CylinderMesh" id="stick"]
-top_radius = 0.05
-bottom_radius = 0.11
-height = 2.0
-radial_segments = 6
-rings = 1
-
 [sub_resource type="PlaneMesh" id="ground_mesh"]
 size = Vector2(40, 40)
 
@@ -80,10 +61,6 @@ size = Vector3(40, 1, 40)
 
 [sub_resource type="BoxShape3D" id="limit_shape"]
 size = Vector3(40, 6, 1)
-
-[sub_resource type="CylinderShape3D" id="campfire_shape"]
-radius = 0.6
-height = 1.0
 
 [node name="LabContent" type="Node3D"]
 
@@ -270,87 +247,12 @@ scale = Vector3(0.9, 0.9, 0.9)
 [node name="Lake" parent="." instance=ExtResource("2")]
 position = Vector3(6.5, 0.03, 3.5)
 
-[node name="Campfire" type="Node3D" parent="."]
+[node name="RestPoint" parent="." instance=ExtResource("rest")]
 position = Vector3(3.4, 0, -3.4)
+rotation_degrees = Vector3(0, 59, 0)
+id = &"lab_rest"
 
-[node name="Log1" type="MeshInstance3D" parent="Campfire"]
-position = Vector3(0.086, 0.2, 0.203)
-rotation_degrees = Vector3(62, 202.918, 0)
-scale = Vector3(1, 0.5, 1)
-material_override = SubResource("log")
-mesh = SubResource("stick")
-
-[node name="Log2" type="MeshInstance3D" parent="Campfire"]
-position = Vector3(0.203, 0.2, -0.086)
-rotation_degrees = Vector3(62, 292.873, 0)
-scale = Vector3(1, 0.5, 1)
-material_override = SubResource("log")
-mesh = SubResource("stick")
-
-[node name="Log3" type="MeshInstance3D" parent="Campfire"]
-position = Vector3(-0.085, 0.2, -0.203)
-rotation_degrees = Vector3(62, 382.827, 0)
-scale = Vector3(1, 0.5, 1)
-material_override = SubResource("log")
-mesh = SubResource("stick")
-
-[node name="Log4" type="MeshInstance3D" parent="Campfire"]
-position = Vector3(-0.203, 0.2, 0.085)
-rotation_degrees = Vector3(62, 472.781, 0)
-scale = Vector3(1, 0.5, 1)
-material_override = SubResource("log")
-mesh = SubResource("stick")
-
-[node name="Stone1" type="MeshInstance3D" parent="Campfire"]
-position = Vector3(0, 0.08, 0.75)
-rotation_degrees = Vector3(0, 0, 0)
-scale = Vector3(0.34, 0.28, 0.3)
-material_override = SubResource("stone")
-mesh = SubResource("rock")
-
-[node name="Stone2" type="MeshInstance3D" parent="Campfire"]
-position = Vector3(0.587, 0.08, 0.466)
-rotation_degrees = Vector3(0, 50, 0)
-scale = Vector3(0.34, 0.28, 0.3)
-material_override = SubResource("stone")
-mesh = SubResource("rock")
-
-[node name="Stone3" type="MeshInstance3D" parent="Campfire"]
-position = Vector3(0.73, 0.08, -0.17)
-rotation_degrees = Vector3(0, 100, 0)
-scale = Vector3(0.34, 0.28, 0.3)
-material_override = SubResource("stone")
-mesh = SubResource("rock")
-
-[node name="Stone4" type="MeshInstance3D" parent="Campfire"]
-position = Vector3(0.321, 0.08, -0.678)
-rotation_degrees = Vector3(0, 150, 0)
-scale = Vector3(0.34, 0.28, 0.3)
-material_override = SubResource("stone")
-mesh = SubResource("rock")
-
-[node name="Stone5" type="MeshInstance3D" parent="Campfire"]
-position = Vector3(-0.332, 0.08, -0.673)
-rotation_degrees = Vector3(0, 200, 0)
-scale = Vector3(0.34, 0.28, 0.3)
-material_override = SubResource("stone")
-mesh = SubResource("rock")
-
-[node name="Stone6" type="MeshInstance3D" parent="Campfire"]
-position = Vector3(-0.733, 0.08, -0.158)
-rotation_degrees = Vector3(0, 250, 0)
-scale = Vector3(0.34, 0.28, 0.3)
-material_override = SubResource("stone")
-mesh = SubResource("rock")
-
-[node name="Stone7" type="MeshInstance3D" parent="Campfire"]
-position = Vector3(-0.58, 0.08, 0.476)
-rotation_degrees = Vector3(0, 300, 0)
-scale = Vector3(0.34, 0.28, 0.3)
-material_override = SubResource("stone")
-mesh = SubResource("rock")
-
-[node name="Fire" parent="Campfire" instance=ExtResource("3")]
+[node name="DroppedMoney" parent="." instance=ExtResource("dropped")]
 
 [node name="Player" parent="." instance=ExtResource("1")]
 position = Vector3(0, 0, 3)
@@ -420,7 +322,3 @@ shape = SubResource("limit_shape")
 position = Vector3(19.5, 3, 0)
 rotation_degrees = Vector3(0, 90, 0)
 shape = SubResource("limit_shape")
-
-[node name="Campfire" type="CollisionShape3D" parent="Limits"]
-position = Vector3(3.4, 0.5, -3.4)
-shape = SubResource("campfire_shape")

@@ -115,7 +115,7 @@ game/dev/models/rest_models.gd
   `func read() -> Progress` (nunca `null`), `func erase()`,
   `func is_safe() -> bool` (falso se o navegador não guarda).
 
-- [ ] **Step 1: Escrever os testes**: `test_everything_survives_the_round_trip`
+- [x] **Step 1: Escrever os testes**: `test_everything_survives_the_round_trip`
   (todos os campos iguais depois de `to_dict`, texto JSON e `from_dict`),
   `test_drop_moves_all_the_money_to_the_ground`,
   `test_a_second_death_replaces_the_dropped_money`,
@@ -124,10 +124,10 @@ game/dev/models/rest_models.gd
   `test_no_file_is_a_new_game`, `test_a_broken_file_is_a_new_game_and_is_kept_aside`
   (o estragado vira `.bad`), `test_unknown_version_is_not_overwritten`,
   `test_negative_or_missing_numbers_become_safe_values`.
-- [ ] **Step 2: Rodar `tools/test.sh`.** Expected: falha, classes não existem.
-- [ ] **Step 3: Implementar.** JSON com `version = 1`. Grava num arquivo
+- [x] **Step 2: Rodar `tools/test.sh`.** Expected: falha, classes não existem.
+- [x] **Step 3: Implementar.** JSON com `version = 1`. Grava num arquivo
   temporário e renomeia, para uma queda no meio não estragar o anterior.
-- [ ] **Step 4: Rodar `tools/test.sh`.** Expected: passa.
+- [x] **Step 4: Rodar `tools/test.sh`.** Expected: passa.
 
 ### Task 2: Frasco, poção e os espaços C e V
 
@@ -149,15 +149,15 @@ game/dev/models/rest_models.gd
   `signal item_taken(item: ItemData)` no instante do efeito;
   `Health.heal(amount: float)`.
 
-- [ ] **Step 1: Escrever os testes**: `test_the_flask_heals_45_at_06_s`,
+- [x] **Step 1: Escrever os testes**: `test_the_flask_heals_45_at_06_s`,
   `test_a_hit_before_that_keeps_the_dose`,
   `test_an_empty_flask_does_nothing`, `test_cannot_attack_or_dodge_while_drinking`,
   `test_heal_stops_at_the_maximum`, `test_the_dead_do_not_heal`,
   `test_the_potion_doubles_stamina_recovery_for_20_s`,
   `test_rest_refills_the_flask_but_not_the_potion`.
-- [ ] **Step 2: Rodar `tools/test.sh`.** Expected: falha.
-- [ ] **Step 3: Implementar.** A dose só sai no instante do efeito.
-- [ ] **Step 4: Rodar `tools/test.sh`.** Expected: passa.
+- [x] **Step 2: Rodar `tools/test.sh`.** Expected: falha.
+- [x] **Step 3: Implementar.** A dose só sai no instante do efeito.
+- [x] **Step 4: Rodar `tools/test.sh`.** Expected: passa.
 
 ### Task 3: Moeda que se ganha e se perde
 
@@ -177,13 +177,13 @@ O valor entra no bolso no instante da morte; as letras voando são só enfeite,
 e perdê-las de vista não perde moeda. A moeda caída é um monte de letras claras
 que sobem devagar, com luz fria, visível a 12 m no meio da grama.
 
-- [ ] **Step 1: Escrever os testes**: `test_each_type_pays_its_value`,
+- [x] **Step 1: Escrever os testes**: `test_each_type_pays_its_value`,
   `test_a_kill_pays_once`, `test_money_falls_on_the_last_firm_ground`,
   `test_recovering_gives_everything_and_removes_the_pile`,
   `test_the_group_no_longer_comes_back_alone`.
-- [ ] **Step 2: Rodar `tools/test.sh`.** Expected: falha.
-- [ ] **Step 3: Implementar.** Tirar de `EnemyGroup` o retorno em 4 s.
-- [ ] **Step 4: Rodar `tools/test.sh`.** Expected: passa.
+- [x] **Step 2: Rodar `tools/test.sh`.** Expected: falha.
+- [x] **Step 3: Implementar.** Tirar de `EnemyGroup` o retorno em 4 s.
+- [x] **Step 4: Rodar `tools/test.sh`.** Expected: passa.
 
 ### Task 4: Interagir com E
 
@@ -198,13 +198,13 @@ que sobem devagar, com luz fria, visível a 12 m no meio da grama.
 - Produces: `Interactor.refresh(center: Vector3, options: Array[Node3D])`,
   `target: Node3D`, `signal changed(target: Node3D)`; `const REACH_M := 1.8`.
 
-- [ ] **Step 1: Escrever os testes**: `test_picks_the_nearest_in_reach`,
+- [x] **Step 1: Escrever os testes**: `test_picks_the_nearest_in_reach`,
   `test_nothing_in_reach_shows_nothing`,
   `test_only_works_when_free_and_on_the_ground`,
   `test_a_removed_option_is_forgotten`, `test_one_press_interacts_once`.
-- [ ] **Step 2: Rodar `tools/test.sh`.** Expected: falha.
-- [ ] **Step 3: Implementar.** Aviso "[E] descansar" embaixo, no centro.
-- [ ] **Step 4: Rodar `tools/test.sh`.** Expected: passa.
+- [x] **Step 2: Rodar `tools/test.sh`.** Expected: falha.
+- [x] **Step 3: Implementar.** Aviso "[E] descansar" embaixo, no centro.
+- [x] **Step 4: Rodar `tools/test.sh`.** Expected: passa.
 
 ### Task 5: Ponto de descanso
 
@@ -220,7 +220,7 @@ que sobem devagar, com luz fria, visível a 12 m no meio da grama.
   `signal rested(point: RestPoint)`, `func seat() -> Vector3` (onde o jogador
   fica, sempre em chão livre); `Fighter.State.REST`, `func rest()`, `func rise()`.
 
-**A forma do descanso espera a escolha da pessoa.** A recomendada: duas mãos de
+**Forma do descanso [usuário, 2026-12-15]**: duas mãos de
 pedra saindo do chão, em concha, segurando a chama. Combina com a premissa das
 partes do corpo e não lembra a fogueira de outro jogo. Fica no lugar da
 fogueira do laboratório. Nunca usado: brasa fraca. Já usado: chama alta.
@@ -229,13 +229,13 @@ O personagem se ajoelha, a tela escurece um instante e, no escuro, os inimigos
 voltam. Andar ou apertar E de novo levanta. É nesta pose que a Fase 6 vai abrir
 a tela de subir de nível.
 
-- [ ] **Step 1: Escrever os testes**: `test_rest_fills_life_stamina_and_flask`,
+- [x] **Step 1: Escrever os testes**: `test_rest_fills_life_stamina_and_flask`,
   `test_enemies_come_back_at_their_posts`, `test_nothing_hurts_while_resting`,
   `test_moving_stands_up`, `test_pressing_twice_rests_once`,
   `test_the_kneeling_pose_joins_without_a_jump`.
-- [ ] **Step 2: Rodar `tools/test.sh`.** Expected: falha.
-- [ ] **Step 3: Modelar, implementar e revisar** em quatro vistas e em tira de quadros.
-- [ ] **Step 4: Rodar `tools/test.sh` e fotografar no Chrome.** Expected: passa;
+- [x] **Step 2: Rodar `tools/test.sh`.** Expected: falha.
+- [x] **Step 3: Modelar, implementar e revisar** em quatro vistas e em tira de quadros.
+- [x] **Step 4: Rodar `tools/test.sh` e fotografar no Chrome.** Expected: passa;
   o descanso se destaca de longe e o laranja fica só no fogo.
 
 ### Task 6: Juntar tudo no laboratório
@@ -257,18 +257,18 @@ direita, com o número subindo aos poucos. A legenda do laboratório sobe para o
 canto de cima, abaixo do FPS. Com uma mão só, a espada vai para a cintura
 durante o gole; com as duas, a esquerda bebe.
 
-- [ ] **Step 1: Escrever os testes**: `test_death_returns_to_the_last_rest_point`,
+- [x] **Step 1: Escrever os testes**: `test_death_returns_to_the_last_rest_point`,
   `test_without_rest_it_returns_to_the_start`,
   `test_the_money_is_on_the_ground_in_the_file_right_after_death`,
   `test_reopening_the_lab_restores_everything`,
   `test_second_hand_saved_on_shows_the_arm_from_the_start` (corrige a falha
   conhecida da Fase 2), `test_hiding_the_tab_saves`,
   `test_the_erase_key_starts_over`.
-- [ ] **Step 2: Rodar `tools/test.sh`.** Expected: falha.
-- [ ] **Step 3: Implementar.** Se `SaveFile.is_safe()` for falso, uma linha na
+- [x] **Step 2: Rodar `tools/test.sh`.** Expected: falha.
+- [x] **Step 3: Implementar.** Se `SaveFile.is_safe()` for falso, uma linha na
   tela: "este navegador não guarda o progresso".
-- [ ] **Step 4: Rodar `tools/test.sh`.** Expected: passa.
-- [ ] **Step 5: Conferir no Chrome**: ganhar moeda, recarregar a página, morrer,
+- [x] **Step 4: Rodar `tools/test.sh`.** Expected: passa.
+- [x] **Step 5: Conferir no Chrome**: ganhar moeda, recarregar a página, morrer,
   recarregar, recuperar. Expected: os números batem em cada volta.
 
 ### Task 7: Revisão, medição e entrega
@@ -277,15 +277,15 @@ durante o gole; com as duas, a esquerda bebe.
 - Modify: `docs/estilo/guia-de-estilo.md`, `docs/pendencias.md`,
   `docs/superpowers/plans/2026-12-15-00-roteiro.md`
 
-- [ ] **Step 1: Medir FPS no Chrome** com três inimigos, o descanso e a moeda
+- [x] **Step 1: Medir FPS no Chrome** com três inimigos, o descanso e a moeda
   caída na tela, nos três modos. Expected: acima de 60 em todos.
-- [ ] **Step 2: Revisar a fase inteira** contra o Review Focus e corrigir, com
+- [x] **Step 2: Revisar a fase inteira** contra o Review Focus e corrigir, com
   teste antes, o que for importante.
-- [ ] **Step 3: Atualizar os documentos**: guia de estilo, lista de teste em
+- [x] **Step 3: Atualizar os documentos**: guia de estilo, lista de teste em
   português simples, números medidos.
-- [ ] **Step 4: Rodar `tools/test.sh` e `tools/export_web.sh`.** Expected: tudo
+- [x] **Step 4: Rodar `tools/test.sh` e `tools/export_web.sh`.** Expected: tudo
   passa e `build/web/index.html` existe.
-- [ ] **Step 5: Commit único da fase** (`feat: ciclo souls`), push, e pedir à
+- [x] **Step 5: Commit único da fase** (`feat: ciclo souls`), push, e pedir à
   pessoa que jogue. A fase só vira "concluída" com o "ok" dela.
 
 ## Fora desta fase

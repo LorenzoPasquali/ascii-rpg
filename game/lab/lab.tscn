@@ -9,8 +9,9 @@
 [ext_resource type="Script" path="res://ascii/object/ascii_lighting.gd" id="8"]
 [ext_resource type="PackedScene" path="res://ui/hud.tscn" id="9"]
 [ext_resource type="PackedScene" path="res://world/fx/lock_ring.tscn" id="10"]
+[ext_resource type="PackedScene" path="res://world/fx/money_letters.tscn" id="11"]
 
-[node name="Lab" type="Node3D" node_paths=PackedStringArray("content", "camera", "legend", "stamina_bar", "health_bar", "fade", "lock_ring", "player", "enemies", "rain", "moon", "world_environment", "ascii")]
+[node name="Lab" type="Node3D" node_paths=PackedStringArray("content", "camera", "legend", "stamina_bar", "health_bar", "fade", "lock_ring", "prompt", "money", "slots", "notice", "dropped", "letters", "player", "enemies", "rain", "moon", "world_environment", "ascii")]
 script = ExtResource("1")
 style = ExtResource("4")
 content = NodePath("Content")
@@ -20,6 +21,12 @@ stamina_bar = NodePath("Hud/Stamina")
 health_bar = NodePath("Hud/Health")
 fade = NodePath("Hud/Fade")
 lock_ring = NodePath("LockRing")
+prompt = NodePath("Hud/Prompt")
+money = NodePath("Hud/Money")
+slots = [NodePath("Hud/SlotC"), NodePath("Hud/SlotV")]
+notice = NodePath("Hud/Notice")
+dropped = NodePath("Content/DroppedMoney")
+letters = NodePath("MoneyLetters")
 player = NodePath("Content/Player")
 enemies = NodePath("Content/Enemies")
 rain = NodePath("Content/Rain")
@@ -45,20 +52,20 @@ script = ExtResource("7")
 
 [node name="LockRing" parent="." instance=ExtResource("10")]
 
+[node name="MoneyLetters" parent="." node_paths=PackedStringArray("target") instance=ExtResource("11")]
+target = NodePath("../Content/Player")
+
 [node name="Ui" type="CanvasLayer" parent="."]
 
 [node name="Legend" type="Label" parent="Ui"]
-anchors_preset = 3
+anchors_preset = 1
 anchor_left = 1.0
-anchor_top = 1.0
 anchor_right = 1.0
-anchor_bottom = 1.0
 offset_left = -460.0
-offset_top = -160.0
+offset_top = 58.0
 offset_right = -12.0
-offset_bottom = -10.0
+offset_bottom = 218.0
 grow_horizontal = 0
-grow_vertical = 0
 mouse_filter = 2
 theme_override_colors/font_color = Color(0.56, 0.64, 0.72, 0.8)
 theme_override_colors/font_outline_color = Color(0.02, 0.03, 0.04, 1)
@@ -66,4 +73,3 @@ theme_override_constants/outline_size = 6
 theme_override_fonts/font = ExtResource("5")
 theme_override_font_sizes/font_size = 12
 horizontal_alignment = 2
-vertical_alignment = 2

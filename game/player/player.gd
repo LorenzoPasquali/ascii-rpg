@@ -12,12 +12,17 @@ signal died
 const GAME_ACTIONS: Array[StringName] = [
 	&"move_forward", &"move_back", &"move_left", &"move_right",
 	&"attack_left", &"attack_right", &"dodge", &"jump",
+	&"use_slot_1", &"use_slot_2", &"interact",
 ]
 const ARM_STUMP := preload("res://player/rig/parts/arm_left_stump.tscn")
 const ARM_DEMON := preload("res://player/rig/parts/arm_left_demon.tscn")
 ## Altura do plano onde o cursor é lido: o meio do corpo.
 const AIM_HEIGHT_M := 0.9
 const TURN_PER_S := 18.0
+const FLASK := preload("res://player/rig/parts/flask.tscn")
+const USE_ACTIONS: Array[StringName] = [&"use_slot_1", &"use_slot_2"]
+## Distância do fogo em que ele se ajoelha.
+const REST_M := 1.35
 const SINK_M := 0.35
 const ENEMY_MASK := 0b0100
 const FALL_LIMIT_Y := -10.0
@@ -39,6 +44,8 @@ const SAFE_EVERY_S := 0.5
 @export var right_weapon: WeaponData
 ## O que a mão esquerda pode segurar; a primeira é a garra.
 @export var left_options: Array[WeaponData] = []
+## O que está nos espaços C e V.
+@export var belt_items: Array[ItemData] = []
 
 var motor: PlayerMotor
 var stamina: Stamina
@@ -47,17 +54,23 @@ var health: Health
 var fighter: Fighter
 var lock := LockOn.new()
 var left_choice := 0
+var progress := Progress.new()
+var belt: Belt
+var interactor := Interactor.new()
 
 var _input := PlayerInput.new()
 var _shift := TapOrHold.new()
 var _safe_position := Vector3.ZERO
 var _safe_wait := 0.0
 var _ground_y := 0.0
-var _start_position := Vector3.ZERO
 var _swing := SwingArea.new()
 var _freeze_s := 0.0
 ## O quadro anterior estava congelado.
 var _kept := false
+## Item pedido um pouco antes de a mão ficar livre.
+var _wanted_slot := -1
+var _wanted_wait := 0.0
+var _holds_flask := false
 
 
 func _ready() -> void:
@@ -71,15 +84,19 @@ func _ready() -> void:
 	fighter = Fighter.new(stamina, health)
 	fighter.swung.connect(_on_swung)
 	fighter.blocked.connect(_on_blocked)
+	fighter.item_taken.connect(_on_item_taken)
+	belt = Belt.new(progress, belt_items)
 	motor.fighter = fighter
 	animator.fighter = fighter
 	hurtbox.struck.connect(_on_struck)
 	_equip(Fighter.Hand.RIGHT, right_weapon)
-	_equip_left()
+	if abilities.second_hand:
+		_on_ability_changed(&"second_hand")
+	else:
+		_equip_left()
 	motor.landed.connect(_raise_dust)
 	motor.dodged.connect(_raise_dust)
 	water_steps.stepped.connect(stepped_in_water.emit)
-	_start_position = global_position
 	_safe_position = global_position
 	_ground_y = global_position.y
 
@@ -92,6 +109,7 @@ func _physics_process(delta: float) -> void:
 	if global_position.y < FALL_LIMIT_Y:
 		respawn()
 	_read_input(delta)
+	_read_actions(delta)
 	if _freeze_s > 0.0:
 		_freeze_s -= delta
 		return
@@ -105,8 +123,10 @@ func _physics_process(delta: float) -> void:
 	dust.set_running(motor.running and is_on_floor() and not water_steps.in_water)
 	rig.rotation.y = lerp_angle(rig.rotation.y, atan2(facing.x, facing.z), 1.0 - exp(-TURN_PER_S * delta))
 	rig.position.y = move_toward(rig.position.y, -SINK_M if water_steps.in_water else 0.0, delta)
+	_hold_flask(fighter.state == Fighter.State.USE)
 	animator.advance(motor, facing, delta)
 	_sweep()
+	_look_around()
 
 
 func _notification(what: int) -> void:
@@ -137,15 +157,53 @@ func respawn() -> void:
 	reset_physics_interpolation()
 
 
-## Depois da morte: volta ao começo, inteiro.
-func revive() -> void:
-	_safe_position = _start_position
+## Último chão firme onde pisou: onde dá para chegar de novo a pé.
+func safe_position() -> Vector3:
+	return _safe_position
+
+
+## Põe o personagem neste lugar, parado.
+func place(at: Vector3) -> void:
+	_safe_position = at
+	respawn()
+
+
+## Começa a partir do que foi guardado.
+func load_progress(saved: Progress) -> void:
+	progress = saved
+	belt = Belt.new(progress, belt_items)
+	abilities.second_hand = saved.second_hand
+	abilities.jump = saved.jump
+	stamina.end_boost()
+	stamina.refill()
+	health.restore(saved.life)
+
+
+## Ajoelha diante de `point` e se recompõe. Falso se não dá agora.
+func rest_at(point: Node3D) -> bool:
+	var away := global_position - point.global_position
+	away.y = 0.0
+	var out := away.normalized() if away.length() > 0.05 else -facing
+	if not is_on_floor() or not fighter.rest(out * clampf(REST_M - away.length(), -0.5, 0.5)):
+		return false
+	facing = -out
+	lock.release()
 	health.refill()
 	stamina.refill()
+	belt.refill()
+	return true
+
+
+## Depois da morte: volta inteiro, no lugar dado.
+func revive(at: Vector3) -> void:
+	health.refill()
+	stamina.end_boost()
+	stamina.refill()
+	belt.refill()
 	fighter.revive()
 	_freeze_s = 0.0
 	_forget_input()
-	respawn()
+	place(at)
 
 
 ## Para só ele por um instante; o mundo continua.
@@ -197,6 +255,62 @@ func _read_input(delta: float) -> void:
 		elif camera != null:
 			facing = _cursor_facing(camera)
 	_input.facing = facing
+
+
+## O que não é golpe: beber, usar o que está perto e levantar do descanso.
+func _read_actions(delta: float) -> void:
+	var pressed_interact := Input.is_action_just_pressed("interact")
+	if fighter.state == Fighter.State.REST:
+		if pressed_interact or _input.move.length_squared() > 0.01:
+			fighter.rise()
+		return
+	_wanted_wait = maxf(_wanted_wait - delta, 0.0)
+	for slot in USE_ACTIONS.size():
+		if Input.is_action_just_pressed(USE_ACTIONS[slot]):
+			_wanted_slot = slot
+			_wanted_wait = tuning.buffer_s
+	if not _hands_free():
+		return
+	if pressed_interact and is_instance_valid(interactor.target) and interactor.target.can_interact():
+		interactor.target.interact(self)
+	elif _wanted_wait > 0.0 and belt.count(_wanted_slot) > 0:
+		_wanted_wait = 0.0
+		fighter.use(belt.item(_wanted_slot), Fighter.Hand.LEFT if abilities.second_hand else Fighter.Hand.RIGHT)
+
+
+func _hands_free() -> bool:
+	return fighter.is_free() and motor.state == PlayerMotor.State.GROUND and is_on_floor()
+
+
+## Com quem o E fala agora. No ar, caído ou no meio de um golpe, ninguém.
+func _look_around() -> void:
+	var options: Array[Node3D] = []
+	if _hands_free():
+		options.assign(get_tree().get_nodes_in_group(Interactor.GROUP))
+	interactor.refresh(global_position, options)
+
+
+## Troca a arma da mão que bebe pelo frasco; a arma espera na cintura.
+func _hold_flask(on: bool) -> void:
+	if on == _holds_flask:
+		return
+	_holds_flask = on
+	var left := fighter.hand == Fighter.Hand.LEFT if on else rig.get_part(&"hand_left") != null \
+			and rig.get_part(&"hand_left").scene_file_path == FLASK.resource_path
+	var which := Fighter.Hand.LEFT if left else Fighter.Hand.RIGHT
+	var weapon := fighter.weapon(which)
+	var part: PackedScene = weapon.part if weapon != null else null
+	rig.set_part(&"hand_left" if left else &"hand_right", FLASK if on else part)
+	rig.set_part(&"waist", part if on else null)
+
+
+## A dose só sai aqui: quem apanhou antes não a perdeu.
+func _on_item_taken(item: ItemData) -> void:
+	if not belt.spend(belt.items.find(item)):
+		return
+	health.heal(item.heal)
+	if item.stamina_boost > 0.0:
+		stamina.boost(item.stamina_boost, item.boost_s)
 
 
 func _cursor_facing(camera: Camera3D) -> Vector3:
@@ -292,6 +406,7 @@ func _forget_input() -> void:
 	_shift.reset()
 	_input.left.reset()
 	_input.right.reset()
+	_wanted_wait = 0.0
 	if motor != null:
 		motor.forget_requests()
 	# Sem o dedo no botão, a carga soltaria um golpe que ninguém pediu.

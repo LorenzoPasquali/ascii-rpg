@@ -17,11 +17,37 @@ esquiva; **Espaço** pula; o personagem olha para o **cursor do mouse**.
 **H** liga e desliga a segunda mão; **J**, o pulo; **K** troca o que está
 na mão esquerda (garra, escudo, espada).
 
+### Fase 5: ciclo souls (esperando o teste da pessoa)
+
+**E** usa o que está perto (descansar, recuperar a moeda); **C** bebe o frasco
+de cura; **V**, a poção de fôlego; **P** apaga o progresso e começa de novo.
+
+1. Descansar nas **mãos de pedra**: o gesto de ajoelhar e a tela escurecendo
+   estão no ritmo certo? Andar ou E levanta.
+2. Matar um inimigo: as letras voando até o personagem e o número subindo
+   (embaixo, à direita) dão gosto?
+3. Morrer com moeda e voltar para buscar: o monte de letras se acha fácil?
+   Morrer outra vez antes de pegar apaga o primeiro monte.
+4. Beber no meio da luta: 1 segundo parado demais, ou no ponto? Três doses
+   são muitas ou poucas?
+5. **Fechar a aba e abrir de novo**: tudo volta como estava, no último
+   descanso.
+6. O preço de cada inimigo (30, 25 e 90) só vai fazer sentido na Fase 6,
+   quando a moeda puder ser gasta.
+
+Medido no Chrome, sem limite de quadros, com três inimigos, o descanso aceso e
+a moeda no chão: 71 FPS normal, 70 com chuva, 70 na masmorra.
+
+Números e decisões do Claude, fáceis de mudar: os inimigos do laboratório
+ficam a mais de 5 m do descanso, para não renascerem em cima de quem descansa;
+enquanto se ajoelha, nada machuca. Com um arquivo de uma versão mais nova do
+jogo, ele avisa e não grava por cima.
+
 ### Fase 4: inimigos comuns (aprovada; ajustes finos quando quiser)
 
 **N** troca os inimigos: nenhum, arrastado, ligeiro, pesado, os três. Com eles
-na tela, os bonecos de treino somem. Eles voltam 4 s depois de morrer o
-último, e também quando o personagem morre.
+na tela, os bonecos de treino somem. Eles voltam quando o
+personagem descansa ou morre.
 
 1. Lutar com cada um sozinho: dá para ver o golpe vindo e esquivar a tempo?
 2. O **pesado** só cambaleia com golpe pesado. Isso se percebe, ou parece que
@@ -65,9 +91,7 @@ Nenhuma atrapalha o teste; ficam para quando a pessoa quiser.
 
 - Com o cursor nos pés ou no capuz do personagem, ele ainda vira.
 - Shift no mesmo instante em que a janela perde o foco ainda esquiva.
-- `second_hand` ligada antes de a cena começar mostra o coto (vai importar
-  no salvamento, Fase 5).
-- Dá para subir na fogueira pulando.
+- Dá para subir nas mãos do descanso pulando.
 - A luz da masmorra pode tremer de leve em telas acima de 60 Hz.
 - O padrão de `ascii_style.gd` ainda diz 6 x 9 (o valor usado é 4 x 6).
 

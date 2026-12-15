@@ -7,7 +7,13 @@ const LEFT_NAMES: Array[String] = ["garra", "escudo", "espada"]
 ## A tecla N passa por estas turmas, nesta ordem.
 const ENEMY_TURNS: Array[Array] = [[], ["lost_1"], ["lost_2"], ["lost_3"], ["lost_1", "lost_2", "lost_3"]]
 const ENEMY_NAMES: Array[String] = ["nenhum", "arrastado", "ligeiro", "pesado", "os três"]
-const ENEMY_POSTS: Array[Vector3] = [Vector3(0.4, 0, -4.6), Vector3(-2.6, 0, -3.6), Vector3(5.6, 0, -1.6)]
+## Nome desta área no arquivo do progresso.
+const AREA := &"lab"
+## Primeiro se vê o gesto de ajoelhar; depois a tela escurece.
+const SEE_KNEEL_S := 0.5
+const BOOSTED := Color(1.5, 1.6, 1.3)
+## Longe do descanso: eles renascem com o jogador ainda ajoelhado lá.
+const ENEMY_POSTS: Array[Vector3] = [Vector3(-3.0, 0, -1.0), Vector3(-4.5, 0, 0.0), Vector3(-4.0, 0, -2.5)]
 
 @export var style: AsciiStyle
 @export var content: Node3D
@@ -17,6 +23,13 @@ const ENEMY_POSTS: Array[Vector3] = [Vector3(0.4, 0, -4.6), Vector3(-2.6, 0, -3.
 @export var health_bar: TextBar
 @export var fade: Fade
 @export var lock_ring: LockRing
+@export var prompt: PromptLabel
+@export var money: MoneyLabel
+@export var slots: Array[SlotBox] = []
+## Só aparece quando o navegador não guarda nada.
+@export var notice: Label
+@export var dropped: DroppedMoney
+@export var letters: MoneyLetters
 @export var player: Player
 @export var enemies: EnemyGroup
 @export var rain: Rain
@@ -25,6 +38,9 @@ const ENEMY_POSTS: Array[Vector3] = [Vector3(0.4, 0, -4.6), Vector3(-2.6, 0, -3.
 @export var world_environment: WorldEnvironment
 @export_group("")
 @export var ascii: AsciiObjectTechnique
+
+## Onde o progresso mora. Os testes trocam antes de abrir a cena.
+var save_path := "user://progress.json"
 
 var _ascii_on := false
 var _grass_level := 2
@@ -35,6 +51,10 @@ var _ambient_energy := 1.0
 var _scenery_px := Vector2.ZERO
 var _character_px := Vector2.ZERO
 var _scenery_base := Vector2.ZERO
+var _file: SaveFile
+## Há o que gravar; grava uma vez por quadro, no máximo.
+var _unsaved := false
+var _start := Vector3.ZERO
 
 
 func _ready() -> void:
@@ -58,12 +78,33 @@ func _ready() -> void:
 	# Partes trocadas com o jogo rodando também precisam virar letras.
 	player.rig.part_changed.connect(ascii.convert)
 	enemies.spawned.connect(ascii.convert)
-	# No jogo o pulo é recuperado depois; aqui já vem ligado para testar.
-	player.abilities.jump = true
+	enemies.killed.connect(_on_enemy_killed)
+	player.interactor.changed.connect(prompt.show_target)
+	prompt.show_target(null)
+	dropped.taken.connect(_on_money_taken)
+	for point: RestPoint in get_tree().get_nodes_in_group("rest_point"):
+		point.rested.connect(_on_rested)
+	player.health.changed.connect(func(_current: float, _maximum: float) -> void: _unsaved = true)
+	player.abilities.changed_ability.connect(func(_ability: StringName) -> void: _unsaved = true)
+	_start = player.global_position
+	_file = SaveFile.new(save_path)
+	var saved := _file.read()
+	_begin(saved if _file.found else _new_game())
 	_update_legend()
 
 
+## Aba escondida ou janela fechando: pode ser a última chance de gravar.
+func _notification(what: int) -> void:
+	if what in [NOTIFICATION_APPLICATION_FOCUS_OUT, NOTIFICATION_WM_WINDOW_FOCUS_OUT, NOTIFICATION_WM_CLOSE_REQUEST] \
+			and _file != null:
+		_save()
+
+
 func _process(_delta: float) -> void:
+	if _unsaved:
+		_save()
+	# Com a poção, a barra de stamina brilha.
+	stamina_bar.modulate = BOOSTED if player.stamina.is_boosted() else Color.WHITE
 	# A escala muda quando a pessoa dá zoom no navegador ou troca de monitor.
 	var screen_scale := _screen_scale()
 	if not is_equal_approx(get_window().content_scale_factor, screen_scale):
@@ -91,6 +132,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		player.abilities.second_hand = true
 	elif event.is_action_pressed("lab_enemies"):
 		_set_enemies((_enemy_turn + 1) % ENEMY_TURNS.size())
+	elif event.is_action_pressed("lab_erase_progress"):
+		_erase_progress()
 	elif event.is_action_pressed("lab_jump"):
 		player.abilities.jump = not player.abilities.jump
 	elif event.is_action_pressed("lab_zoom_in"):
@@ -147,13 +190,91 @@ func _on_lock_changed(target: Node3D) -> void:
 	lock_ring.target = target
 
 
-## Cai, a tela escurece, e ele volta ao começo com tudo cheio.
+## Cai, a tela escurece, e ele volta ao último descanso com tudo cheio. A
+## moeda vai para o chão já, e no arquivo também: fechar a aba não a salva.
 func _on_player_died() -> void:
+	player.progress.drop(AREA, player.safe_position())
+	player.belt.refill()
+	dropped.place(player.progress.dropped_money, player.progress.dropped_at)
+	_save()
 	await get_tree().create_timer(Fighter.DEATH_S).timeout
-	fade.cross(func() -> void:
-		player.revive()
+	_in_the_dark(func() -> void:
+		player.revive(_return_place())
 		enemies.reset()
 		camera.snap_to_target())
+
+
+func _on_enemy_killed(enemy: Enemy) -> void:
+	player.progress.earn(enemy.data.money)
+	letters.burst(enemy.global_position + Vector3.UP * 0.9, enemy.data.money)
+
+
+func _on_money_taken() -> void:
+	letters.burst(dropped.global_position + Vector3.UP * 0.3, player.progress.recover())
+
+
+func _on_rested(point: RestPoint) -> void:
+	player.progress.rest_id = point.id
+	_save()
+	await get_tree().create_timer(SEE_KNEEL_S).timeout
+	_in_the_dark(enemies.reset)
+
+
+## Se a tela já estava escurecendo por outro motivo, faz na hora: o que tem
+## de acontecer acontece sempre.
+func _in_the_dark(action: Callable) -> void:
+	if not fade.cross(action):
+		action.call()
+
+
+func _new_game() -> Progress:
+	var progress := Progress.new()
+	# No jogo o pulo é recuperado depois; aqui já vem ligado para testar.
+	progress.jump = true
+	return progress
+
+
+func _begin(progress: Progress) -> void:
+	player.load_progress(progress)
+	progress.changed.connect(func() -> void: _unsaved = true)
+	player.belt.changed.connect(func() -> void: _unsaved = true)
+	money.watch(progress)
+	for i in slots.size():
+		slots[i].watch(player.belt, i)
+	for point: RestPoint in get_tree().get_nodes_in_group("rest_point"):
+		point.lit = point.id == progress.rest_id
+	dropped.place(progress.dropped_money if progress.dropped_area == AREA else 0, progress.dropped_at)
+	player.place(_return_place())
+	camera.snap_to_target()
+
+
+## O último descanso usado, ou o começo.
+func _return_place() -> Vector3:
+	for point: RestPoint in get_tree().get_nodes_in_group("rest_point"):
+		if point.id == player.progress.rest_id:
+			return point.seat()
+	return _start
+
+
+func _erase_progress() -> void:
+	fade.cross(func() -> void:
+		_file.erase()
+		player.fighter.revive()
+		_begin(_new_game())
+		enemies.reset()
+		_save()
+		_update_legend())
+
+
+func _save() -> void:
+	_unsaved = false
+	var progress := player.progress
+	# Morto, o que vale é como ele vai voltar: inteiro.
+	progress.life = player.health.maximum if player.health.is_dead() else player.health.current
+	progress.second_hand = player.abilities.second_hand
+	progress.jump = player.abilities.jump
+	_file.write(progress)
+	notice.visible = not _file.is_safe()
 
 
 func _resize_cells(delta_px: float) -> void:
@@ -191,6 +312,7 @@ func _update_legend() -> void:
 		"[K] mão esquerda: %s" % (LEFT_NAMES[player.left_choice] if player.abilities.second_hand else "nada"),
 		"[N] inimigos: %s" % ENEMY_NAMES[_enemy_turn],
 		"[clique] golpe de cada mão   [Q] travar   [Tab] trocar alvo",
+		"[C] frasco   [V] poção   [E] usar   [P] apagar progresso",
 		"[ [ ] ou - = ] célula: %dx%d  personagem: %dx%d" % [_scenery_px.x, _scenery_px.y, _character_px.x, _character_px.y],
 		"[roda do mouse] zoom: %.2f" % camera.zoom,
 	])

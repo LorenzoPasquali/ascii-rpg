@@ -1,13 +1,14 @@
 extends SceneTree
 ## Gera as malhas do jogo. Rodar depois de mudar uma forma:
 ##   "$(cat tools/godot-path.local)" --headless --path game -s res://dev/build_models.gd
-## Com `-- boneco`, `-- cenario` ou `-- treino`, refaz só aquele grupo.
+## Com `-- boneco`, `-- cenario`, `-- treino`, `-- inimigos` ou `-- descanso`, refaz só aquele grupo.
 
 const SETS := {
 	"boneco": "res://dev/models/hero_models.gd",
 	"cenario": "res://dev/models/prop_models.gd",
 	"treino": "res://dev/models/training_models.gd",
 	"inimigos": "res://dev/models/enemy_models.gd",
+	"descanso": "res://dev/models/rest_models.gd",
 }
 
 

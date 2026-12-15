@@ -11,8 +11,10 @@ signal swung
 signal blocked(hit: Hit)
 signal hurt(hit: Hit)
 signal guard_broken
+## O gole desceu: é aqui que a dose sai e o efeito vale.
+signal item_taken(item: ItemData)
 
-enum State { FREE, WINDUP, CHARGE, ACTIVE, RECOVER, BLOCK, STAGGER, DEAD }
+enum State { FREE, WINDUP, CHARGE, ACTIVE, RECOVER, BLOCK, STAGGER, DEAD, USE, REST }
 enum Hand { LEFT, RIGHT }
 
 ## Parte da volta a partir da qual o próximo golpe pode emendar.
@@ -26,6 +28,11 @@ const DEATH_S := 1.2
 const ATTACK_WALK := 0.25
 const BLOCK_WALK := 0.45
 const STAGGER_MPS := 3.0
+const USE_WALK := 0.35
+## Tempo do gesto de ajoelhar.
+const KNEEL_S := 0.9
+## Antes disto ninguém levanta: dá tempo de a tela escurecer e voltar.
+const REST_S := 2.1
 
 var state := State.FREE
 var hand := Hand.RIGHT
@@ -38,6 +45,8 @@ var charge := 0.0
 var swing_progress := -1.0
 ## Para onde o golpe vai, ou para onde o tombo empurra.
 var direction := Vector3.BACK
+## O que está bebendo, no estado USE, com a mão `hand`.
+var item: ItemData
 
 var _stamina: Stamina
 var _health: Health
@@ -48,6 +57,8 @@ var _advanced := 0.0
 var _combo := 0
 var _combo_wait := 0.0
 var _poise_wait := 0.0
+## Quanto ele se ajeita para o lado do fogo enquanto ajoelha.
+var _rest_shift := Vector3.ZERO
 
 
 func _init(stamina: Stamina, health: Health) -> void:
@@ -105,6 +116,11 @@ func step(input: PlayerInput, grounded: bool, delta: float) -> void:
 				_enter(State.FREE, 0.0)
 				_combo_wait = COMBO_PAUSE_S
 				_step_free(input, grounded)
+		State.USE:
+			if _time - delta < item.effect_at_s - 0.0001 and _time >= item.effect_at_s - 0.0001:
+				item_taken.emit(item)
+			if _done():
+				_enter(State.FREE, 0.0)
 		State.STAGGER:
 			if _done():
 				_enter(State.FREE, 0.0)
@@ -113,7 +129,7 @@ func step(input: PlayerInput, grounded: bool, delta: float) -> void:
 
 ## Um golpe chegou. Devolve se contou (a esquiva e a morte ignoram).
 func receive(hit: Hit, facing: Vector3, invulnerable: bool) -> bool:
-	if invulnerable or state == State.DEAD:
+	if invulnerable or state in [State.DEAD, State.REST]:
 		return false
 	if state == State.BLOCK and _covers(hit, facing):
 		_stamina.drain(hit.damage * weapon(hand).block_cost_per_damage)
@@ -146,6 +162,7 @@ func move_scale() -> float:
 	match state:
 		State.FREE: return 1.0
 		State.BLOCK: return BLOCK_WALK
+		State.USE: return USE_WALK
 		State.WINDUP, State.CHARGE, State.RECOVER: return ATTACK_WALK
 	return 0.0
 
@@ -157,11 +174,12 @@ func forced_velocity(delta: float) -> Variant:
 	match state:
 		State.STAGGER: return direction * STAGGER_MPS * pow(1.0 - progress, 2.0)
 		State.DEAD: return direction * STAGGER_MPS * pow(1.0 - progress, 4.0)
+		State.REST: return _rest_shift * 2.0 * maxf(1.0 - _time / KNEEL_S, 0.0) / KNEEL_S
 	return null
 
 
 func can_turn() -> bool:
-	return state in [State.FREE, State.BLOCK, State.WINDUP, State.CHARGE]
+	return state in [State.FREE, State.BLOCK, State.WINDUP, State.CHARGE, State.USE]
 
 
 func can_dodge() -> bool:
@@ -178,6 +196,37 @@ func cancel() -> void:
 		charge = 0.0
 		swing_progress = -1.0
 		_enter(State.FREE, 0.0)
+
+
+func is_free() -> bool:
+	return state in [State.FREE, State.BLOCK]
+
+
+## Começa a beber. Só de mãos livres: no meio de um golpe, não.
+func use(p_item: ItemData, which := Hand.RIGHT) -> bool:
+	if not is_free():
+		return false
+	item = p_item
+	hand = which
+	_enter(State.USE, item.use_s)
+	return true
+
+
+## `shift`: quanto andar, ajoelhando, até a distância certa do fogo.
+func rest(shift := Vector3.ZERO) -> bool:
+	if not is_free():
+		return false
+	_rest_shift = shift
+	_enter(State.REST, REST_S)
+	return true
+
+
+## Levanta, se já tiver terminado de ajoelhar.
+func rise() -> bool:
+	if state != State.REST or not _done():
+		return false
+	_enter(State.FREE, 0.0)
+	return true
 
 
 func revive() -> void:

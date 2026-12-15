@@ -128,6 +128,21 @@ detalhe miúdo. O manto e as pontas do cachecol têm ossos (`ClothChain`), e a s
 - Morto, cai para onde foi empurrado e se desfaz em letras cinzentas.
 - A barrinha de vida só aparece depois do primeiro dano e some em 4 s.
 
+## Ciclo souls
+
+| Efeito | Letras | Cor |
+|---|---|---|
+| Moeda voando e moeda caída | `& 8 * .` | azul muito claro, luz fria |
+| Espaços C e V | caixa `╭ ─ ╮`, tecla em cima e quantidade embaixo | azul claro |
+| Moeda que se carrega | `◈` e o número, sem nome | azul claro |
+
+- Descanso: duas mãos de pedra em concha, com a chama entre elas, abertas para
+  a câmera. Nunca usado, só uma brasa; usado, chama alta.
+- Nada de `$`: lembra dinheiro de hoje.
+- Beber e descansar têm pose própria: a espada vai para a cintura no gole, e
+  ele se ajoelha no joelho bom, com a perna de pau esticada.
+- A tela só escurece depois que o gesto de ajoelhar já se viu.
+
 ## Camadas e grupos
 
 | Tipo | Nome | Uso |
@@ -143,6 +158,8 @@ detalhe miúdo. O manto e as pontas do cachecol têm ossos (`ClothChain`), e a s
 | Grupo | `player` | o jogador |
 | Grupo | `lock_target` | quem pode ser travado como alvo |
 | Grupo | `enemy` | inimigos vivos na cena |
+| Grupo | `interactable` | o que o E usa: tem `prompt`, `can_interact`, `interact` |
+| Grupo | `rest_point` | pontos de descanso, com `id` único |
 | Grupo | `solid` | peças que ganham colisão sozinhas |
 | Física 1 | `world` | chão, paredes e peças sólidas |
 | Física 2 | `player` | o jogador |

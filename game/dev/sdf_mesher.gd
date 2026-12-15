@@ -170,3 +170,25 @@ static func shell(d: float, thick: float) -> float:
 ## Só o que fica entre as alturas `low` e `high`.
 static func between(d: float, y: float, low: float, high: float) -> float:
 	return maxf(d, maxf(low - y, y - high))
+
+
+## Menos triângulos com a mesma forma: usa o simplificador que a Godot tem
+## para objetos distantes e guarda a menor versão que ainda tem `keep` deles.
+static func simplified(mesh: ArrayMesh, keep: float) -> ArrayMesh:
+	var arrays := mesh.surface_get_arrays(0)
+	var full: int = arrays[Mesh.ARRAY_INDEX].size()
+	var source := ImporterMesh.new()
+	source.add_surface(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	source.generate_lods(60.0, 0.0, [])
+	var best: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+	for i in source.get_surface_lod_count(0):
+		var lod := source.get_surface_lod_indices(0, i)
+		if lod.size() >= full * keep:
+			best = lod
+	# Só os vértices que sobraram.
+	var tool := SurfaceTool.new()
+	arrays[Mesh.ARRAY_INDEX] = best
+	tool.create_from_arrays(arrays)
+	tool.deindex()
+	tool.index()
+	return tool.commit()

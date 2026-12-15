@@ -83,10 +83,12 @@ billboard_keep_scale = true
 material = SubResource("ember_material")
 size = Vector2(0.04, 0.04)
 
-[node name="Fire" type="Node3D" node_paths=PackedStringArray("light", "halo")]
+[node name="Fire" type="Node3D" node_paths=PackedStringArray("light", "halo", "flames", "embers")]
 script = ExtResource("1")
 light = NodePath("Light")
 halo = NodePath("Halo")
+flames = NodePath("Flames")
+embers = NodePath("Embers")
 
 [node name="Light" type="OmniLight3D" parent="." groups=["ascii_light"]]
 position = Vector3(0, 1, 0)

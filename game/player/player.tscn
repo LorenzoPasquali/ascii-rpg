@@ -17,6 +17,10 @@
 [ext_resource type="Resource" path="res://combat/weapons/sword_left.tres" id="14"]
 [ext_resource type="Script" path="res://combat/weapon_data.gd" id="15"]
 
+[ext_resource type="Script" path="res://items/item_data.gd" id="16"]
+[ext_resource type="Resource" path="res://items/types/heal_flask.tres" id="17"]
+[ext_resource type="Resource" path="res://items/types/stamina_potion.tres" id="18"]
+
 [sub_resource type="Resource" id="abilities"]
 script = ExtResource("3")
 
@@ -44,6 +48,7 @@ sparks = NodePath("HitSparks")
 trail = NodePath("BladeTrail")
 right_weapon = ExtResource("11")
 left_options = Array[ExtResource("15")]([ExtResource("12"), ExtResource("13"), ExtResource("14")])
+belt_items = Array[ExtResource("16")]([ExtResource("17"), ExtResource("18")])
 
 [node name="Shape" type="CollisionShape3D" parent="."]
 position = Vector3(0, 0.9, 0)

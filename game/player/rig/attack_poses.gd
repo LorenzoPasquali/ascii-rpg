@@ -28,6 +28,9 @@ const POSES := {
 		{torso = Vector3(20, -50, -6), shoulder = Vector3(34, -30, -16), elbow = -118.0, blade = Vector2(20, -40), crouch = 0.17},
 		{torso = Vector3(34, 36, 2), shoulder = Vector3(-96, 6, 0), elbow = -6.0, blade = Vector2(10, 10), crouch = 0.16}],
 }
+## Beber: o frasco sobe até a boca e vira.
+const DRINK := {torso = Vector3(-9, 6, 0), shoulder = Vector3(-51, 78, -65), elbow = -87.0, blade = Vector2(-20, 0), crouch = 0.02}
+const DRINK_TILT := -78.0
 const KEYS := [&"torso", &"shoulder", &"elbow", &"blade", &"crouch"]
 ## Quanto a carga torce além da pose armada.
 const CHARGE_EXTRA := 0.14
@@ -85,3 +88,17 @@ static func mirrored(pose: Dictionary) -> Dictionary:
 		other[key] = Vector3(pose[key].x, -pose[key].y, -pose[key].z)
 	other[&"blade"] = Vector2(pose[&"blade"].x, -pose[&"blade"].y)
 	return other
+
+
+## Pose do gole, com `weight` e `sip`: quanto a cabeça já virou para trás.
+static func drink(progress: float) -> Dictionary:
+	var sip := smoothstep(0.28, 0.5, progress) * (1.0 - smoothstep(0.72, 0.86, progress))
+	return {
+		&"torso": DRINK.torso * PI / 180.0,
+		&"shoulder": DRINK.shoulder * PI / 180.0,
+		&"elbow": deg_to_rad(DRINK.elbow),
+		&"blade": Vector2(deg_to_rad(DRINK.blade.x + DRINK_TILT * sip), 0.0),
+		&"crouch": DRINK.crouch,
+		&"weight": smoothstep(0.0, 0.32, progress) * (1.0 - smoothstep(0.74, 1.0, progress)),
+		&"sip": sip,
+	}

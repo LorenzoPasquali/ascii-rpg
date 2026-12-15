@@ -7,13 +7,15 @@ signal part_changed(part: Node3D)
 
 const SLOTS: Array[StringName] = [
 	&"head", &"chest", &"arm_left", &"arm_right",
-	&"hand_left", &"hand_right", &"leg_left", &"leg_right",
+	&"hand_left", &"hand_right", &"leg_left", &"leg_right", &"waist",
 ]
 const JOINT_OF := {
 	&"head": ^"Body/Torso/Head", &"chest": ^"Body/Torso",
 	&"arm_left": ^"Body/Torso/ArmLeft", &"arm_right": ^"Body/Torso/ArmRight",
 	&"hand_left": ^"Body/Torso/ArmLeft/Elbow/HandLeft", &"hand_right": ^"Body/Torso/ArmRight/Elbow/HandRight",
 	&"leg_left": ^"Body/Hips/LegLeft", &"leg_right": ^"Body/Hips/LegRight",
+	## Onde a arma espera enquanto a mão segura outra coisa.
+	&"waist": ^"Body/Hips/Waist",
 }
 
 ## Encaixe -> cena da parte.

@@ -23,6 +23,17 @@ func take(amount: float) -> void:
 		died.emit()
 
 
+func heal(amount: float) -> void:
+	if not is_dead() and amount > 0.0:
+		restore(current + amount)
+
+
+## Vida vinda do arquivo. Quem abre o jogo nunca abre morto.
+func restore(value: float) -> void:
+	current = clampf(value, 1.0, maximum)
+	changed.emit(current, maximum)
+
+
 func refill() -> void:
 	current = maximum
 	changed.emit(current, maximum)

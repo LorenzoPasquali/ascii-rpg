@@ -13,11 +13,13 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 
-func cross(hidden_action: Callable) -> void:
+## Devolve falso, sem fazer nada, se a tela já está escurecendo ou voltando.
+func cross(hidden_action: Callable) -> bool:
 	if _tween != null and _tween.is_valid():
-		return
+		return false
 	_tween = create_tween()
 	_tween.tween_property(self, "color:a", 1.0, FADE_S)
 	_tween.tween_callback(hidden_action)
 	_tween.tween_interval(DARK_S)
 	_tween.tween_property(self, "color:a", 0.0, FADE_S)
+	return true

@@ -32,6 +32,8 @@ func _ready() -> void:
 	add_child(_viewport)
 	_camera = Camera3D.new()
 	_camera.cull_mask = REFLECTED_LAYERS
+	# Como a câmera principal, ela anda no quadro de desenho.
+	_camera.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	_viewport.add_child(_camera)
 	_camera.current = true
 	get_window().size_changed.connect(_refresh_size)

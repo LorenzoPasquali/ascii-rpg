@@ -228,7 +228,7 @@ func test_he_cannot_act_while_dead_and_revives_whole():
 	await wait_physics_frames(80)
 	assert_eq(player.fighter.state, Fighter.State.DEAD)
 	assert_lt(player.rig.get_node("Body").basis.y.y, 0.3)
-	player.revive()
+	player.revive(Vector3.ZERO)
 	await wait_physics_frames(3)
 	assert_eq(player.fighter.state, Fighter.State.FREE)
 	assert_eq(player.health.current, 100.0)
@@ -302,3 +302,19 @@ func test_with_two_hands_each_button_uses_its_own():
 		Input.action_release(pair[0])
 		assert_eq(player.fighter.hand, pair[1], pair[0])
 		await wait_physics_frames(20)
+
+
+func test_a_recovered_hand_shows_from_the_start():
+	var other: Player = load("res://player/player.tscn").instantiate()
+	other.abilities = other.abilities.duplicate()
+	other.abilities.second_hand = true
+	world.add_child(other)
+	assert_eq(other.rig.get_part(&"arm_left").scene_file_path, Player.ARM_DEMON.resource_path)
+
+
+func test_the_potion_doubles_the_recovery_for_20_s():
+	await wait_physics_frames(5)
+	player.stamina.drain(100.0)
+	player.fighter.item_taken.emit(load("res://items/types/stamina_potion.tres"))
+	assert_true(player.stamina.is_boosted())
+	assert_eq(player.belt.count(1), 1)

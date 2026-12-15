@@ -3,6 +3,8 @@ extends Resource
 ## Números de um tipo de inimigo.
 
 @export var life := 60.0
+## Quanto paga ao morrer.
+@export var money := 0
 @export var walk_mps := 1.2
 @export var chase_mps := 2.6
 ## Só golpe pesado o faz cambalear.

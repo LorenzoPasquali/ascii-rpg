@@ -210,3 +210,61 @@ func test_the_dead_do_nothing_until_revived():
 	fighter.revive()
 	assert_eq(fighter.state, Fighter.State.FREE)
 	assert_eq(health.current, 100.0)
+
+
+func _flask() -> ItemData:
+	return load("res://items/types/heal_flask.tres")
+
+
+func test_the_item_takes_effect_at_06_s_and_ends_at_1_s():
+	var taken: Array = []
+	fighter.item_taken.connect(func(item: ItemData) -> void: taken.append(item))
+	assert_true(fighter.use(_flask()))
+	_go(0.55)
+	assert_eq(taken.size(), 0)
+	_go(0.1)
+	assert_eq(taken.size(), 1)
+	assert_eq(fighter.state, Fighter.State.USE)
+	_go(0.4)
+	assert_eq(fighter.state, Fighter.State.FREE)
+	assert_eq(taken.size(), 1)
+
+
+func test_a_hit_interrupts_the_gulp():
+	var taken := [0]
+	fighter.item_taken.connect(func(_item: ItemData) -> void: taken[0] += 1)
+	fighter.use(_flask())
+	_go(0.3)
+	fighter.receive(_hit(10.0), Vector3.BACK, false)
+	_go(1.5)
+	assert_eq(taken[0], 0)
+	assert_eq(fighter.state, Fighter.State.FREE)
+
+
+func test_cannot_attack_or_dodge_while_drinking():
+	fighter.use(_flask())
+	_go(0.1)
+	_click()
+	assert_eq(fighter.state, Fighter.State.USE)
+	assert_false(fighter.can_dodge())
+	assert_false(fighter.can_jump())
+	assert_almost_eq(fighter.move_scale(), 0.35, 0.001)
+	assert_false(fighter.use(_flask()))
+
+
+func test_resting_ignores_hits_and_waits_before_rising():
+	assert_true(fighter.rest())
+	assert_false(fighter.receive(_hit(50.0), Vector3.BACK, false))
+	_go(0.5)
+	fighter.rise()
+	assert_eq(fighter.state, Fighter.State.REST)
+	_go(Fighter.REST_S)
+	assert_eq(fighter.state, Fighter.State.REST)
+	fighter.rise()
+	assert_eq(fighter.state, Fighter.State.FREE)
+
+
+func test_the_dead_do_not_rest_or_drink():
+	fighter.receive(_hit(500.0), Vector3.BACK, false)
+	assert_false(fighter.rest())
+	assert_false(fighter.use(_flask()))

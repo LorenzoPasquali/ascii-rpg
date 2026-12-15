@@ -33,6 +33,10 @@ position = Vector3(0.11, 0, 0)
 [node name="LegRight" type="Node3D" parent="Body/Hips"]
 position = Vector3(-0.11, 0, 0)
 
+[node name="Waist" type="Node3D" parent="Body/Hips"]
+position = Vector3(-0.24, 0.1, 0.12)
+rotation_degrees = Vector3(62, 172, 0)
+
 [node name="Torso" type="Node3D" parent="Body"]
 position = Vector3(0, 0.89, 0)
 

@@ -44,3 +44,15 @@ func test_changed_fires_only_on_change():
 	assert_signal_emit_count(stamina, "changed", 0)
 	stamina.try_spend(10.0)
 	assert_signal_emit_count(stamina, "changed", 1)
+
+
+func test_the_boost_doubles_the_recovery_and_ends():
+	var boosted := Stamina.new(1000.0, 30.0, 0.0)
+	boosted.drain(1000.0)
+	boosted.boost(2.0, 1.0)
+	for i in 60:
+		boosted.tick(1.0 / 60.0)
+	assert_almost_eq(boosted.current, 60.0, 1.1)
+	for i in 60:
+		boosted.tick(1.0 / 60.0)
+	assert_almost_eq(boosted.current, 90.0, 1.1)

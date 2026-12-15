@@ -159,7 +159,10 @@ func test_only_one_of_three_attacks_at_a_time():
 	var three := [_enemy("lost_1", Vector3(-1.5, 0, 0), turns), _enemy("lost_2", Vector3(0, 0, 0), turns), _enemy("lost_3", Vector3(1.5, 0, 0), turns)]
 	var most := 0
 	var attacked := {}
-	for i in 1200:
+	# Os tempos são sorteados: espera até todos terem a vez, com folga.
+	for i in 3600:
+		if i >= 1200 and attacked.size() == three.size():
+			break
 		turns.tick(1.0 / 60.0)
 		await get_tree().physics_frame
 		var now := 0

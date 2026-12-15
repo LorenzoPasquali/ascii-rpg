@@ -41,6 +41,9 @@ const SWORD_LAG := 0.045
 ## Ritmo de erguer e baixar a guarda.
 const GUARD_PER_S := 20.0
 const KNOCK_LEAN := deg_to_rad(38.0)
+## Ajoelhado no joelho bom, com a perna de pau esticada à frente.
+const KNEEL_HIP_M := 0.56
+const RISE_S := 0.5
 
 @export var rig: PlayerRig
 @export var body: Node3D
@@ -88,6 +91,11 @@ var _from_weight := 0.0
 ## Tranco do golpe levado, no espaço do boneco.
 var _knock := Vector2.ZERO
 var _last_state := PlayerMotor.State.GROUND
+## 0 a 1: quanto já ajoelhou, em tempo e em pose.
+var _kneel_time := 0.0
+var _kneel := 0.0
+## Quanto a cabeça virou para trás no gole.
+var _sip := 0.0
 
 
 ## Giro do quadril em relação ao olhar.
@@ -133,6 +141,7 @@ func advance(motor: PlayerMotor, facing: Vector3, delta: float) -> void:
 	_last_yaw = rig.rotation.y
 	_step_squat(motor, delta)
 	_step_fight(facing, delta)
+	_step_kneel(delta)
 
 	_pose_body()
 	_pose_good_leg()
@@ -166,13 +175,25 @@ func _step_fight(facing: Vector3, delta: float) -> void:
 			_weights[side] = lerpf(_weights[side], 1.0, 1.0 - exp(-GUARD_PER_S * delta))
 			var guard := AttackPoses.guard()
 			_poses[side] = AttackPoses.mixed(_poses[side], AttackPoses.mirrored(guard) if mirrored else guard, _weights[side])
+		elif side == fighter.hand and fighter.state == Fighter.State.USE:
+			var gulp := AttackPoses.drink(fighter.progress)
+			_weights[side] = lerpf(_weights[side], gulp[&"weight"], 1.0 - exp(-GUARD_PER_S * delta))
+			_poses[side] = AttackPoses.mirrored(gulp) if mirrored else gulp
 		else:
 			_weights[side] *= exp(-GUARD_PER_S * delta)
+	var sip := sin(PI * fighter.progress) if fighter.state == Fighter.State.USE else 0.0
+	_sip = lerpf(_sip, sip, 1.0 - exp(-GUARD_PER_S * delta))
 	var push := Vector2.ZERO
 	if fighter.state == Fighter.State.STAGGER:
 		var local := fighter.direction.rotated(Vector3.UP, -atan2(facing.x, facing.z))
 		push = Vector2(local.x, local.z) * KNOCK_LEAN * (1.0 - fighter.progress)
 	_knock = _knock.lerp(push, 1.0 - exp(-28.0 * delta))
+
+
+func _step_kneel(delta: float) -> void:
+	var resting := fighter != null and fighter.state == Fighter.State.REST
+	_kneel_time = move_toward(_kneel_time, 1.0 if resting else 0.0, delta / (Fighter.KNEEL_S if resting else RISE_S))
+	_kneel = smoothstep(0.0, 1.0, _kneel_time)
 
 
 func _on_attack_started() -> void:
@@ -219,6 +240,7 @@ func _pose_body() -> void:
 	for side in 2:
 		height -= _poses[side][&"crouch"] * _weights[side]
 	height -= 0.3 * smoothstep(0.0, 0.3, _fall_down()) * (1.0 - smoothstep(0.3, 0.55, _fall_down()))
+	height = lerpf(height, KNEEL_HIP_M, _kneel)
 	var sway := cos(peg * TAU) * _going * (1.0 - _air)
 	hips.position = Vector3(-0.02 * sway, height, 0.0)
 	# O quadril ergue o lado da madeira enquanto ela passa no ar.
@@ -237,10 +259,13 @@ func _pose_body() -> void:
 		torso.rotation = torso.rotation.lerp(twist, _weights[side])
 		# O quadril puxa o golpe, mas gira menos que os ombros.
 		hips.rotation.y += twist.y * 0.4 * _weights[side]
+	# No meio do caminho ele se curva mais, para pôr o joelho no chão.
+	torso.rotation = torso.rotation.lerp(Vector3(0.2 + breath * 0.02, -0.12, 0.03), _kneel)
+	torso.rotation.x += 0.35 * sin(PI * _kneel)
 	torso.rotation += Vector3(_knock.y, 0.0, -_knock.x)
 	# A cabeça fica firme no rumo, sem acompanhar o balanço dos ombros.
 	rig.joint(&"head").rotation = Vector3(
-		-torso.rotation.x * 0.65 + deg_to_rad(60.0) * _tuck + breath * 0.01,
+		-torso.rotation.x * 0.65 + deg_to_rad(60.0) * _tuck + breath * 0.01 - 0.42 * _sip + 0.36 * _kneel,
 		-torso.rotation.y * 0.9 + sin(_time * 0.6) * 0.05 * (1.0 - _going),
 		-torso.rotation.z * 0.6)
 
@@ -260,6 +285,8 @@ func _pose_good_leg() -> void:
 	pitch = lerpf(pitch, lerpf(0.6, 0.25, _fall_pose), _air)
 	ball = ball.lerp(Vector3(0.1, 0.46, 0.42), _tuck)
 	pitch = lerpf(pitch, 0.5, _tuck)
+	ball = ball.lerp(Vector3(0.14, 0.02, -0.44), _kneel)
+	pitch = lerpf(pitch, 1.15, _kneel)
 	var ankle := ball + Vector3(0.0, ANKLE_M, -BALL_M).rotated(Vector3.RIGHT, pitch)
 	var reach := _to_hip(ankle, HIP_SIDE_M)
 	var open := atan2(reach.x, -reach.y)
@@ -280,6 +307,7 @@ func _pose_peg_leg() -> void:
 	var tip := Vector3(-0.15, 0.0, -0.13).lerp(Vector3(-0.1, minf(step.y * 0.4, 0.1), step.z * 0.85), _going)
 	tip = tip.lerp(Vector3(-0.17, lerpf(0.16, 0.06, _fall_pose), lerpf(-0.42, -0.2, _fall_pose)), _air)
 	tip = tip.lerp(Vector3(-0.14, 0.5, 0.72), _tuck)
+	tip = tip.lerp(Vector3(-0.22, 0.02, 0.66), _kneel)
 	var reach := _to_hip(tip, -HIP_SIDE_M)
 	var spare := PEG_M * PEG_M - reach.y * reach.y - reach.z * reach.z
 	var side := clampf(sqrt(maxf(spare, 0.0)), 0.0, PEG_SIDE_MAX)
@@ -305,6 +333,9 @@ func _pose_arms() -> void:
 	var shield := left != null and left.blocks
 	if shield:
 		elbow = minf(elbow, -1.1)
+	# Ajoelhado, estende a mão (ou o que sobrou dela) para o calor.
+	shoulder = shoulder.lerp(Vector3(-0.95 + breath, 0.0, 0.1), _kneel)
+	elbow = lerpf(elbow, -0.55, _kneel)
 	_set_arm(&"arm_left", &"hand_left", shoulder, elbow, Fighter.Hand.LEFT)
 
 	# O da espada balança menos: a arma pesa. Correndo, fica atrás do corpo.
@@ -314,6 +345,8 @@ func _pose_arms() -> void:
 	elbow = lerpf(elbow, -0.6, _air)
 	shoulder = shoulder.lerp(Vector3(-0.6, 0.0, -0.25), _tuck)
 	elbow = lerpf(elbow, -1.2, _tuck)
+	shoulder = shoulder.lerp(Vector3(-0.3 + breath, 0.0, -0.32), _kneel)
+	elbow = lerpf(elbow, -0.7, _kneel)
 	_set_arm(&"arm_right", &"hand_right", shoulder, elbow, Fighter.Hand.RIGHT)
 
 	# A lâmina é mirada no espaço do corpo: guarda baixa à frente; correndo,
@@ -322,6 +355,8 @@ func _pose_arms() -> void:
 	var yaw := lerpf(-0.22 - 0.2 * _going, -2.35, smoothstep(0.0, 1.0, _run)) - clampf(_turn * SWORD_LAG, -0.6, 0.6)
 	pitch = lerpf(pitch, lerpf(0.1, 0.45, _fall_pose), _air)
 	yaw = lerpf(lerpf(yaw, -1.2, _air * (1.0 - _run)), -1.5, _tuck)
+	pitch = lerpf(pitch, 0.34, _kneel)
+	yaw = lerpf(yaw, -0.95, _kneel)
 	_aim_hand(&"arm_right", &"hand_right", Vector2(pitch, yaw), Fighter.Hand.RIGHT)
 	# Na esquerda, o escudo descansa virado para fora; a espada, espelhada.
 	_aim_hand(&"arm_left", &"hand_left", Vector2(0.1, 1.25) if shield else Vector2(pitch, -yaw), Fighter.Hand.LEFT)

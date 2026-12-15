@@ -1,0 +1,72 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://world/interact/dropped_money.gd" id="1"]
+[ext_resource type="Shader" path="res://world/fx/dust.gdshader" id="2"]
+[ext_resource type="Resource" path="res://ascii/glyphs/glyph_ramp.tres" id="3"]
+
+[sub_resource type="ShaderMaterial" id="material"]
+shader = ExtResource("2")
+shader_parameter/dust_color = Color(0.8, 0.88, 0.95, 1)
+shader_parameter/brightness = 1.9
+shader_parameter/letter_m = Vector2(0.11, 0.165)
+shader_parameter/glow = 1.0
+
+[sub_resource type="QuadMesh" id="letter"]
+
+[sub_resource type="ParticleProcessMaterial" id="pile"]
+emission_shape = 3
+emission_box_extents = Vector3(0.34, 0.06, 0.28)
+direction = Vector3(0, 1, 0)
+spread = 10.0
+initial_velocity_min = 0.0
+initial_velocity_max = 0.1
+gravity = Vector3(0, 0, 0)
+scale_min = 0.8
+scale_max = 1.25
+
+[sub_resource type="ParticleProcessMaterial" id="rise"]
+emission_shape = 3
+emission_box_extents = Vector3(0.22, 0.05, 0.18)
+direction = Vector3(0, 1, 0)
+spread = 9.0
+initial_velocity_min = 0.45
+initial_velocity_max = 0.9
+gravity = Vector3(0, 0, 0)
+scale_min = 0.6
+scale_max = 1.0
+
+[node name="DroppedMoney" type="Node3D" node_paths=PackedStringArray("emitters") groups=["ascii_skip"]]
+visible = false
+script = ExtResource("1")
+ramp = ExtResource("3")
+emitters = [NodePath("Pile"), NodePath("Rise")]
+
+[node name="Light" type="OmniLight3D" parent="." groups=["ascii_light"]]
+position = Vector3(0, 0.7, 0)
+light_color = Color(0.62, 0.8, 1, 1)
+light_energy = 1.5
+omni_range = 3.5
+
+[node name="Pile" type="GPUParticles3D" parent="." groups=["ascii_skip"]]
+position = Vector3(0, 0.14, 0)
+layers = 2
+cast_shadow = 0
+material_override = SubResource("material")
+amount = 22
+lifetime = 1.8
+preprocess = 1.8
+visibility_aabb = AABB(-1, -1, -1, 2, 3, 2)
+process_material = SubResource("pile")
+draw_pass_1 = SubResource("letter")
+
+[node name="Rise" type="GPUParticles3D" parent="." groups=["ascii_skip"]]
+position = Vector3(0, 0.2, 0)
+layers = 2
+cast_shadow = 0
+material_override = SubResource("material")
+amount = 18
+lifetime = 2.2
+preprocess = 2.2
+visibility_aabb = AABB(-1, -1, -1, 2, 4, 2)
+process_material = SubResource("rise")
+draw_pass_1 = SubResource("letter")

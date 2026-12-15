@@ -74,31 +74,9 @@ func _save(name: String, layers: Array, bounds: AABB, cell: float) -> void:
 				color = layer[1]
 		return color.call(p, n) if color is Callable else color
 	var mesh := S.build(sdf, bounds, cell, paint, 0.45)
-	mesh = _simplified(mesh)
+	mesh = S.simplified(mesh, KEEP_PART)
 	ResourceSaver.save(mesh, OUT + name + ".res", ResourceSaver.FLAG_COMPRESS)
 	print(name, ": ", mesh.surface_get_array_index_len(0) / 3, " triângulos")
-
-
-## Menos triângulos com a mesma forma: usa o simplificador que a Godot tem
-## para objetos distantes e guarda a versão de cerca de um terço.
-func _simplified(mesh: ArrayMesh) -> ArrayMesh:
-	var arrays := mesh.surface_get_arrays(0)
-	var full: int = arrays[Mesh.ARRAY_INDEX].size()
-	var source := ImporterMesh.new()
-	source.add_surface(Mesh.PRIMITIVE_TRIANGLES, arrays)
-	source.generate_lods(60.0, 0.0, [])
-	var best: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
-	for i in source.get_surface_lod_count(0):
-		var lod := source.get_surface_lod_indices(0, i)
-		if lod.size() >= full * KEEP_PART:
-			best = lod
-	# Só os vértices que sobraram.
-	var tool := SurfaceTool.new()
-	arrays[Mesh.ARRAY_INDEX] = best
-	tool.create_from_arrays(arrays)
-	tool.deindex()
-	tool.index()
-	return tool.commit()
 
 
 # --- Tintas ---
