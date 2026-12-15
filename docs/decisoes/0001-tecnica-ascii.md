@@ -45,12 +45,13 @@ imagem; ficou o halo próprio da fogueira, que é mais barato.
 ## O que a pessoa respondeu
 
 - A técnica 2 (b) ficou "absurdamente melhor".
-- Grama: nível 3.
+- Grama: escolheu o nível 3 e depois voltou para o **2** ("a terceira fica
+  demais").
 - Chuva: boa com e sem.
-- Masmorra: ok, com um pouco mais de iluminação.
+- Masmorra: pediu um pouco mais de iluminação; ajustada e aprovada.
 - Encaixe da câmera (K): não.
-- Tamanho das letras: 3 toques acima do menor, ou seja, 7x11 pixels no
-  cenário (leitura do Claude; confirmar).
+- Tamanho das letras: "nível 4", ou seja, 4 toques acima do menor: 8x12
+  pixels no cenário (leitura do Claude).
 
 ## Decisão
 
@@ -65,10 +66,10 @@ Mesmo método da tabela acima, no computador da pessoa (Intel integrada,
 
 | Normal | Com chuva | Masmorra |
 |---|---|---|
-| 74 a 77 | 67 | 80 a 81 |
+| 88 a 93 | 79 a 86 | 93 a 97 |
 
-Passa dos 60, mas a folga é pequena e ainda não há inimigos nem combate. Se
-faltar velocidade, a primeira coisa a baixar é a grama, do nível 3 para o 2.
+Com a grama no nível 3 era mais apertado (67 a 81). Ainda não há inimigos
+nem combate; se faltar velocidade, a primeira coisa a baixar é a grama.
 
 ## Consequências
 

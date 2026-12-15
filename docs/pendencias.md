@@ -5,20 +5,17 @@
 
 ## Perguntas para a pessoa
 
-1. O tamanho das letras que abre agora (7x11) é o que você escolheu?
-2. A masmorra ficou clara o bastante?
-3. Quer criar a conta no itch.io agora (Fase 0, Tarefa 5) ou mais tarde?
-4. Brainstorming: que sentimento você quer que a pessoa tenha ao terminar o
-   jogo?
+1. Quer criar a conta no itch.io agora (Fase 0, Tarefa 5) ou mais tarde?
+2. Brainstorming da história, em andamento: o que o personagem perde para
+   essa luz voltar?
 
 ## Para testar no navegador
 
-1. No terminal, na pasta do projeto: `tools/serve_web.sh`
-2. Abrir **http://localhost:8000** e recarregar com **Ctrl+Shift+R**.
-3. Conferir o tamanho das letras e apertar **L** para ver a masmorra.
+Nada esperando. Para abrir o laboratório: `tools/serve_web.sh` e
+**http://localhost:8000** (recarregar com **Ctrl+Shift+R**).
 
-Teclas do laboratório: 0 (com/sem letras), G (grama), R (chuva), L
-(masmorra), `-` e `=` (tamanho das letras), roda do mouse (zoom), F3 (FPS).
+Teclas: 0 (com/sem letras), G (grama), R (chuva), L (masmorra), `-` e `=`
+(tamanho das letras), roda do mouse (zoom), F3 (FPS).
 
 ## Decisões que tomei sozinho
 

@@ -372,6 +372,9 @@ responsável pelo projeto arrastar no editor, sem configuração especial (ver 8
   usar nomes provisórios claramente marcados (ex.: `Boss1`, `Opcional3`).
 - Tom: dark fantasy, melancólico, mundo decadente (DS1 como referência
   de clima, não de conteúdo).
+- **Sentimento no fim do jogo**: esperança (uma luz pequena num mundo
+  acabado), com um pouco de vitória amarga (venceu, mas custou caro).
+  **[usuário, 2026-12-15; "talvez", pode mudar no brainstorming]**
 - A história vira uma fase própria do plano.
 
 ## 11. Abordagens consideradas

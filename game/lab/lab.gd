@@ -19,7 +19,7 @@ const CELL_LIMITS := Vector2(4, 24)
 @export var ascii: AsciiObjectTechnique
 
 var _ascii_on := false
-var _grass_level := 3
+var _grass_level := 2
 var _rain_on := false
 var _dungeon_on := false
 var _ambient_energy := 1.0

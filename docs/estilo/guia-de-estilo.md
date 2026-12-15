@@ -16,8 +16,8 @@ no grupo `ascii_character`, e as letras ficam menores.
 
 | | Pixels a 1080p |
 |---|---|
-| Cenário | 7 x 10,5 (na tela, 7x11) |
-| Personagens | 5,25 x 7,875 (na tela, 5x8) |
+| Cenário | 8 x 12 |
+| Personagens | 6 x 9 |
 
 Esses tamanhos são multiplicados pela escala da tela (125%, 150%…) e pela
 aproximação da câmera. No navegador, `DisplayServer.screen_get_scale()`
@@ -53,8 +53,8 @@ devolve a escala certa.
 
 ## Grama, chuva e masmorra
 
-- **Grama**: nível 3 (150 fiapos por metro quadrado). O nível 2 é a reserva
-  se faltar velocidade.
+- **Grama**: nível 2 (60 fiapos por metro quadrado). O nível 3 (150) ficou
+  demais. O nível 1 (20) é a reserva se faltar velocidade.
 - **Chuva**: boa com e sem; varia conforme a área ou o momento.
 - **Masmorra**: sem luar nem luz ambiente. O jogador carrega uma luz de 9 m,
   energia 2,8, cor `#ffdcb0`; tochas e fogueiras continuam acesas.
