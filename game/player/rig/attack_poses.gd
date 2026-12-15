@@ -6,39 +6,48 @@ extends RefCounted
 ## Cada golpe tem duas poses: armada (fim do preparo) e passada (fim do
 ## corte). O resto é o caminho entre elas. Eixos: torso e ombro em graus
 ## (x: à frente é + no torso e - no ombro; y: + gira para a esquerda; z),
-## blade = (para baixo, para a esquerda), crouch em metros.
+## blade = (para baixo, para a esquerda), crouch em metros, stance = quanto as
+## pernas se abrem para a frente e para trás, em metros.
+##
+## Em vez de ombro e cotovelo, a pose pode dizer `hand` (onde o pulso fica, do
+## quadril, em metros) e `pole` (para onde o cotovelo aponta).
 
 const POSES := {
 	&"slash_in": [
-		{torso = Vector3(6, -46, -4), shoulder = Vector3(-62, -62, -12), elbow = -50.0, blade = Vector2(-8, -140), crouch = 0.04},
-		{torso = Vector3(16, 40, 4), shoulder = Vector3(-70, 42, 0), elbow = -18.0, blade = Vector2(16, 104), crouch = 0.1}],
+		{torso = Vector3(6, -46, -4), shoulder = Vector3(-62, -62, -12), elbow = -50.0, blade = Vector2(-8, -140), crouch = 0.04, stance = 0},
+		{torso = Vector3(16, 40, 4), shoulder = Vector3(-70, 42, 0), elbow = -18.0, blade = Vector2(16, 104), crouch = 0.1, stance = 0.12}],
 	&"slash_out": [
-		{torso = Vector3(8, 42, 4), shoulder = Vector3(-74, 52, 0), elbow = -62.0, blade = Vector2(-4, 132), crouch = 0.06},
-		{torso = Vector3(14, -42, -4), shoulder = Vector3(-64, -60, -10), elbow = -14.0, blade = Vector2(14, -108), crouch = 0.1}],
+		{torso = Vector3(8, 42, 4), shoulder = Vector3(-74, 52, 0), elbow = -62.0, blade = Vector2(-4, 132), crouch = 0.06, stance = 0.04},
+		{torso = Vector3(14, -42, -4), shoulder = Vector3(-64, -60, -10), elbow = -14.0, blade = Vector2(14, -108), crouch = 0.1, stance = 0.14}],
 	&"overhead": [
-		{torso = Vector3(-14, -22, -4), shoulder = Vector3(-150, -14, -10), elbow = -62.0, blade = Vector2(-128, -10), crouch = 0.02},
-		{torso = Vector3(32, 12, 2), shoulder = Vector3(-92, 4, 0), elbow = -8.0, blade = Vector2(22, 4), crouch = 0.17}],
+		{torso = Vector3(-8, -38, -5), shoulder = Vector3.ZERO, elbow = 0.0, blade = Vector2(-145, 18), crouch = 0.08,
+			stance = 0.1, hand = Vector3(-0.33, 0.7, -0.04), pole = Vector3(-0.7, 0.1, 0.7)},
+		{torso = Vector3(30, 34, 4), shoulder = Vector3.ZERO, elbow = 0.0, blade = Vector2(8, 30), crouch = 0.17,
+			stance = 0.34, hand = Vector3(-0.02, 0.16, 0.36), pole = Vector3(-0.7, -0.4, -0.3)}],
 	&"claw_in": [
-		{torso = Vector3(10, -40, -6), shoulder = Vector3(-70, -72, -10), elbow = -78.0, blade = Vector2(20, -60), crouch = 0.08},
-		{torso = Vector3(20, 38, 4), shoulder = Vector3(-84, 40, 0), elbow = -16.0, blade = Vector2(20, 30), crouch = 0.12}],
+		{torso = Vector3(10, -40, -6), shoulder = Vector3(-70, -72, -10), elbow = -78.0, blade = Vector2(20, -60), crouch = 0.08, stance = 0.04},
+		{torso = Vector3(20, 38, 4), shoulder = Vector3(-84, 40, 0), elbow = -16.0, blade = Vector2(20, 30), crouch = 0.12, stance = 0.16}],
 	&"claw_out": [
-		{torso = Vector3(12, 40, 6), shoulder = Vector3(-80, 48, 0), elbow = -80.0, blade = Vector2(20, 40), crouch = 0.1},
-		{torso = Vector3(18, -38, -4), shoulder = Vector3(-72, -58, -8), elbow = -14.0, blade = Vector2(20, -50), crouch = 0.12}],
+		{torso = Vector3(12, 40, 6), shoulder = Vector3(-80, 48, 0), elbow = -80.0, blade = Vector2(20, 40), crouch = 0.1, stance = 0.04},
+		{torso = Vector3(18, -38, -4), shoulder = Vector3(-72, -58, -8), elbow = -14.0, blade = Vector2(20, -50), crouch = 0.12, stance = 0.16}],
 	&"claw_lunge": [
-		{torso = Vector3(20, -50, -6), shoulder = Vector3(34, -30, -16), elbow = -118.0, blade = Vector2(20, -40), crouch = 0.17},
-		{torso = Vector3(34, 36, 2), shoulder = Vector3(-96, 6, 0), elbow = -6.0, blade = Vector2(10, 10), crouch = 0.16}],
+		{torso = Vector3(20, -50, -6), shoulder = Vector3(34, -30, -16), elbow = -118.0, blade = Vector2(20, -40), crouch = 0.17, stance = 0.1},
+		{torso = Vector3(34, 36, 2), shoulder = Vector3(-96, 6, 0), elbow = -6.0, blade = Vector2(10, 10), crouch = 0.16, stance = 0.34}],
 }
 ## Beber: o frasco sobe até a boca e vira.
 const DRINK := {torso = Vector3(-9, 6, 0), shoulder = Vector3(-51, 78, -65), elbow = -87.0, blade = Vector2(-110, 0), crouch = 0.02}
 ## Onde o pulso para, com o gargalo na boca.
 const DRINK_HAND := Vector3(-0.04, 0.63, 0.24)
 const DRINK_TILT := -78.0
-const KEYS := [&"torso", &"shoulder", &"elbow", &"blade", &"crouch"]
+const KEYS := [&"torso", &"shoulder", &"elbow", &"blade", &"crouch", &"stance"]
+const IN_METRES := [&"crouch", &"stance"]
+## O quanto a mão se afasta do corpo no meio do corte, para fazer um arco.
+const HAND_ARC := Vector3(-0.06, 0.2, 0.26)
 ## Quanto a carga torce além da pose armada.
 const CHARGE_EXTRA := 0.14
 const OVERSHOOT := 0.07
 ## O golpe sobe pelo corpo: tronco, depois ombro, cotovelo e lâmina.
-const DELAY := {&"torso": 0.0, &"crouch": 0.0, &"shoulder": 0.1, &"blade": 0.12, &"elbow": 0.2}
+const DELAY := {&"torso": 0.0, &"crouch": 0.0, &"stance": 0.0, &"shoulder": 0.1, &"blade": 0.12, &"elbow": 0.2}
 
 
 ## Devolve a pose do momento, já em radianos, com `weight`: quanto ela vale
@@ -66,7 +75,14 @@ static func at(pose: StringName, state: Fighter.State, progress: float, charge: 
 		if state == Fighter.State.ACTIVE:
 			part = lerpf(-CHARGE_EXTRA * charge, 1.0, smoothstep(DELAY[key], 0.8 + DELAY[key], progress))
 		var value: Variant = wound[key] + (through[key] - wound[key]) * part
-		result[key] = value if key == &"crouch" else value * (PI / 180.0)
+		result[key] = value if key in IN_METRES else value * (PI / 180.0)
+	if wound.has(&"hand"):
+		var part := along
+		if state == Fighter.State.ACTIVE:
+			part = lerpf(-CHARGE_EXTRA * charge, 1.0, smoothstep(DELAY[&"shoulder"], 0.8 + DELAY[&"shoulder"], progress))
+		result[&"reach"] = 1.0
+		result[&"hand"] = wound[&"hand"].lerp(through[&"hand"], part) + HAND_ARC * maxf(4.0 * part * (1.0 - part), 0.0)
+		result[&"pole"] = wound[&"pole"].lerp(through[&"pole"], part)
 	return result
 
 
@@ -75,13 +91,26 @@ static func at(pose: StringName, state: Fighter.State, progress: float, charge: 
 ## onde a frente do escudo olha.
 static func guard() -> Dictionary:
 	return {&"weight": 1.0, &"torso": Vector3(0.16, -0.22, 0.0), &"shoulder": Vector3.ZERO,
-		&"elbow": 0.0, &"blade": Vector2(-0.06, 0.1), &"crouch": 0.07, &"hand": Vector3(0.0, 0.36, 0.28)}
+		&"elbow": 0.0, &"blade": Vector2(-0.06, 0.1), &"crouch": 0.07, &"stance": 0.06,
+		&"reach": 1.0, &"hand": Vector3(0.0, 0.36, 0.28), &"pole": Vector3(-1.0, -0.35, 0.5)}
 
 
 static func mixed(from: Dictionary, to: Dictionary, weight: float) -> Dictionary:
 	var result := to.duplicate()
 	for key: StringName in KEYS:
 		result[key] = from[key] + (to[key] - from[key]) * weight
+	var reach_from: float = from.get(&"reach", 0.0)
+	var reach_to: float = to.get(&"reach", 0.0)
+	result[&"reach"] = lerpf(reach_from, reach_to, weight)
+	# Ombro e cotovelo só contam de quem os usa; a mão, idem.
+	var bent_from := (1.0 - reach_from) * (1.0 - weight)
+	var bent_to := (1.0 - reach_to) * weight
+	if bent_from + bent_to > 0.0001:
+		for key: StringName in [&"shoulder", &"elbow"]:
+			result[key] = (from[key] * bent_from + to[key] * bent_to) / (bent_from + bent_to)
+	for key: StringName in [&"hand", &"pole"]:
+		if from.has(key):
+			result[key] = from[key].lerp(to[key], weight) if to.has(key) else from[key]
 	return result
 
 
@@ -90,8 +119,9 @@ static func mirrored(pose: Dictionary) -> Dictionary:
 	var other := pose.duplicate()
 	for key: StringName in [&"torso", &"shoulder"]:
 		other[key] = Vector3(pose[key].x, -pose[key].y, -pose[key].z)
-	if other.has(&"hand"):
-		other[&"hand"] = Vector3(-pose[&"hand"].x, pose[&"hand"].y, pose[&"hand"].z)
+	for key: StringName in [&"hand", &"pole"]:
+		if other.has(key):
+			other[key] = Vector3(-pose[key].x, pose[key].y, pose[key].z)
 	other[&"blade"] = Vector2(pose[&"blade"].x, -pose[&"blade"].y)
 	return other
 
@@ -105,7 +135,10 @@ static func drink(progress: float) -> Dictionary:
 		&"elbow": deg_to_rad(DRINK.elbow),
 		&"blade": Vector2(deg_to_rad(DRINK.blade.x + DRINK_TILT * sip), 0.0),
 		&"crouch": DRINK.crouch,
+		&"stance": 0.0,
+		&"reach": 1.0,
 		&"hand": DRINK_HAND,
+		&"pole": Vector3(-0.3, -0.5, -0.9),
 		&"weight": smoothstep(0.0, 0.32, progress) * (1.0 - smoothstep(0.74, 1.0, progress)),
 		&"sip": sip,
 	}

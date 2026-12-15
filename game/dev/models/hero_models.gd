@@ -367,13 +367,13 @@ func _fist(palm: float) -> Array:
 		[func(p: Vector3) -> float:
 			var q := Vector3(p.x, p.y * palm, p.z)
 			var d := S.shell(S.ball(q, Vector3(-0.016, -0.03, 0), Vector3(0.05, 0.034, 0.054)), 0.005)
-			return maxf(d, q.y + 0.04), PLATE],
+			return maxf(d, q.y + 0.04), PLATE_DARK],
 		[func(p: Vector3) -> float:
 			var q := Vector3(p.x, p.y * palm, p.z)
 			var d := INF
 			for finger in 4:
 				d = minf(d, S.ball(q, Vector3(0.024, -0.047, (finger - 1.5) * 0.0255), Vector3(0.012, 0.01, 0.011)))
-			return d, STEEL],
+			return d, PLATE],
 	]
 
 

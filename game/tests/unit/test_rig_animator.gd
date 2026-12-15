@@ -177,7 +177,7 @@ func test_sword_follows_the_forearm_without_breaking_the_wrist():
 		for i in 40:
 			_run(1, speed)
 			var lines := _sword_lines()
-			assert_between(rad_to_deg(lines[0].angle_to(lines[1])), 25.0, 58.0, "pulso a %s m/s" % speed)
+			assert_between(rad_to_deg(lines[0].angle_to(lines[1])), 25.0, 68.0, "pulso a %s m/s" % speed)
 
 
 func test_running_sword_and_body_do_not_tip_sideways():
