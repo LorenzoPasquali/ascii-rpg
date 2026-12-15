@@ -294,7 +294,7 @@ olha. Não há esquiva no ar, nem pulo durante a esquiva; um pedido feito até
 de `v0` a `0.3 * v0`, com `v0 = dodge_m / (0.65 * dodge_s)`. O `step` chama
 `stamina.tick`. Parado, segurar Shift não gasta stamina.
 
-- [ ] **Step 1: Escrever os testes**
+- [x] **Step 1: Escrever os testes**
 
 ```gdscript
 const DT := 1.0 / 60.0
@@ -429,10 +429,10 @@ func test_stop_clears_everything():
 	assert_eq(motor.dodge_progress, 0.0)
 ```
 
-- [ ] **Step 2: Rodar** `tools/test.sh`. Esperado: falha, as classes não existem.
-- [ ] **Step 3: Implementar.**
-- [ ] **Step 4: Rodar** `tools/test.sh`. Esperado: tudo passa.
-- [ ] **Step 5: Commit** `feat: regras de andar, correr, esquivar e pular`
+- [x] **Step 2: Rodar** `tools/test.sh`. Esperado: falha, as classes não existem.
+- [x] **Step 3: Implementar.**
+- [x] **Step 4: Rodar** `tools/test.sh`. Esperado: tudo passa.
+- [x] **Step 5: Commit** `feat: regras de andar, correr, esquivar e pular`
 
 ---
 

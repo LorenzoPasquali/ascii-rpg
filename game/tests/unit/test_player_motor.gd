@@ -1,0 +1,146 @@
+extends GutTest
+
+const DT := 1.0 / 60.0
+var tuning: PlayerTuning
+var abilities: PlayerAbilities
+var stamina: Stamina
+var motor: PlayerMotor
+var input: PlayerInput
+
+
+func before_each():
+	tuning = PlayerTuning.new()
+	abilities = PlayerAbilities.new()
+	abilities.jump = true
+	stamina = Stamina.new(100.0, 30.0, 0.8)
+	motor = PlayerMotor.new(tuning, abilities, stamina)
+	input = PlayerInput.new()
+	input.facing = Vector3.BACK
+
+
+## Anda `seconds` no chão e devolve o deslocamento.
+func _run(seconds: float, on_floor := true) -> Vector3:
+	var moved := Vector3.ZERO
+	for i in roundi(seconds / DT):
+		moved += motor.step(input, on_floor, DT) * DT
+		input.dodge = false
+		input.jump = false
+	return moved
+
+
+func test_walks_and_runs_at_the_tuned_speed():
+	input.move = Vector3.RIGHT
+	_run(0.5)
+	assert_almost_eq(motor.velocity.x, 4.0, 0.01)
+	input.run = true
+	_run(0.5)
+	assert_almost_eq(motor.velocity.x, 6.5, 0.01)
+
+
+func test_stops_quickly_without_input():
+	input.move = Vector3.RIGHT
+	_run(0.5)
+	input.move = Vector3.ZERO
+	_run(0.15)
+	assert_eq(motor.velocity.x, 0.0)
+
+
+func test_running_out_of_stamina_walks_until_20():
+	input.move = Vector3.RIGHT
+	input.run = true
+	stamina.drain(99.0)
+	_run(0.5)
+	assert_false(motor.running)
+	var switches := 0
+	var before: bool = motor.running
+	while stamina.current < 19.0:
+		_run(DT)
+		switches += int(motor.running != before)
+		before = motor.running
+	assert_eq(switches, 0)
+	_run(0.2)
+	assert_true(motor.running)
+
+
+func test_standing_still_with_shift_spends_nothing():
+	input.run = true
+	_run(1.0)
+	assert_eq(stamina.current, 100.0)
+
+
+func test_dodge_distance_cost_and_direction():
+	input.move = Vector3.LEFT
+	input.dodge = true
+	var moved := _run(tuning.dodge_s)
+	assert_almost_eq(moved.x, -4.0, 0.2)
+	assert_eq(stamina.current, 75.0)
+
+
+func test_dodge_without_keys_goes_where_it_looks():
+	input.dodge = true
+	assert_almost_eq(_run(tuning.dodge_s).z, 4.0, 0.2)
+
+
+func test_invulnerable_only_in_the_window():
+	input.dodge = true
+	_run(0.033)
+	assert_false(motor.is_invulnerable())
+	_run(0.1)
+	assert_true(motor.is_invulnerable())
+	_run(0.25)
+	assert_false(motor.is_invulnerable())
+
+
+func test_no_dodge_in_the_air_or_without_stamina():
+	_run(0.2, false)
+	input.dodge = true
+	_run(DT, false)
+	assert_eq(motor.state, PlayerMotor.State.AIR)
+	stamina.drain(100.0)
+	_run(DT)
+	input.dodge = true
+	_run(DT)
+	assert_eq(motor.state, PlayerMotor.State.GROUND)
+
+
+func test_jump_reaches_the_tuned_height():
+	input.jump = true
+	var height := motor.step(input, true, DT).y * DT
+	input.jump = false
+	var peak := height
+	while motor.velocity.y > 0.0:
+		height += motor.step(input, false, DT).y * DT
+		peak = maxf(peak, height)
+	assert_almost_eq(peak, 1.2, 0.1)
+	assert_eq(stamina.current, 85.0)
+
+
+func test_jump_needs_the_ability():
+	abilities.jump = false
+	input.jump = true
+	_run(DT)
+	assert_eq(motor.state, PlayerMotor.State.GROUND)
+	assert_eq(stamina.current, 100.0)
+
+
+func test_jump_just_after_the_edge_and_just_before_landing():
+	_run(0.1)
+	_run(0.08, false)
+	input.jump = true
+	watch_signals(motor)
+	_run(DT, false)
+	assert_signal_emit_count(motor, "jumped", 1)
+	_run(0.6, false)
+	input.jump = true
+	_run(0.05, false)
+	_run(DT)
+	assert_signal_emit_count(motor, "jumped", 2)
+
+
+func test_stop_clears_everything():
+	input.dodge = true
+	_run(0.1)
+	motor.stop()
+	assert_eq(motor.velocity, Vector3.ZERO)
+	assert_eq(motor.state, PlayerMotor.State.GROUND)
+	assert_eq(motor.dodge_progress, 0.0)
