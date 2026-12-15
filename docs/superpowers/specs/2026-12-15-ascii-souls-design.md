@@ -204,7 +204,10 @@ arrastar no editor, sem configuração especial (ver 8.1).
 - **Escudo na mão**: se a mão tem escudo em vez de arma, segurar o
   clique daquela mão **bloqueia** (enquanto segura), em vez de ataque
   pesado. **[proposta]**
-- **Para onde o ataque vai**: **[a definir — pergunta em aberto]**.
+- **Para onde o ataque vai** **[usuário: opção "os dois"]**: o
+  personagem sempre vira para o **cursor do mouse** e ataca naquela
+  direção, enquanto anda livremente com WASD. Com um **alvo travado (Q)**,
+  ele fica virado para o alvo, não importa onde esteja o mouse.
 - Todas as ações passam pelo `InputMap` da Godot, com nomes de ação
   (`attack_left`, `attack_right`, `dodge`, `jump`, `use_slot_1`…), para
   dar para remapear e adicionar controle/celular no futuro sem mexer na
@@ -246,8 +249,9 @@ arrastar no editor, sem configuração especial (ver 8.1).
   difícil de ler: o personagem precisa de uma **sombra/marca no chão**
   embaixo dele. O pulo abre espaço para buracos, plataformas e quedas
   nos mapas. **[proposta]**
-- **Travar no alvo**: o personagem passa a encarar o inimigo travado; um
-  círculo marca o alvo no chão. **[proposta]**
+- **Mira e travar no alvo** **[usuário]**: sem alvo travado, o
+  personagem encara o cursor do mouse; com alvo travado (Q), encara o
+  inimigo travado e um círculo marca o alvo no chão.
 - **Utilizáveis (C e V)** **[usuário]**: dois espaços rápidos. O
   jogador escolhe no menu qual item vai em cada espaço. Exemplos dados
   pelo dono do projeto: poção de vida, poção de aumento de dano, poção
