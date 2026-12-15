@@ -6,8 +6,8 @@
 ## Perguntas para a pessoa
 
 1. Quer criar a conta no itch.io agora (Fase 0, Tarefa 5) ou mais tarde?
-2. Brainstorming da história, em andamento: o personagem começa sem
-   alguns golpes e os recupera, ou começa completo e as partes somam poderes?
+2. Brainstorming da história, em andamento: o que custa recuperar cada
+   parte do corpo?
 
 ## Para testar no navegador
 

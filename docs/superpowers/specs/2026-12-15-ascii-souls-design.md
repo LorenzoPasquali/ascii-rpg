@@ -380,8 +380,22 @@ responsável pelo projeto arrastar no editor, sem configuração especial (ver 8
   Inspiração de clima: o anime *Dororo*, misturado com dark fantasy e
   souls. **[usuário, 2026-12-15]** Só a ideia geral serve de inspiração:
   personagens, trama e demônios são nossos.
-- **Em aberto [a definir]**: como as partes mudam os controles, quem tomou
-  as partes e por quê, e o que custa recuperá-las.
+- **Como ele começa** **[usuário]**: a esquiva funciona desde o início, com
+  próteses, mas ele tem **uma mão só**. Pulo, visão no escuro, percepção e
+  magia são recuperados ao longo do jogo. Isto muda as seções 6 e 7.3: a
+  segunda mão e o pulo deixam de existir desde o primeiro minuto.
+- **Prólogo** **[usuário]**: uma área inicial curta, antes do HUB, que
+  termina no primeiro demônio (`Boss0`). Vencê-lo devolve o outro braço, e
+  só então o jogador chega ao HUB. A estrutura lembra a abertura de Dark
+  Souls 1; área, demônio e cena são nossos.
+- **Altares no HUB** **[usuário]**: há um altar para cada demônio. O jogador
+  entrega ali o pedaço que tirou do demônio e recupera uma parte do corpo.
+  - O braço volta no primeiro altar, logo na chegada ao HUB.
+    **[proposta]**
+  - Os altares ainda apagados mostram quantos demônios faltam.
+    **[proposta]**
+- **Em aberto [a definir]**: o que custa recuperar cada parte, quem tomou as
+  partes e por quê, e qual parte cada demônio guarda.
 - A história vira uma fase própria do plano.
 
 ## 11. Abordagens consideradas
