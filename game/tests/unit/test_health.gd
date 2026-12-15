@@ -55,3 +55,10 @@ func test_restoring_never_kills_nor_exceeds():
 	for pair in [[40.0, 40.0], [0.0, 1.0], [500.0, 100.0]]:
 		health.restore(pair[0])
 		assert_eq(health.current, pair[1])
+
+
+func test_a_new_maximum_keeps_the_ratio():
+	var body := Health.new(100.0)
+	body.take(50.0)
+	body.set_maximum(120.0)
+	assert_eq([body.current, body.maximum], [60.0, 120.0])

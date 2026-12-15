@@ -25,7 +25,6 @@ extends Resource
 @export var buffer_s := 0.12
 
 @export_group("Stamina")
-@export var stamina_max := 100.0
 @export var dodge_cost := 25.0
 @export var jump_cost := 15.0
 @export var run_cost_per_s := 12.0

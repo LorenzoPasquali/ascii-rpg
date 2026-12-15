@@ -10,7 +10,7 @@ func before_each():
 
 
 func after_each():
-	for action in ["interact", "use_slot_1"]:
+	for action in ["interact", "use_slot_1", "move_right"]:
 		Input.action_release(action)
 	SaveFile.new(PATH).erase()
 
@@ -43,7 +43,7 @@ func test_lab_opens_with_everything_connected():
 		return
 	var lab := _open()
 	await wait_physics_frames(5)
-	for wire in ["style", "content", "camera", "legend", "stamina_bar", "health_bar", "fade", "lock_ring", "prompt", "money", "slots", "notice", "dropped", "letters", "player", "enemies", "rain", "moon", "world_environment", "ascii"]:
+	for wire in ["style", "content", "camera", "legend", "stamina_bar", "health_bar", "fade", "lock_ring", "prompt", "money", "slots", "notice", "level_panel", "dropped", "letters", "player", "enemies", "rain", "moon", "world_environment", "ascii"]:
 		assert_not_null(lab.get(wire), wire)
 	assert_false(lab.moon.shadow_enabled, "as letras não usam o mapa de sombra")
 	assert_true(lab.player.is_on_floor())
@@ -255,3 +255,85 @@ func test_dying_in_the_lake_leaves_the_money_where_he_can_walk():
 	await wait_physics_frames(5)
 	assert_true(lab.player.is_on_floor())
 	assert_eq(lab.player.interactor.target, lab.dropped)
+
+
+## Descansa e espera a tela de nível abrir.
+func _rest(lab: Node) -> RestPoint:
+	await wait_physics_frames(5)
+	var point: RestPoint = get_tree().get_first_node_in_group("rest_point")
+	lab.player.place(point.seat())
+	await wait_physics_frames(3)
+	point.interact(lab.player)
+	await wait_seconds(lab.SEE_KNEEL_S + Fade.FADE_S + Fade.DARK_S + Fade.FADE_S + 0.2)
+	return point
+
+
+func test_the_panel_opens_after_resting_and_walking_keys_do_not_stand_up():
+	var lab := _open()
+	await _rest(lab)
+	assert_true(lab.level_panel.is_open())
+	Input.action_press("move_right")
+	await wait_physics_frames(30)
+	assert_true(lab.player.is_resting())
+
+
+func test_closing_stands_up_without_resting_again():
+	var lab := _open()
+	await _rest(lab)
+	Input.action_press("interact")
+	_press_panel(lab, "interact")
+	await wait_physics_frames(20)
+	assert_false(lab.level_panel.is_open())
+	assert_eq(lab.player.fighter.state, Fighter.State.FREE)
+	assert_false(lab.player.in_menu)
+
+
+func test_leveling_is_felt_and_saved():
+	var lab := _open()
+	lab.player.progress.earn(100)
+	await _rest(lab)
+	_press_panel(lab, "move_right")
+	_press_panel(lab, "interact")
+	assert_eq([lab.player.health.current, lab.player.health.maximum], [108.0, 108.0])
+	assert_gt(lab.letters.flying(), 0)
+	await wait_seconds(0.2)
+	assert_eq([_saved().money, _saved().attributes[&"vigor"], _saved().life], [0, 11, 108.0])
+
+
+func test_erasing_closes_the_panel_and_resets_the_attributes():
+	var lab := _open()
+	lab.player.progress.earn(100)
+	await _rest(lab)
+	_press_panel(lab, "move_right")
+	_press_panel(lab, "interact")
+	_press(lab, "lab_erase_progress")
+	assert_false(lab.level_panel.is_open())
+	await wait_seconds(Fade.FADE_S + 0.3)
+	assert_eq([lab.player.health.current, lab.player.health.maximum], [100.0, 100.0])
+	assert_eq(_saved().attributes, LevelRules.starting())
+	assert_false(lab.player.in_menu)
+
+
+func test_erasing_before_the_panel_opens_leaves_him_free():
+	var lab := _open()
+	await wait_physics_frames(5)
+	(get_tree().get_first_node_in_group("rest_point") as RestPoint).interact(lab.player)
+	await wait_seconds(0.1)
+	_press(lab, "lab_erase_progress")
+	await wait_seconds(lab.SEE_KNEEL_S + Fade.FADE_S * 2.0 + Fade.DARK_S + 0.4)
+	assert_false(lab.level_panel.is_open())
+	assert_false(lab.player.in_menu)
+
+
+func test_the_money_key_gives_500():
+	var lab := _open()
+	await wait_physics_frames(2)
+	_press(lab, "lab_money")
+	assert_eq(lab.player.progress.money, 500)
+
+
+func _press_panel(lab: Node, action: String) -> void:
+	var press := InputEventAction.new()
+	press.action = action
+	press.pressed = true
+	lab.level_panel._unhandled_input(press)

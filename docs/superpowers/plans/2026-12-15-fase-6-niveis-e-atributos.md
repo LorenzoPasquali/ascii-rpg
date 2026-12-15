@@ -91,6 +91,14 @@ O mouse também funciona: clicar numa linha escolhe, e há `−` e `+` ao lado d
 número. Ao confirmar, a chama do descanso sobe por um instante e letras saem do
 personagem para o fogo.
 
+## O que mudou durante a execução
+
+- As barras crescem um bloco a cada 10 pontos acima de 100, e não um a cada 5:
+  assim elas continuam crescendo até o atributo 50, sem parar no 25.
+- **E** sem nenhum ponto escolhido levanta, em vez de não fazer nada.
+- `LevelPanel.leveled` leva o preço pago; `Player.leave_menu()` fecha e levanta.
+- Destreza 18 derruba o arrastado em 2 leves **emendados** (29,6 + 32,6).
+
 ## Estrutura de arquivos
 
 ```
@@ -121,15 +129,15 @@ game/ui/level_panel.gd/.tscn
   `func remove(attribute: StringName) -> bool`, `func value(attribute: StringName) -> int`,
   `func total_cost() -> int`, `func confirm() -> bool`, `signal changed`.
 
-- [ ] **Step 1: Escrever os testes**: `test_costs` (100, 112, 125, 140),
+- [x] **Step 1: Escrever os testes**: `test_costs` (100, 112, 125, 140),
   `test_start_values_keep_todays_numbers` (100 de vida e 100 de stamina),
   `test_points_after_30_are_worth_half`, `test_add_stops_when_the_money_ends`,
   `test_add_stops_at_50`, `test_remove_never_goes_below_what_is_owned`,
   `test_confirm_pays_once`, `test_dropping_the_draft_changes_nothing`,
   `test_old_files_start_at_10`, `test_strange_attributes_are_limited`.
-- [ ] **Step 2: Rodar `tools/test.sh`.** Expected: falha, classes não existem.
-- [ ] **Step 3: Implementar.**
-- [ ] **Step 4: Rodar `tools/test.sh`.** Expected: passa.
+- [x] **Step 2: Rodar `tools/test.sh`.** Expected: falha, classes não existem.
+- [x] **Step 3: Implementar.**
+- [x] **Step 4: Rodar `tools/test.sh`.** Expected: passa.
 
 ### Task 2: O corpo sente
 
@@ -146,14 +154,14 @@ game/ui/level_panel.gd/.tscn
   mantêm a proporção; `Player.apply_attributes()`;
   `TextBar.UNITS_PER_BLOCK := 5.0`, com no máximo 44 blocos.
 
-- [ ] **Step 1: Escrever os testes**: `test_strength_12_kills_the_heavy_in_two_full_heavies`
+- [x] **Step 1: Escrever os testes**: `test_strength_12_kills_the_heavy_in_two_full_heavies`
   (130 de vida), `test_dexterity_18_kills_the_dragger_in_two_lights` (60 de vida),
   `test_attributes_at_10_change_nothing`, `test_a_new_maximum_keeps_the_ratio`,
   `test_the_saved_life_respects_the_vigor`, `test_the_bar_grows_with_the_maximum`.
-- [ ] **Step 2: Rodar `tools/test.sh`.** Expected: falha.
-- [ ] **Step 3: Implementar.** Em `load_progress`, o máximo vem antes da vida
+- [x] **Step 2: Rodar `tools/test.sh`.** Expected: falha.
+- [x] **Step 3: Implementar.** Em `load_progress`, o máximo vem antes da vida
   guardada, senão ela seria cortada em 100.
-- [ ] **Step 4: Rodar `tools/test.sh`.** Expected: passa.
+- [x] **Step 4: Rodar `tools/test.sh`.** Expected: passa.
 
 ### Task 3: A tela de subir de nível
 
@@ -167,13 +175,13 @@ game/ui/level_panel.gd/.tscn
 - Produces: `LevelPanel` com `func open(player: Player)`, `func close()`,
   `func is_open() -> bool`, `signal leveled`, `signal closed`.
 
-- [ ] **Step 1: Escrever os testes**: `test_keys_move_and_add`,
+- [x] **Step 1: Escrever os testes**: `test_keys_move_and_add`,
   `test_the_preview_shows_before_and_after`, `test_closing_spends_nothing`,
   `test_confirm_twice_pays_once`, `test_without_money_the_plus_is_off`,
   `test_clicking_plus_adds`.
-- [ ] **Step 2: Rodar `tools/test.sh`.** Expected: falha.
-- [ ] **Step 3: Implementar** com a fonte e as cores do HUD.
-- [ ] **Step 4: Rodar `tools/test.sh`.** Expected: passa.
+- [x] **Step 2: Rodar `tools/test.sh`.** Expected: falha.
+- [x] **Step 3: Implementar** com a fonte e as cores do HUD.
+- [x] **Step 4: Rodar `tools/test.sh`.** Expected: passa.
 
 ### Task 4: Ligar ao descanso
 
@@ -188,14 +196,14 @@ game/ui/level_panel.gd/.tscn
 - Produces: `Player.in_menu: bool` (as teclas vão para a tela, e não para o
   corpo); `Fire.flare()`; `MoneyLetters.burst(at, amount, to: Node3D = target)`.
 
-- [ ] **Step 1: Escrever os testes**: `test_the_panel_opens_after_resting`,
+- [x] **Step 1: Escrever os testes**: `test_the_panel_opens_after_resting`,
   `test_walking_keys_do_not_stand_up_with_the_panel_open`,
   `test_closing_stands_up`, `test_leveling_is_saved`,
   `test_enemies_forget_who_is_resting`, `test_losing_focus_closes_the_panel`,
   `test_erasing_closes_the_panel_and_resets_the_attributes`.
-- [ ] **Step 2: Rodar `tools/test.sh`.** Expected: falha.
-- [ ] **Step 3: Implementar.**
-- [ ] **Step 4: Rodar `tools/test.sh` e fotografar no Chrome.** Expected:
+- [x] **Step 2: Rodar `tools/test.sh`.** Expected: falha.
+- [x] **Step 3: Implementar.**
+- [x] **Step 4: Rodar `tools/test.sh` e fotografar no Chrome.** Expected:
   passa; a tela se lê bem e não cobre o personagem nem o fogo.
 
 ### Task 5: Revisão, medição e entrega
@@ -204,14 +212,14 @@ game/ui/level_panel.gd/.tscn
 - Modify: `docs/estilo/guia-de-estilo.md`, `docs/pendencias.md`,
   `docs/superpowers/plans/2026-12-15-00-roteiro.md`
 
-- [ ] **Step 1: Medir FPS no Chrome** com a tela aberta e três inimigos, nos
+- [x] **Step 1: Medir FPS no Chrome** com a tela aberta e três inimigos, nos
   três modos. Expected: acima de 60 em todos.
-- [ ] **Step 2: Conferir no Chrome**: subir um nível, recarregar a página.
+- [x] **Step 2: Conferir no Chrome**: subir um nível, recarregar a página.
   Expected: nível, moeda e tamanho das barras iguais.
-- [ ] **Step 3: Revisar** contra o Review Focus e corrigir, com teste antes.
-- [ ] **Step 4: Atualizar os documentos** e a lista do que a pessoa testa.
-- [ ] **Step 5: Rodar `tools/test.sh` e `tools/export_web.sh`.** Expected: passa.
-- [ ] **Step 6: Commit único da fase** (`feat: níveis e atributos`), push, e
+- [x] **Step 3: Revisar** contra o Review Focus e corrigir, com teste antes.
+- [x] **Step 4: Atualizar os documentos** e a lista do que a pessoa testa.
+- [x] **Step 5: Rodar `tools/test.sh` e `tools/export_web.sh`.** Expected: passa.
+- [x] **Step 6: Commit único da fase** (`feat: níveis e atributos`), push, e
   pedir à pessoa que jogue.
 
 ## Fora desta fase

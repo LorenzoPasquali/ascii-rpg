@@ -268,3 +268,45 @@ func test_the_dead_do_not_rest_or_drink():
 	fighter.receive(_hit(500.0), Vector3.BACK, false)
 	assert_false(fighter.rest())
 	assert_false(fighter.use(_flask()))
+
+
+func _with(attribute: StringName, value: int) -> void:
+	fighter.attributes = LevelRules.starting()
+	fighter.attributes[attribute] = value
+
+
+func _full_heavy() -> void:
+	input.right.update(true, true, DT)
+	fighter.step(input, true, DT)
+	_go(2.5, true)
+	_go(1.0)
+
+
+func test_attributes_at_10_change_nothing():
+	fighter.attributes = LevelRules.starting()
+	_click()
+	_go(0.8)
+	assert_eq(swings, [20.0] as Array[float])
+
+
+func test_strength_12_kills_the_heavy_in_two_full_heavies():
+	_with(&"strength", 12)
+	_full_heavy()
+	assert_eq(swings.size(), 1)
+	assert_gte(swings[0] * 2.0, 130.0)
+
+
+func test_dexterity_18_kills_the_dragger_in_two_lights():
+	_with(&"dexterity", 18)
+	_click()
+	_go(0.45)
+	_click()
+	_go(0.8)
+	assert_eq(swings.size(), 2)
+	assert_gte(swings[0] + swings[1], 60.0)
+
+
+func test_each_attribute_has_its_own_blow():
+	_with(&"dexterity", 30)
+	_full_heavy()
+	assert_almost_eq(swings[0], 60.0, 0.01)

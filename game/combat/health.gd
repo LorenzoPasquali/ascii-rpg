@@ -34,6 +34,13 @@ func restore(value: float) -> void:
 	changed.emit(current, maximum)
 
 
+## Mais ou menos vida no total, com a mesma parte cheia.
+func set_maximum(value: float) -> void:
+	current *= value / maximum
+	maximum = value
+	changed.emit(current, maximum)
+
+
 func refill() -> void:
 	current = maximum
 	changed.emit(current, maximum)

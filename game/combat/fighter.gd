@@ -47,6 +47,8 @@ var swing_progress := -1.0
 var direction := Vector3.BACK
 ## O que está bebendo, no estado USE, com a mão `hand`.
 var item: ItemData
+## Pontos de quem luta; vazio, o dano é o da arma.
+var attributes := {}
 
 var _stamina: Stamina
 var _health: Health
@@ -150,7 +152,7 @@ func receive(hit: Hit, facing: Vector3, invulnerable: bool) -> bool:
 
 
 func damage() -> float:
-	return lerpf(attack.damage, attack.damage_full, charge) if attack.charge_max_s > 0.0 else attack.damage
+	return attack.damage_for(attributes, charge)
 
 
 func is_heavy() -> bool:

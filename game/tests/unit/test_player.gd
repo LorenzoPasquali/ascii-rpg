@@ -318,3 +318,24 @@ func test_the_potion_doubles_the_recovery_for_20_s():
 	player.fighter.item_taken.emit(load("res://items/types/stamina_potion.tres"))
 	assert_true(player.stamina.is_boosted())
 	assert_eq(player.belt.count(1), 1)
+
+
+func test_the_saved_life_respects_the_vigor():
+	var saved := Progress.new()
+	saved.attributes[&"vigor"] = 15
+	saved.attributes[&"endurance"] = 15
+	saved.life = 130.0
+	player.load_progress(saved)
+	assert_eq([player.health.current, player.health.maximum], [130.0, 140.0])
+	assert_eq([player.stamina.current, player.stamina.maximum], [120.0, 120.0])
+	assert_eq(player.fighter.attributes, saved.attributes)
+
+
+func test_in_a_menu_the_keys_do_not_move_him():
+	await wait_physics_frames(10)
+	player.in_menu = true
+	Input.action_press("move_right")
+	Input.action_press("attack_right")
+	await wait_physics_frames(20)
+	assert_lt(absf(player.global_position.x), 0.05)
+	assert_eq(player.fighter.state, Fighter.State.FREE)

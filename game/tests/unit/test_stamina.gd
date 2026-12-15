@@ -56,3 +56,10 @@ func test_the_boost_doubles_the_recovery_and_ends():
 	for i in 60:
 		boosted.tick(1.0 / 60.0)
 	assert_almost_eq(boosted.current, 90.0, 1.1)
+
+
+func test_a_new_maximum_keeps_the_ratio():
+	var body := Stamina.new(100.0, 30.0, 0.8)
+	body.drain(50.0)
+	body.set_maximum(120.0)
+	assert_eq([body.current, body.maximum], [60.0, 120.0])

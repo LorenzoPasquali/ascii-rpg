@@ -1,7 +1,7 @@
 class_name MoneyLetters
 extends MultiMeshInstance3D
-## Letras que saltam de quem morreu e voam até o jogador. É só enfeite: a
-## moeda já entrou no bolso no instante da morte.
+## Letras que saltam de um lugar e voam até outro: de quem morreu para o
+## jogador, e do jogador para o fogo. É só enfeite: a conta já foi feita.
 
 const GLYPHS := "&8*."
 const MAX_LETTERS := 48
@@ -11,12 +11,14 @@ const FLIGHT_S := 0.5
 const CHEST := Vector3(0, 1.0, 0)
 
 @export var ramp: GlyphRamp
+## Para quem voam, se ninguém disser outra coisa.
 @export var target: Node3D
 
 ## Cada letra: de onde sai, para onde salta, quanto já viveu.
 var _from: PackedVector3Array = []
 var _hover: PackedVector3Array = []
 var _age: PackedFloat32Array = []
+var _to: Array[Node3D] = []
 
 
 func _ready() -> void:
@@ -31,10 +33,11 @@ func _ready() -> void:
 	multimesh.visible_instance_count = 0
 
 
-func burst(at: Vector3, amount: int) -> void:
+func burst(at: Vector3, amount: int, to: Node3D = target) -> void:
 	for i in mini(ceili(amount / MONEY_PER_LETTER), MAX_LETTERS - _age.size()):
 		var out := Vector3(randfn(0.0, 0.35), randf_range(0.1, 0.8), randfn(0.0, 0.35))
 		_from.append(at)
+		_to.append(to)
 		_hover.append(at + out)
 		# Saem em fila, e não todas de uma vez.
 		_age.append(-i * 0.018)
@@ -47,15 +50,17 @@ func flying() -> int:
 func _process(delta: float) -> void:
 	if _age.is_empty():
 		return
-	var goal := target.get_global_transform_interpolated().origin + CHEST
 	for i in range(_age.size() - 1, -1, -1):
 		_age[i] += delta
 		if _age[i] >= HOVER_S + FLIGHT_S:
 			_from.remove_at(i)
 			_hover.remove_at(i)
 			_age.remove_at(i)
+			_to.remove_at(i)
 	multimesh.visible_instance_count = _age.size()
 	for i in _age.size():
+		# No jogador, o peito; no fogo, a própria chama.
+		var goal := _to[i].get_global_transform_interpolated().origin + (CHEST if _to[i] == target else Vector3.ZERO)
 		var up := clampf(_age[i] / HOVER_S, 0.0, 1.0)
 		var fly := clampf((_age[i] - HOVER_S) / FLIGHT_S, 0.0, 1.0)
 		var at := _from[i].lerp(_hover[i], 1.0 - pow(1.0 - up, 3.0)).lerp(goal, fly * fly)

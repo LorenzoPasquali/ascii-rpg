@@ -11,7 +11,7 @@
 [ext_resource type="PackedScene" path="res://world/fx/lock_ring.tscn" id="10"]
 [ext_resource type="PackedScene" path="res://world/fx/money_letters.tscn" id="11"]
 
-[node name="Lab" type="Node3D" node_paths=PackedStringArray("content", "camera", "legend", "stamina_bar", "health_bar", "fade", "lock_ring", "prompt", "money", "slots", "notice", "dropped", "letters", "player", "enemies", "rain", "moon", "world_environment", "ascii")]
+[node name="Lab" type="Node3D" node_paths=PackedStringArray("content", "camera", "legend", "stamina_bar", "health_bar", "fade", "lock_ring", "prompt", "money", "slots", "notice", "level_panel", "dropped", "letters", "player", "enemies", "rain", "moon", "world_environment", "ascii")]
 script = ExtResource("1")
 style = ExtResource("4")
 content = NodePath("Content")
@@ -25,6 +25,7 @@ prompt = NodePath("Hud/Prompt")
 money = NodePath("Hud/Money")
 slots = [NodePath("Hud/SlotC"), NodePath("Hud/SlotV")]
 notice = NodePath("Hud/Notice")
+level_panel = NodePath("Hud/LevelPanel")
 dropped = NodePath("Content/DroppedMoney")
 letters = NodePath("MoneyLetters")
 player = NodePath("Content/Player")

@@ -37,7 +37,6 @@ const SAFE_EVERY_S := 0.5
 @export var water_steps: WaterSteps
 @export var dust: PlayerDust
 @export_group("Combate")
-@export var life := 100.0
 @export var hurtbox: Hurtbox
 @export var sparks: HitSparks
 @export var trail: BladeTrail
@@ -58,7 +57,14 @@ var progress := Progress.new()
 var belt: Belt
 var interactor := Interactor.new()
 
+## Com uma tela aberta, as teclas são dela, e não do corpo.
+var in_menu := false
+
 var _input := PlayerInput.new()
+## Saiu da tela: levanta assim que der.
+var _rising := false
+## O E que fechou a tela não vale para o mundo até ser solto.
+var _old_interact := false
 var _shift := TapOrHold.new()
 var _safe_position := Vector3.ZERO
 var _safe_wait := 0.0
@@ -77,11 +83,12 @@ func _ready() -> void:
 	# Cópia própria: recuperar uma habilidade não pode mudar o arquivo.
 	abilities = abilities.duplicate()
 	abilities.changed_ability.connect(_on_ability_changed)
-	stamina = Stamina.new(tuning.stamina_max, tuning.regen_per_s, tuning.regen_delay_s)
+	stamina = Stamina.new(LevelRules.STAMINA, tuning.regen_per_s, tuning.regen_delay_s)
 	motor = PlayerMotor.new(tuning, abilities, stamina)
-	health = Health.new(life)
+	health = Health.new(LevelRules.LIFE)
 	health.died.connect(_on_died)
 	fighter = Fighter.new(stamina, health)
+	fighter.attributes = progress.attributes
 	fighter.swung.connect(_on_swung)
 	fighter.blocked.connect(_on_blocked)
 	fighter.item_taken.connect(_on_item_taken)
@@ -174,9 +181,29 @@ func load_progress(saved: Progress) -> void:
 	belt = Belt.new(progress, belt_items)
 	abilities.second_hand = saved.second_hand
 	abilities.jump = saved.jump
+	# Antes da vida guardada: senão ela seria cortada no máximo antigo.
+	apply_attributes()
 	stamina.end_boost()
 	stamina.refill()
 	health.restore(saved.life)
+
+
+## O corpo passa a valer o que os pontos dizem.
+func apply_attributes() -> void:
+	fighter.attributes = progress.attributes
+	health.set_maximum(LevelRules.life(progress.attributes[&"vigor"]))
+	stamina.set_maximum(LevelRules.stamina(progress.attributes[&"endurance"]))
+
+
+## Fecha a tela e levanta do descanso.
+func leave_menu() -> void:
+	in_menu = false
+	_rising = true
+	_old_interact = true
+
+
+func is_resting() -> bool:
+	return fighter.state == Fighter.State.REST
 
 
 ## Ajoelha diante de `point` e se recompõe. Falso se não dá agora.
@@ -201,6 +228,8 @@ func revive(at: Vector3) -> void:
 	stamina.refill()
 	belt.refill()
 	fighter.revive()
+	in_menu = false
+	_rising = false
 	_freeze_s = 0.0
 	_forget_input()
 	place(at)
@@ -225,6 +254,11 @@ func cycle_left_weapon() -> void:
 
 
 func _read_input(delta: float) -> void:
+	if in_menu or _rising:
+		_shift.reset()
+		_input = PlayerInput.new()
+		_input.facing = facing
+		return
 	_shift.update(Input.is_action_just_pressed("dodge"), Input.is_action_just_released("dodge"),
 			delta, Engine.get_process_frames())
 	var camera := get_viewport().get_camera_3d()
@@ -259,7 +293,13 @@ func _read_input(delta: float) -> void:
 
 ## O que não é golpe: beber, usar o que está perto e levantar do descanso.
 func _read_actions(delta: float) -> void:
-	var pressed_interact := Input.is_action_just_pressed("interact")
+	if in_menu:
+		return
+	if _rising:
+		_rising = is_resting() and not fighter.rise()
+		return
+	_old_interact = _old_interact and Input.is_action_pressed("interact")
+	var pressed_interact := Input.is_action_just_pressed("interact") and not _old_interact
 	if fighter.state == Fighter.State.REST:
 		if pressed_interact or _input.move.length_squared() > 0.01:
 			fighter.rise()

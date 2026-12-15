@@ -17,6 +17,7 @@ arc_deg = 130.0
 step_m = 0.5
 freeze_s = 0.05
 from_right = true
+dexterity_scale = 0.06
 
 [sub_resource type="Resource" id="l2"]
 script = ExtResource("attack")
@@ -31,6 +32,7 @@ arc_deg = 130.0
 step_m = 0.5
 freeze_s = 0.05
 from_right = false
+dexterity_scale = 0.06
 
 [sub_resource type="Resource" id="h"]
 script = ExtResource("attack")
@@ -48,6 +50,7 @@ from_right = true
 charge_min_s = 0.35
 charge_max_s = 0.9
 damage_full = 60.0
+strength_scale = 0.05
 
 [resource]
 script = ExtResource("weapon")

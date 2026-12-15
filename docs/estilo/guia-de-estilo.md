@@ -144,6 +144,18 @@ detalhe miúdo. O manto e as pontas do cachecol têm ossos (`ClothChain`), e a s
   ele se ajoelha no joelho bom, com a perna de pau esticada.
 - A tela só escurece depois que o gesto de ajoelhar já se viu.
 
+## Telas
+
+- Moldura de letras (`╭ ─ ╮ │`), texto azul claro sobre fundo quase preto e
+  meio transparente. O que está escolhido ou vai mudar fica mais claro; o que
+  não dá para fazer fica apagado. Nunca vermelho.
+- À esquerda, sem cobrir o personagem nem o fogo. O jogo continua atrás.
+- Tudo que o teclado faz, o mouse também faz.
+- A posição fica no `hud.tscn`, e não na raiz da cena da tela: a exportação
+  web descarta a da raiz.
+- As barras de vida e de stamina ganham um bloco a cada 10 pontos acima de 100.
+- Ao subir de nível, a moeda voa do personagem para o fogo, que sobe um pouco.
+
 ## Camadas e grupos
 
 | Tipo | Nome | Uso |

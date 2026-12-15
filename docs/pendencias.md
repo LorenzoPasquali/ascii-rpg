@@ -17,6 +17,31 @@ esquiva; **Espaço** pula; o personagem olha para o **cursor do mouse**.
 **H** liga e desliga a segunda mão; **J**, o pulo; **K** troca o que está
 na mão esquerda (garra, escudo, espada).
 
+### Fase 6: níveis e atributos (esperando o teste da pessoa)
+
+A tela abre sozinha ao descansar nas mãos de pedra. **W** e **S** escolhem o
+atributo, **A** e **D** tiram e põem pontos, **E** confirma (ou levanta, se
+nada foi escolhido) e **Esc** levanta. O mouse também funciona. **M** dá 500
+moedas, só no laboratório.
+
+1. A tela se entende sem explicação? Falta ou sobra alguma informação?
+2. Pôr 2 pontos em Força e lutar com o pesado: dá para sentir que ele cai
+   antes (2 golpes carregados, e não 3)?
+3. Pôr 8 pontos em Destreza e lutar com o arrastado: ele cai em 2 golpes leves
+   emendados, e não 3. Se o segundo demorar a sair, o primeiro golpe da
+   sequência se repete e falta um pouquinho.
+4. O preço (100, e 12% mais caro a cada nível) parece caro ou barato para o
+   que os inimigos pagam (30, 25 e 90)?
+5. Abrir a tela em todo descanso incomoda quem só quer descansar?
+6. Subir um nível, recarregar a página: tudo volta igual?
+
+Medido no Chrome, sem limite de quadros, com a tela aberta e três inimigos:
+69 FPS normal, 69 com chuva, 70 na masmorra. A revisão do código foi feita pelo
+próprio Claude, sem um segundo revisor.
+
+Decisões do Claude: quem descansa não é perseguido; trocar de janela fecha a
+tela sem cobrar; não dá para desfazer um ponto já pago.
+
 ### Fase 5: ciclo souls (aprovada; ajustes finos quando quiser)
 
 **E** usa o que está perto (descansar, recuperar a moeda); **C** bebe o frasco

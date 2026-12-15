@@ -16,6 +16,7 @@ func test_everything_survives_the_round_trip():
 	progress.counts = {&"heal_flask": 1, &"stamina_potion": 0}
 	progress.second_hand = true
 	progress.jump = true
+	progress.attributes[&"strength"] = 17
 	var back := Progress.from_dict(JSON.parse_string(JSON.stringify(progress.to_dict())))
 	assert_eq(back.to_dict(), progress.to_dict())
 	assert_eq(back.money, 40)
@@ -62,3 +63,21 @@ func test_negative_or_missing_numbers_become_safe_values():
 	assert_eq(odd.rest_id, &"")
 	# Sem lugar válido não há como recuperar: não inventa um.
 	assert_eq(odd.dropped_money, 0)
+
+
+func test_spend_never_goes_below_zero():
+	progress.earn(50)
+	assert_false(progress.spend(51))
+	assert_false(progress.spend(-5))
+	assert_true(progress.spend(50))
+	assert_eq(progress.money, 0)
+
+
+func test_old_files_start_at_10():
+	assert_eq(Progress.from_dict({"money": 5}).attributes, LevelRules.starting())
+
+
+func test_strange_attributes_are_limited():
+	var odd := Progress.from_dict({"attributes": {"vigor": -3, "endurance": 1000, "strength": "x", "luck": 40}})
+	assert_eq(odd.attributes, {&"vigor": 10, &"endurance": 50, &"strength": 10, &"dexterity": 10})
+	assert_eq(Progress.from_dict({"attributes": [1]}).attributes, LevelRules.starting())

@@ -102,8 +102,8 @@ func _perceive() -> void:
 	if _player == null:
 		_sees = false
 		return
-	if _player.health.is_dead():
-		# Larga o corpo caído e volta ao posto.
+	if _player.health.is_dead() or _player.is_resting():
+		# Larga o corpo caído, ou quem descansa, e volta ao posto.
 		_sees = false
 		brain.forget()
 	elif _tick % SENSE_EVERY == 0:

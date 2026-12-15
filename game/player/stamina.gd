@@ -61,6 +61,13 @@ func tick(delta: float) -> void:
 	_set_current(current + rate * delta)
 
 
+## Mais ou menos fôlego no total, com a mesma parte cheia.
+func set_maximum(value: float) -> void:
+	current *= value / maximum
+	maximum = value
+	changed.emit(current, maximum)
+
+
 func refill() -> void:
 	current = maximum
 	changed.emit(current, maximum)

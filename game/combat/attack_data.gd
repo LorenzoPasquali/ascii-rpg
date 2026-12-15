@@ -21,8 +21,21 @@ extends Resource
 ## Golpe que emenda neste sem voltar à guarda (inimigos).
 @export var next: AttackData
 
+@export_group("Atributos")
+## Quanto o dano cresce por ponto: 0.05 é 5%.
+@export var strength_scale := 0.0
+@export var dexterity_scale := 0.0
+
 @export_group("Só no pesado")
 @export var charge_min_s := 0.0
 @export var charge_max_s := 0.0
 ## Dano com a carga cheia.
 @export var damage_full := 0.0
+
+
+## `carried` vai de 0 a 1: quanto o pesado carregou.
+func damage_for(attributes: Dictionary, carried := 0.0) -> float:
+	var base := lerpf(damage, damage_full, carried) if charge_max_s > 0.0 else damage
+	return base * (1.0
+			+ strength_scale * LevelRules.effective(attributes.get(&"strength", LevelRules.START))
+			+ dexterity_scale * LevelRules.effective(attributes.get(&"dexterity", LevelRules.START)))

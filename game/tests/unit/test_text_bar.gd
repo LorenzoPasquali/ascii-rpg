@@ -39,3 +39,13 @@ func test_healing_shows_at_once():
 	health.take(50.0)
 	health.refill()
 	assert_eq(bar.text, "▓".repeat(20))
+
+
+func test_the_bar_grows_with_the_maximum():
+	var bar: TextBar = add_child_autofree(TextBar.new())
+	var health := Health.new(100.0)
+	bar.watch(health)
+	health.set_maximum(LevelRules.life(11))
+	assert_eq(bar.text, "▓".repeat(21))
+	health.set_maximum(LevelRules.life(50))
+	assert_eq(bar.text, "▓".repeat(44))

@@ -185,3 +185,14 @@ func test_the_shield_stops_it():
 	assert_true(await _until(func() -> bool: return enemy.brain.state == St.RECOVER))
 	assert_eq(player.health.current, 100.0)
 	assert_lt(player.stamina.current, 100.0)
+
+
+func test_enemies_forget_who_is_resting():
+	_player(Vector3(0, 0, 3))
+	var enemy := _enemy("lost_1", Vector3.ZERO)
+	assert_true(await _until(func() -> bool: return enemy.brain.is_hunting()))
+	player.fighter.cancel()
+	assert_true(player.fighter.rest())
+	await wait_physics_frames(60)
+	assert_false(enemy.brain.is_hunting())
+	assert_true(player.is_resting())
