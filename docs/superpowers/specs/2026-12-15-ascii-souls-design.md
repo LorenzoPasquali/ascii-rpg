@@ -235,6 +235,10 @@ responsável pelo projeto arrastar no editor, sem configuração especial (ver 8
 - Bosses derrotados não voltam; inimigos comuns voltam ao descansar.
 
 ### 7.3 Combate
+
+> Mudança de 2026-12-15 (seção 10): o jogador começa com **uma mão só e sem
+> pulo**. A segunda mão volta depois do prólogo, e o pulo depois do `Boss1`.
+
 - **Vida e stamina** **[usuário]**. Atacar, rolar, pular, bloquear e
   correr gastam stamina; ela recupera sozinha quando você para.
   **[proposta]**
@@ -291,7 +295,9 @@ responsável pelo projeto arrastar no editor, sem configuração especial (ver 8
 
 ## 8. Mundo e estrutura
 
-- **HUB** central com ponto de descanso, de onde saem os caminhos.
+- **Prólogo**: área curta antes do HUB, que termina no `Boss0`. **[usuário]**
+- **HUB** central com ponto de descanso, os altares e a donzela adormecida
+  (seção 10), de onde saem os caminhos.
   **[usuário]**
 - Caminhos abertos logo de cara **[usuário]**:
   - **Caminho principal (oficial)** → leva ao **primeiro boss**, que
@@ -409,8 +415,6 @@ responsável pelo projeto arrastar no editor, sem configuração especial (ver 8
   que estava morrendo. Funcionou pela metade: essa pessoa está no HUB,
   viva, mas presa ou adormecida. A cada altar ela melhora um pouco, enquanto
   ele fica menos humano.
-  - Os inimigos comuns são pessoas que pagaram o preço do pacto.
-    **[proposta, ainda não confirmada]**
 - **Final com escolha** **[usuário]**: a pessoa acorda e o jogador decide:
   **ficar**, arriscando que o mundo escureça de novo, ou **partir** e deixar
   a luz. São dois finais.
@@ -433,7 +437,14 @@ responsável pelo projeto arrastar no editor, sem configuração especial (ver 8
 - **O grande amor** **[usuário, fixo]**: uma donzela de cabelos loiros.
   - O cabelo é um dourado pálido, cor exclusiva dela, bem diferente do
     laranja do fogo. **[proposta]**
-- **Em aberto [a definir]**: quem são os inimigos comuns.
+- **Inimigos comuns** **[usuário]**: pessoas que se perderam quando o mundo
+  escureceu, ou seja, que pagaram pelo pacto. Cada área as transformou de um
+  jeito próprio (ex.: afogados no Pântano, ossos nas Catacumbas). No começo
+  parecem só monstros; as pistas mostram quem foram.
+  - Inimigos raros e mais fortes: outros que também fizeram pactos, com
+    golpes parecidos com os do jogador. **[proposta, ainda não confirmada]**
+- **Em aberto [a definir]**: nomes (lugares, demônios, a donzela, a moeda, o
+  ponto de descanso), como é o terceiro lugar opcional e a última região.
 - A história vira uma fase própria do plano.
 
 ## 11. Abordagens consideradas
