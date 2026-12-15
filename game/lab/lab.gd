@@ -10,6 +10,9 @@ const CELL_LIMITS := Vector2(4, 24)
 ## Técnicas na ordem das teclas 1, 2 e 3 (a tecla 0 é o 3D puro).
 @export var techniques: Array[AsciiTechnique] = []
 
+## Técnica ligada ao abrir.
+@export var initial_technique := 2
+
 var _technique: AsciiTechnique = null
 var _technique_index := 0
 var _scenery_px := Vector2.ZERO
@@ -23,7 +26,7 @@ func _ready() -> void:
 	RenderingServer.global_shader_parameter_set("ascii_glyph_count", float(style.glyph_ramp.glyph_count()))
 	camera.zoom_changed.connect(func(_zoom): _refresh_cells())
 	_refresh_cells()
-	_update_legend()
+	select_technique(initial_technique)
 
 
 func _process(_delta: float) -> void:

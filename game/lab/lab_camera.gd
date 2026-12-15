@@ -12,6 +12,7 @@ const FOV_DEG := 40.0
 const ZOOM_MIN := 0.75
 const ZOOM_MAX := 2.0
 const ZOOM_STEP := 1.1
+const LAYERS_SEEN := 0b011
 
 @export var target: Node3D
 
@@ -43,6 +44,9 @@ func _ready() -> void:
 	fov = FOV_DEG
 	near = 0.5
 	far = 120.0
+	# Sólidos + efeitos. A camada 3 é só da câmera do reflexo da água, e é
+	# por ela que o material ASCII sabe que está num reflexo.
+	cull_mask = LAYERS_SEEN
 	rotation_degrees = Vector3(-PITCH_DEG, YAW_DEG, 0.0)
 	# Depois do boneco, para não ficar um quadro atrasada.
 	process_priority = 10

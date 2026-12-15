@@ -110,3 +110,47 @@ ascii_glyph_count={
 "type": "float",
 "value": 29.0
 }
+ascii_moon_dir={
+"type": "vec3",
+"value": Vector3(0, 1, 0)
+}
+ascii_moon_color={
+"type": "color",
+"value": Color(0.56, 0.64, 0.72, 1)
+}
+ascii_ambient={
+"type": "color",
+"value": Color(0.06, 0.08, 0.11, 1)
+}
+ascii_light_0={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 1)
+}
+ascii_light_1={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 1)
+}
+ascii_light_2={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 1)
+}
+ascii_light_3={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 1)
+}
+ascii_light_color_0={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
+ascii_light_color_1={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
+ascii_light_color_2={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
+ascii_light_color_3={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}

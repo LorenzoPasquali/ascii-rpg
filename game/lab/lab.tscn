@@ -1,17 +1,21 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene load_steps=9 format=3]
 
 [ext_resource type="Script" path="res://lab/lab.gd" id="1"]
 [ext_resource type="PackedScene" path="res://lab/lab_content.tscn" id="2"]
 [ext_resource type="Script" path="res://lab/lab_camera.gd" id="3"]
 [ext_resource type="Resource" path="res://ascii/ascii_style.tres" id="4"]
 [ext_resource type="FontFile" path="res://ascii/fonts/JetBrainsMono-Bold.ttf" id="5"]
+[ext_resource type="Script" path="res://ascii/post/ascii_post_technique.gd" id="6"]
+[ext_resource type="Script" path="res://ascii/object/ascii_object_technique.gd" id="7"]
+[ext_resource type="Script" path="res://ascii/object/ascii_lighting.gd" id="8"]
 
-[node name="Lab" type="Node3D" node_paths=PackedStringArray("content", "camera", "legend")]
+[node name="Lab" type="Node3D" node_paths=PackedStringArray("content", "camera", "legend", "techniques")]
 script = ExtResource("1")
 style = ExtResource("4")
 content = NodePath("Content")
 camera = NodePath("Camera")
 legend = NodePath("Ui/Legend")
+techniques = [NodePath("TechniquePost"), NodePath("TechniqueObject")]
 
 [node name="Content" parent="." instance=ExtResource("2")]
 
@@ -19,6 +23,16 @@ legend = NodePath("Ui/Legend")
 current = true
 script = ExtResource("3")
 target = NodePath("../Content/Path/Walker")
+
+[node name="Lighting" type="Node" parent="." node_paths=PackedStringArray("environment")]
+script = ExtResource("8")
+environment = NodePath("../Content/WorldEnvironment")
+
+[node name="TechniquePost" type="Node" parent="."]
+script = ExtResource("6")
+
+[node name="TechniqueObject" type="Node" parent="."]
+script = ExtResource("7")
 
 [node name="Ui" type="CanvasLayer" parent="."]
 

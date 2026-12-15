@@ -334,7 +334,7 @@ git commit -m "feat: cena de laboratório com boneco, câmera alta e estilo"
   `static func cell_grid_size(window_px: Vector2i, cell_px: Vector2) -> Vector2i`
   (quantas células cabem, arredondando para cima).
 
-- [ ] **Step 1: Escrever o teste que falha**
+- [x] **Step 1: Escrever o teste que falha**
 
 ```gdscript
 func test_grid_at_1080p():
@@ -344,12 +344,12 @@ func test_grid_rounds_up_partial_cells():
 	assert_eq(AsciiPostTechnique.cell_grid_size(Vector2i(1366, 768), Vector2(8, 12)), Vector2i(171, 64))
 ```
 
-- [ ] **Step 2: Rodar e ver falhar**
+- [x] **Step 2: Rodar e ver falhar**
 
 Run: `tools/test.sh`
 Expected: FAIL — `AsciiPostTechnique` não existe.
 
-- [ ] **Step 3: Implementar**
+- [x] **Step 3: Implementar**
 
 Ao ativar: uma `SubViewport` do tamanho da **grade de células** (um
 pixel por célula, o que também deixa o 3D barato), com uma câmera que
@@ -364,17 +364,17 @@ Limitações esperadas, para observar (não resolver à força): um só
 tamanho de célula (personagem igual ao cenário) e efeitos `fx` sem
 saber o que está na frente deles.
 
-- [ ] **Step 4: Experimento de encaixe (tecla K)**
+- [x] **Step 4: Experimento de encaixe (tecla K)**
 
 Com `LabCamera.snap_to_cells` ligado, a posição da câmera anda em passos
 de uma célula no plano da tela. Só para comparar no ponto de controle.
 
-- [ ] **Step 5: Rodar os testes, exportar e olhar**
+- [x] **Step 5: Rodar os testes, exportar e olhar**
 
 Run: `tools/test.sh && tools/export_web.sh`
 Expected: PASS; exportação sem erro.
 
-- [ ] **Step 6: Commit**
+- [x] **Step 6: Commit**
 
 ```bash
 git add game/ascii/post game/lab game/tests/unit/test_ascii_post.gd
@@ -414,7 +414,7 @@ git commit -m "feat: técnica ASCII (a) por pós-processamento"
   - `class_name AsciiObjectTechnique extends AsciiTechnique` — liga
     `AsciiMaterializer` + `AsciiLighting`; ao desativar, `revert`.
 
-- [ ] **Step 1: Escrever os testes que falham**
+- [x] **Step 1: Escrever os testes que falham**
 
 `test_ascii_materializer.gd` (monta nós na mão, sem renderizar; usar
 `autofree()` do GUT; `_mesh_with_color(c)` = `MeshInstance3D` com
@@ -471,7 +471,7 @@ func test_pick_nearest_with_fewer_lights():
 	assert_eq(AsciiLighting.pick_nearest(PackedVector3Array([Vector3(3,0,0)]), Vector3.ZERO, 4), PackedInt32Array([0]))
 ```
 
-- [ ] **Step 2: Rodar e ver falhar**
+- [x] **Step 2: Rodar e ver falhar**
 
 Run: `tools/test.sh`
 Expected: FAIL — as classes não existem.
@@ -479,7 +479,7 @@ Expected: FAIL — as classes não existem.
 (Se no modo headless a `BoxMesh` aparecer sem superfícies, montar esse
 teste com uma `ArrayMesh` de uma superfície feita por `SurfaceTool`.)
 
-- [ ] **Step 3: Implementar**
+- [x] **Step 3: Implementar**
 
 `ascii_object.gdshader` (`spatial`, `unshaded`): ilumina no próprio
 shader (luar + ambiente + até 4 luzes dos uniformes globais), converte o
@@ -488,12 +488,12 @@ quantizada em células de `cell_px` (`FRAGCOORD`); a cor do glifo é a
 cor iluminada; fora do traço do glifo, `background`. Experimento de
 encaixe (K) também aqui.
 
-- [ ] **Step 4: Rodar os testes e exportar**
+- [x] **Step 4: Rodar os testes e exportar**
 
 Run: `tools/test.sh && tools/export_web.sh`
 Expected: PASS; exportação sem erro.
 
-- [ ] **Step 5: Ponto de controle 1 — a pessoa compara (a) e (b) no navegador**
+- [x] **Step 5: Ponto de controle 1 — a pessoa compara (a) e (b) no navegador**
 
 Servir (`tools/serve_web.sh`) e pedir, em português simples, com a
 janela em tela cheia (F11):
@@ -512,7 +512,7 @@ Decidir com a pessoa: seguir só com uma técnica, com as duas, ou
 construir a (c) (Tarefa 5). **As Tarefas 6–8 são feitas só para as
 técnicas que sobreviverem.**
 
-- [ ] **Step 6: Commit**
+- [x] **Step 6: Commit**
 
 ```bash
 git add game/ascii/object game/lab game/project.godot game/tests/unit docs/decisoes
