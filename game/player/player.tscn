@@ -16,13 +16,14 @@ height = 1.8
 [sub_resource type="SphereShape3D" id="feet"]
 radius = 0.2
 
-[node name="Player" type="CharacterBody3D" node_paths=PackedStringArray("rig", "lantern", "water_steps") groups=["ascii_character"]]
+[node name="Player" type="CharacterBody3D" node_paths=PackedStringArray("rig", "animator", "lantern", "water_steps") groups=["ascii_character"]]
 collision_layer = 2
 floor_snap_length = 0.25
 script = ExtResource("1")
 tuning = ExtResource("2")
 abilities = SubResource("abilities")
 rig = NodePath("Rig")
+animator = NodePath("Rig/Animator")
 lantern = NodePath("Lantern")
 water_steps = NodePath("WaterSteps")
 

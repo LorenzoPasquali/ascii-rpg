@@ -1,6 +1,7 @@
-[gd_scene load_steps=9 format=3]
+[gd_scene load_steps=10 format=3]
 
 [ext_resource type="Script" path="res://player/rig/player_rig.gd" id="1"]
+[ext_resource type="Script" path="res://player/rig/rig_animator.gd" id="2"]
 [ext_resource type="PackedScene" path="res://player/rig/parts/head_hood.tscn" id="head"]
 [ext_resource type="PackedScene" path="res://player/rig/parts/chest_base.tscn" id="chest"]
 [ext_resource type="PackedScene" path="res://player/rig/parts/arm_left_stump.tscn" id="arm_left"]
@@ -21,29 +22,38 @@ starting_parts = {
 &"leg_right": ExtResource("leg_right")
 }
 
-[node name="Hips" type="Node3D" parent="."]
+[node name="Body" type="Node3D" parent="."]
+
+[node name="Hips" type="Node3D" parent="Body"]
 position = Vector3(0, 0.85, 0)
 
-[node name="LegLeft" type="Node3D" parent="Hips"]
+[node name="LegLeft" type="Node3D" parent="Body/Hips"]
 position = Vector3(0.13, 0, 0)
 
-[node name="LegRight" type="Node3D" parent="Hips"]
+[node name="LegRight" type="Node3D" parent="Body/Hips"]
 position = Vector3(-0.13, 0, 0)
 
-[node name="Torso" type="Node3D" parent="."]
+[node name="Torso" type="Node3D" parent="Body"]
 position = Vector3(0, 0.85, 0)
 
-[node name="Head" type="Node3D" parent="Torso"]
+[node name="Head" type="Node3D" parent="Body/Torso"]
 position = Vector3(0, 0.66, 0)
 
-[node name="ArmLeft" type="Node3D" parent="Torso"]
+[node name="ArmLeft" type="Node3D" parent="Body/Torso"]
 position = Vector3(0.3, 0.54, 0)
 
-[node name="HandLeft" type="Node3D" parent="Torso/ArmLeft"]
+[node name="HandLeft" type="Node3D" parent="Body/Torso/ArmLeft"]
 position = Vector3(0, -0.58, 0.055)
 
-[node name="ArmRight" type="Node3D" parent="Torso"]
+[node name="ArmRight" type="Node3D" parent="Body/Torso"]
 position = Vector3(-0.3, 0.54, 0)
 
-[node name="HandRight" type="Node3D" parent="Torso/ArmRight"]
+[node name="HandRight" type="Node3D" parent="Body/Torso/ArmRight"]
 position = Vector3(0, -0.58, 0.055)
+
+[node name="Animator" type="Node" parent="." node_paths=PackedStringArray("rig", "body", "hips", "torso")]
+script = ExtResource("2")
+rig = NodePath("..")
+body = NodePath("../Body")
+hips = NodePath("../Body/Hips")
+torso = NodePath("../Body/Torso")

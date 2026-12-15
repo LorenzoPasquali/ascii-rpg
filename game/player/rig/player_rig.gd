@@ -10,10 +10,10 @@ const SLOTS: Array[StringName] = [
 	&"hand_left", &"hand_right", &"leg_left", &"leg_right",
 ]
 const JOINT_OF := {
-	&"head": ^"Torso/Head", &"chest": ^"Torso",
-	&"arm_left": ^"Torso/ArmLeft", &"arm_right": ^"Torso/ArmRight",
-	&"hand_left": ^"Torso/ArmLeft/HandLeft", &"hand_right": ^"Torso/ArmRight/HandRight",
-	&"leg_left": ^"Hips/LegLeft", &"leg_right": ^"Hips/LegRight",
+	&"head": ^"Body/Torso/Head", &"chest": ^"Body/Torso",
+	&"arm_left": ^"Body/Torso/ArmLeft", &"arm_right": ^"Body/Torso/ArmRight",
+	&"hand_left": ^"Body/Torso/ArmLeft/HandLeft", &"hand_right": ^"Body/Torso/ArmRight/HandRight",
+	&"leg_left": ^"Body/Hips/LegLeft", &"leg_right": ^"Body/Hips/LegRight",
 }
 
 ## Encaixe -> cena da parte.

@@ -755,7 +755,7 @@ para o pé não escorregar.
 O joelho da prótese não dobra. A cambalhota é no nó do boneco, sem mudar o
 `facing`.
 
-- [ ] **Step 1: Escrever os testes**
+- [x] **Step 1: Escrever os testes**
 
 ```gdscript
 func test_legs_follow_the_movement():
@@ -776,12 +776,12 @@ func test_no_movement_keeps_the_legs_straight():
   ±0,02), `test_phase_is_still_when_blocked_by_a_wall` (velocidade zero, fase
   igual) e `test_roll_ends_upright` (no fim da esquiva o boneco volta à
   rotação e à altura de antes, ±0,001).
-- [ ] **Step 2: Rodar** `tools/test.sh`. Esperado: falha, `RigAnimator` não existe.
-- [ ] **Step 3: Implementar.** `Player` chama `advance` no fim do
+- [x] **Step 2: Rodar** `tools/test.sh`. Esperado: falha, `RigAnimator` não existe.
+- [x] **Step 3: Implementar.** `Player` chama `advance` no fim do
   `_physics_process`. Mudanças de pose passam por suavização de 12 por
   segundo, menos a cambalhota.
-- [ ] **Step 4: Rodar** `tools/test.sh`. Esperado: tudo passa.
-- [ ] **Step 5: Commit** `feat: animação de andar, correr, esquivar e pular`
+- [x] **Step 4: Rodar** `tools/test.sh`. Esperado: tudo passa.
+- [x] **Step 5: Commit** `feat: animação de andar, correr, esquivar e pular`
 
 ---
 

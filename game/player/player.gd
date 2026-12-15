@@ -21,6 +21,7 @@ const SAFE_EVERY_S := 0.5
 @export var tuning: PlayerTuning
 @export var abilities: PlayerAbilities
 @export var rig: PlayerRig
+@export var animator: RigAnimator
 ## Luz que ele carrega na masmorra.
 @export var lantern: OmniLight3D
 @export var water_steps: WaterSteps
@@ -63,6 +64,7 @@ func _physics_process(delta: float) -> void:
 	water_steps.advance(global_position, is_on_floor())
 	rig.rotation.y = lerp_angle(rig.rotation.y, atan2(facing.x, facing.z), 1.0 - exp(-TURN_PER_S * delta))
 	rig.position.y = move_toward(rig.position.y, -SINK_M if water_steps.in_water else 0.0, delta)
+	animator.advance(motor, facing, delta)
 
 
 func _notification(what: int) -> void:
