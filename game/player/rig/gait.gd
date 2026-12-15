@@ -16,20 +16,20 @@ const FOOT_M := 0.2
 ## Metros por ciclo (um passo de cada perna).
 static func stride_m(speed: float) -> float:
 	if speed <= WALK_MPS:
-		return lerpf(0.9, 1.75, speed / WALK_MPS)
-	return lerpf(1.75, 2.45, clampf((speed - WALK_MPS) / (RUN_MPS - WALK_MPS), 0.0, 1.0))
+		return lerpf(0.9, 2.2, speed / WALK_MPS)
+	return lerpf(2.2, 3.25, clampf((speed - WALK_MPS) / (RUN_MPS - WALK_MPS), 0.0, 1.0))
 
 
 ## Parte do ciclo em que cada pé fica no chão. Abaixo de 0,5 há um instante
 ## com os dois no ar: é isso que faz parecer corrida.
 static func duty(speed: float) -> float:
 	if speed <= WALK_MPS:
-		return lerpf(0.62, 0.48, speed / WALK_MPS)
-	return lerpf(0.48, 0.34, clampf((speed - WALK_MPS) / (RUN_MPS - WALK_MPS), 0.0, 1.0))
+		return lerpf(0.62, 0.39, speed / WALK_MPS)
+	return lerpf(0.39, 0.26, clampf((speed - WALK_MPS) / (RUN_MPS - WALK_MPS), 0.0, 1.0))
 
 
 static func lift_m(speed: float) -> float:
-	return lerpf(0.08, 0.34, clampf(speed / RUN_MPS, 0.0, 1.0))
+	return lerpf(0.08, 0.46, clampf(speed / RUN_MPS, 0.0, 1.0))
 
 
 ## Meio do pé no momento `p` (0 a 1) do ciclo: x = giro (ponta para baixo),
@@ -47,7 +47,7 @@ static func step(p: float, speed: float) -> Vector3:
 	# Sai para trás na velocidade do chão e volta a ela antes de pisar.
 	var z := cubic_interpolate_hermite(back, front, -stride * (1.0 - on_ground) * 0.6, t)
 	var pitch := lerpf(TOE_OFF, HEEL_STRIKE, smoothstep(0.15, 0.95, t))
-	return Vector3(pitch, lift_m(speed) * sin(PI * pow(t, 0.8)) - HEEL_STRIKE * FOOT_M * t * t, z)
+	return Vector3(pitch, lift_m(speed) * sin(PI * pow(t, 0.72)) - HEEL_STRIKE * FOOT_M * t * t, z)
 
 
 static func cubic_interpolate_hermite(from: float, to: float, slope: float, t: float) -> float:

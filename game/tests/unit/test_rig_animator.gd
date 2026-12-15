@@ -132,7 +132,7 @@ func test_feet_stay_near_the_ground_and_touch_it():
 		for i in 40:
 			_run(1, speed)
 			lowest[&"leg_left"] = minf(lowest[&"leg_left"], _sole(&"leg_left", ^"Shin/Foot", 0.07))
-			lowest[&"leg_right"] = minf(lowest[&"leg_right"], _sole(&"leg_right", ^".", RigAnimator.PEG_M))
+			lowest[&"leg_right"] = minf(lowest[&"leg_right"], _sole(&"leg_right", ^"Shin", RigAnimator.PEG_SHIN_M))
 		for slot: StringName in lowest:
 			assert_between(lowest[slot], -0.07, 0.05, "%s a %s m/s" % [slot, speed])
 
@@ -161,3 +161,84 @@ func test_the_skirt_opens_for_the_legs():
 		_run(1, 6.5)
 		widest = minf(widest, (rig.get_part(&"chest").get_node("Skirt/Front") as Node3D).rotation.x)
 	assert_lt(widest, deg_to_rad(-15))
+
+
+## Antebraço e lâmina da mão direita, no espaço do boneco.
+func _sword_lines() -> Array[Vector3]:
+	var hand := rig.joint(&"hand_right")
+	var elbow := hand.get_parent() as Node3D
+	var to_rig := rig.global_basis.inverse()
+	return [(to_rig * (elbow.global_basis * Vector3.DOWN)).normalized(), (to_rig * (hand.global_basis * Vector3.BACK)).normalized()]
+
+
+func test_sword_follows_the_forearm_without_breaking_the_wrist():
+	for speed: float in [0.0, 4.0, 6.5]:
+		_run(90, speed)
+		for i in 40:
+			_run(1, speed)
+			var lines := _sword_lines()
+			assert_between(rad_to_deg(lines[0].angle_to(lines[1])), 25.0, 58.0, "pulso a %s m/s" % speed)
+
+
+func test_running_sword_and_body_do_not_tip_sideways():
+	_run(90, 6.5)
+	for i in 40:
+		_run(1, 6.5)
+		assert_lt(absf(_sword_lines()[1].x), 0.3, "lâmina")
+		assert_lt(absf(rad_to_deg(animator.torso.rotation.z)), 6.0, "tronco")
+
+
+func test_running_sideways_hardly_tips_the_body():
+	motor.velocity = Vector3(6.5, 0, 0)
+	for i in 120:
+		animator.advance(motor, Vector3.BACK, DT)
+	assert_lt(absf(rad_to_deg(animator.torso.rotation.z)), 9.0)
+
+
+func test_guard_turns_the_shield_to_the_front():
+	_arm_left_with("res://combat/weapons/shield.tres")
+	input.left.update(true, true, DT)
+	for i in 40:
+		animator.fighter.step(input, true, DT)
+		input.left.update(false, true, DT)
+		animator.advance(motor, Vector3.BACK, DT)
+	assert_eq(animator.fighter.state, Fighter.State.BLOCK)
+	var front := rig.global_basis.inverse() * (rig.joint(&"hand_left").global_basis * Vector3.UP)
+	assert_gt(front.normalized().z, 0.85)
+
+
+func test_flask_reaches_the_mouth():
+	_arm_left_with("res://combat/weapons/claw.tres")
+	animator.fighter.use(load("res://items/types/heal_flask.tres"), Fighter.Hand.RIGHT)
+	var nearest := 1.0
+	for i in 120:
+		animator.fighter.step(input, true, DT)
+		animator.advance(motor, Vector3.BACK, DT)
+		var neck := rig.joint(&"hand_right").global_transform * Vector3(0, 0, 0.06)
+		nearest = minf(nearest, neck.distance_to(rig.joint(&"head").global_transform * Vector3(0, 0.12, 0.12)))
+	assert_lt(nearest, 0.12)
+
+
+func _arm_left_with(path: String) -> void:
+	var stamina := Stamina.new(100.0, 30.0, 0.8)
+	var fighter := Fighter.new(stamina, Health.new(100.0))
+	fighter.set_weapon(Fighter.Hand.RIGHT, load("res://combat/weapons/sword.tres"))
+	var weapon: WeaponData = load(path)
+	fighter.set_weapon(Fighter.Hand.LEFT, weapon)
+	animator.fighter = fighter
+	rig.set_part(&"arm_left", load("res://player/rig/parts/arm_left_demon.tscn"))
+	rig.set_part(&"hand_left", weapon.part)
+
+
+func test_sword_stays_clear_of_the_raised_shield():
+	_arm_left_with("res://combat/weapons/shield.tres")
+	input.left.update(true, true, DT)
+	for i in 40:
+		animator.fighter.step(input, true, DT)
+		input.left.update(false, true, DT)
+		animator.advance(motor, Vector3.BACK, DT)
+	var shield: Node3D = rig.get_part(&"hand_left").get_child(0)
+	var sword := rig.joint(&"hand_right").global_transform
+	for i in 12:
+		var point := shield.global_transform.affine_inverse() * (sword * Vector3(0, 0, i * 0.11))
+		assert_false(absf(point.z) < 0.12 and Vector2(point.x, point.y).length() < 0.34, "lâmina a %.2f m" % (i * 0.11))

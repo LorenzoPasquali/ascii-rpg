@@ -6,5 +6,6 @@
 [node name="Flask" type="Node3D" groups=["ascii_character"]]
 
 [node name="Mesh" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0, -0.085)
 material_override = ExtResource("1")
 mesh = ExtResource("2")

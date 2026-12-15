@@ -6,6 +6,6 @@
 [node name="ShieldTest" type="Node3D" groups=["ascii_character"]]
 
 [node name="Shield" type="MeshInstance3D" parent="."]
-transform = Transform3D(1.15, 0, 0, 0, 1.15, 0, 0, 0, 1.15, 0, -0.17, 0.15)
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, -0.13, 0.1, 0)
 material_override = ExtResource("painted")
 mesh = ExtResource("m_shield")

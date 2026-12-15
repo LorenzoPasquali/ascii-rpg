@@ -17,6 +17,22 @@ esquiva; **Espaço** pula; o personagem olha para o **cursor do mouse**.
 **H** liga e desliga a segunda mão; **J**, o pulo; **K** troca o que está
 na mão esquerda (garra, escudo, espada).
 
+### Polimento do boneco (antes da Fase 7, esperando o teste da pessoa)
+
+1. Parado e andando: o braço e o pulso da espada parecem naturais?
+2. Correndo: a espada fica firme à frente e o corpo reto? Ele ainda se arrasta?
+3. **K**: garra, escudo e espada na mão esquerda parecem mesmo segurados?
+4. Escudo erguido e frasco na boca: algo atravessa ou dobra errado?
+5. Correr com o mouse apontado para outro lado: agora o corpo vira para onde
+   vai (decisão do Claude). Atrapalha em alguma situação?
+
+Medido no Chrome, sem limite de quadros: 64 FPS parado e 65 com três inimigos.
+
+**Controle (8BitDo)**: adaptação feita com o Gemini a pedido da pessoa, em
+`game/controls/`, aprovada no teste dela. O Claude rodou os testes, mas não
+revisou esse código a fundo. A regra "teclado e mouse" do `CLAUDE.md` e a
+seção 6 do design ainda não citam o controle.
+
 ### Fase 6: níveis e atributos (esperando o teste da pessoa)
 
 A tela abre sozinha ao descansar nas mãos de pedra. **W** e **S** escolhem o

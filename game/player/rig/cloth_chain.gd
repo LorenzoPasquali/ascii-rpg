@@ -56,3 +56,18 @@ func blow(wind: Vector2, flutter: float, delta: float) -> void:
 		var turn := _angles[i] - above
 		set_bone_pose_rotation(i, Quaternion.from_euler(Vector3(turn.x, 0.0, turn.y)))
 		above = _angles[i]
+
+
+## Pano deitado por cima de outro com os mesmos ossos: acompanha o de baixo e
+## só se descola para fora, nunca para dentro dele.
+func drape(under: ClothChain, lift: float, flutter: float, delta: float) -> void:
+	_time += delta
+	var above := Vector2.ZERO
+	for i in bones:
+		var along := float(i) / maxf(bones - 1, 1)
+		var wave := 0.5 + 0.5 * sin(_time * 9.0 - i * 1.5)
+		var loose := (lift + wave * flutter * 0.22) * along
+		_angles[i] = under.angle_at(i) + Vector2(maxf(loose, 0.0), 0.0)
+		var turn := _angles[i] - above
+		set_bone_pose_rotation(i, Quaternion.from_euler(Vector3(turn.x, 0.0, turn.y)))
+		above = _angles[i]

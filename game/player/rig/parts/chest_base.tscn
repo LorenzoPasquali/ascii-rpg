@@ -57,10 +57,10 @@ material_override = ExtResource("painted")
 mesh = ExtResource("m_scarf")
 
 [node name="ScarfTails" type="Skeleton3D" parent="."]
-position = Vector3(0, 0.56, -0.235)
+position = Vector3(0, 0.49, 0)
 script = ExtResource("cloth")
-bones = 4
-length_m = 0.8
+bones = 5
+length_m = 1.14
 
 [node name="Mesh" type="MeshInstance3D" parent="ScarfTails"]
 material_override = ExtResource("painted")

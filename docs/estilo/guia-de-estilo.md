@@ -16,8 +16,8 @@ no grupo `ascii_character`, e as letras ficam menores.
 
 | | Pixels a 1080p |
 |---|---|
-| Cenário | 8 x 12 |
-| Personagens | 4 x 6 |
+| Cenário | 4 x 6 |
+| Personagens | 2 x 3 |
 
 Esses tamanhos são multiplicados pela escala da tela (125%, 150%…) e pela
 aproximação da câmera. No navegador, `DisplayServer.screen_get_scale()`
@@ -63,6 +63,20 @@ detalhe miúdo. O manto e as pontas do cachecol têm ossos (`ClothChain`), e a s
   balança inteiro. Usada na barra do manto, no cachecol e nas folhas.
 - **Poeira** (`game/player/player_dust.tscn`): letras `%=~-`, da cheia à
   rala. Não usar `*` nem `o`, que são das flores.
+
+### Corpo e armas
+
+- **Mão é peça separada** (`fist`, `fist_demon`, `hand_demon`): fecha no cabo e
+  gira com a arma. A lâmina sai do **antebraço**, erguida de 44° a 50° pelo
+  pulso; nunca prender a arma no espaço, senão o pulso quebra ao balançar.
+- Mão e pulso têm **alvo** (`_reach`): diga onde a mão fica e o ombro e o
+  cotovelo se dobram sozinhos. O cotovelo fica perto das costelas.
+- **Escudo** vai na correia do antebraço, com a mão na alça. Na guarda, a
+  espada recua e abre para fora, sem atravessar as tábuas.
+- **Pano sobre pano** (pontas do cachecol em cima do manto) usa os mesmos ossos
+  do de baixo e `ClothChain.drape`: só se descola para fora.
+- A perna de pau tem dobradiça no joelho e sai do chão a cada passo.
+- Correndo, o corpo aponta para onde vai, mesmo com o mouse em outro lado.
 
 ## Cores
 

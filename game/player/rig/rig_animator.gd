@@ -10,7 +10,7 @@ const SMOOTH_PER_S := 12.0
 ## Panos demoram mais para acompanhar o corpo.
 const CLOTH_PER_S := 7.0
 const RUN_MPS := Gait.RUN_MPS
-const WALK_LEAN := deg_to_rad(6.0)
+const WALK_LEAN := deg_to_rad(8.0)
 const RUN_LEAN := deg_to_rad(15.0)
 const ROLL_CENTER := Vector3(0, 0.55, 0)
 ## Altura do quadril parado.
@@ -21,9 +21,8 @@ const SHIN_M := 0.4
 const ANKLE_M := 0.07
 ## Do tornozelo ao meio do pé.
 const BALL_M := 0.12
-## A perna de pau é um pouco mais curta que a boa: daí o mancar.
-const PEG_M := 0.885
-const PEG_SIDE_MAX := 0.16
+## Da dobradiça à ponteira. A perna de pau apoia sem tornozelo: daí o mancar.
+const PEG_SHIN_M := 0.435
 ## Mola que amortece a queda: o corpo desce, as pernas dobram e ele volta.
 const SQUAT_STIFFNESS := 220.0
 const SQUAT_DAMPING := 20.0
@@ -34,6 +33,8 @@ const ROLL_SQUAT := 2.2
 const JUMP_STRETCH := 1.6
 ## Quanto o tronco fica para trás ao arrancar e frear, por m/s de mudança.
 const INERTIA_LEAN := deg_to_rad(5.0)
+## Andando de lado, o tronco gira para o rumo em vez de tombar para ele.
+const SIDE_LEAN := 0.4
 ## Quanto o corpo deita na curva, por rad/s de giro correndo.
 const BANK := 0.03
 ## Quanto a mão da espada atrasa quando ele gira, por rad/s.
@@ -41,6 +42,22 @@ const SWORD_LAG := 0.045
 ## Ritmo de erguer e baixar a guarda.
 const GUARD_PER_S := 20.0
 const KNOCK_LEAN := deg_to_rad(38.0)
+## Do pulso ao meio do cabo, em cada mão (a do demônio é maior).
+const GRIP_M: Array[float] = [0.104, 0.085]
+## Da palma aberta ao pulso.
+const PALM_M := 0.085
+## O pulso não dobra além disto, medido entre o antebraço e a arma.
+const WRIST_MIN := deg_to_rad(38.0)
+const WRIST_MAX := deg_to_rad(138.0)
+## Quanto o pulso ergue a lâmina acima do antebraço.
+const WRIST_IDLE := deg_to_rad(44.0)
+const WRIST_WALK := deg_to_rad(48.0)
+const WRIST_RUN := deg_to_rad(50.0)
+## Desse ângulo, a mão dobra uma parte; o resto é o cabo na diagonal da palma.
+const HAND_SHARE := 0.6
+const HAND_MAX := deg_to_rad(32.0)
+const UPPER_ARM_M := 0.28
+const WRIST := Vector3(0, -0.235, 0.01)
 ## Ajoelhado no joelho bom, com a perna de pau esticada à frente.
 const KNEEL_HIP_M := 0.56
 const RISE_S := 0.5
@@ -232,10 +249,12 @@ func _swing() -> float:
 func _pose_body() -> void:
 	var breath := sin(_time * TAU * 0.25)
 	var swing := _swing()
-	# Meio do apoio da perna de pau: o corpo passa por cima dela, que não
-	# dobra, e afunda no joelho bom na outra metade.
+	# Meio do apoio da perna de pau. Andando, o corpo passa por cima da perna;
+	# no trote e na corrida ele afunda nela e voa entre um passo e outro. Na
+	# madeira, que não amortece, afunda menos.
 	var peg := phase - 0.5 - Gait.duty(_pace) * 0.5
-	var bob := lerpf(0.02, -0.022, _run) * cos(peg * 2.0 * TAU) + lerpf(0.012, 0.026, _run) * cos(peg * TAU)
+	var bound := smoothstep(1.5, RUN_MPS, _pace)
+	var bob := lerpf(0.018, -0.048, bound) * cos(peg * 2.0 * TAU) + lerpf(0.01, 0.016, bound) * cos(peg * TAU)
 	var height := HIP_HEIGHT_M + (bob - 0.025) * _going * (1.0 - _air) - _squat - 0.12 * _tuck
 	for side in 2:
 		height -= _poses[side][&"crouch"] * _weights[side]
@@ -247,13 +266,13 @@ func _pose_body() -> void:
 	hips.rotation = Vector3(0.0, _hip_yaw - swing * 0.14, 0.07 * sway + 0.02 * (1.0 - _going))
 
 	var jolt := (_real_move - _slow_move) * INERTIA_LEAN
-	var bank := clampf(_turn * BANK * _pace / RUN_MPS, -0.22, 0.22)
+	var bank := clampf(_turn * BANK * _pace / RUN_MPS, -0.12, 0.12)
 	torso.position = Vector3(-0.03 * sway, height + breath * 0.005, 0.0)
 	torso.rotation = Vector3(
 		_lean.y + jolt.y + maxf(_squat, 0.0) * 1.9 + breath * 0.014 + 0.04 + deg_to_rad(52.0) * _tuck
 			+ absf(swing) * 0.05 * _run - 0.1 * _air * (1.0 - _fall_pose) + 0.16 * _fall_pose,
-		swing * lerpf(0.14, 0.26, _run) + _hip_yaw * 0.15 - 0.1 * (1.0 - _going),
-		-_lean.x - jolt.x - bank - 0.06 * sway)
+		swing * lerpf(0.16, 0.3, _run) + _hip_yaw * 0.35 - 0.1 * (1.0 - _going),
+		-(_lean.x + jolt.x) * SIDE_LEAN - bank - 0.04 * sway)
 	for side in 2:
 		var twist: Vector3 = _poses[side][&"torso"]
 		torso.rotation = torso.rotation.lerp(twist, _weights[side])
@@ -288,103 +307,222 @@ func _pose_good_leg() -> void:
 	ball = ball.lerp(Vector3(0.14, 0.02, -0.44), _kneel)
 	pitch = lerpf(pitch, 1.15, _kneel)
 	var ankle := ball + Vector3(0.0, ANKLE_M, -BALL_M).rotated(Vector3.RIGHT, pitch)
-	var reach := _to_hip(ankle, HIP_SIDE_M)
-	var open := atan2(reach.x, -reach.y)
-	var angles := Gait.bend(Vector2(reach.z, -Vector2(reach.x, reach.y).length()), THIGH_M, SHIN_M)
-	rig.joint(&"leg_left").basis = Basis(Vector3.BACK, open) * Basis(Vector3.RIGHT, -angles.x)
-	var shin := _child(&"leg_left", ^"Shin")
-	if shin != null:
-		shin.rotation.x = angles.y
+	var angles := _bend_leg(&"leg_left", _to_hip(ankle, HIP_SIDE_M), SHIN_M)
 	var foot := _child(&"leg_left", ^"Shin/Foot")
 	if foot != null:
 		foot.rotation.x = clampf(pitch + angles.x - angles.y, -0.6, 0.9)
 
 
-## A perna de pau não dobra: o que sobra de comprimento abre para o lado,
-## e o que ainda sobrar vai para trás.
+## A perna de pau tem uma dobradiça solta: firme quando apoia, dobra quando
+## passa no ar. Sem pé nem tornozelo, ela não empurra o chão.
 func _pose_peg_leg() -> void:
 	var step := Gait.step(fposmod(phase + 0.5, 1.0), _pace)
-	var tip := Vector3(-0.15, 0.0, -0.13).lerp(Vector3(-0.1, minf(step.y * 0.4, 0.1), step.z * 0.85), _going)
-	tip = tip.lerp(Vector3(-0.17, lerpf(0.16, 0.06, _fall_pose), lerpf(-0.42, -0.2, _fall_pose)), _air)
-	tip = tip.lerp(Vector3(-0.14, 0.5, 0.72), _tuck)
+	var tip := Vector3(-0.15, 0.0, -0.1).lerp(Vector3(lerpf(-0.11, -0.07, _run), step.y * 0.85, step.z - 0.05), _going)
+	tip = tip.lerp(Vector3(-0.17, lerpf(0.2, 0.06, _fall_pose), lerpf(-0.36, -0.2, _fall_pose)), _air)
+	tip = tip.lerp(Vector3(-0.14, 0.42, 0.4), _tuck)
 	tip = tip.lerp(Vector3(-0.22, 0.02, 0.66), _kneel)
-	var reach := _to_hip(tip, -HIP_SIDE_M)
-	var spare := PEG_M * PEG_M - reach.y * reach.y - reach.z * reach.z
-	var side := clampf(sqrt(maxf(spare, 0.0)), 0.0, PEG_SIDE_MAX)
-	reach.x = -side
-	var rest := PEG_M * PEG_M - reach.y * reach.y - side * side
-	if spare > side * side:
-		reach.z = sqrt(maxf(rest, 0.0)) * (-1.0 if reach.z <= 0.0 else 1.0)
-	rig.joint(&"leg_right").quaternion = Quaternion(Vector3.DOWN, reach.normalized())
+	_bend_leg(&"leg_right", _to_hip(tip, -HIP_SIDE_M), PEG_SHIN_M)
 
 
+## Dobra coxa e canela até `reach`, a partir do quadril.
+func _bend_leg(slot: StringName, reach: Vector3, shin_m: float) -> Vector2:
+	var open := atan2(reach.x, -reach.y)
+	var angles := Gait.bend(Vector2(reach.z, -Vector2(reach.x, reach.y).length()), THIGH_M, shin_m)
+	rig.joint(slot).basis = Basis(Vector3.BACK, open) * Basis(Vector3.RIGHT, -angles.x)
+	var shin := _child(slot, ^"Shin")
+	if shin != null:
+		shin.rotation.x = angles.y
+	return angles
+
+
+## Cada mão tem um alvo, medido do quadril no espaço do tronco; o ombro e o
+## cotovelo se dobram para chegar lá.
 func _pose_arms() -> void:
 	var swing := _swing()
-	var breath := sin(_time * TAU * 0.25 + 0.6) * 0.03
-	var still := 1.0 - _going
-	# O braço livre bombeia do cotovelo; parado, pende um pouco à frente.
-	var shoulder := Vector3(swing * lerpf(0.5, 0.85, _run) + breath + 0.15 * _run - 0.1 * still, 0.0, 0.14)
-	var elbow := -lerpf(0.3, 1.45, _run) - swing * -0.25 * _run - 0.15 * still
-	shoulder = shoulder.lerp(Vector3(lerpf(-0.9, -0.3, _fall_pose), 0.0, lerpf(0.5, 1.05, _fall_pose)), _air)
-	elbow = lerpf(elbow, -0.7, _air)
-	shoulder = shoulder.lerp(Vector3(-1.0, 0.0, 0.1), _tuck)
-	elbow = lerpf(elbow, -1.7, _tuck)
+	var breath := sin(_time * TAU * 0.25 + 0.6) * 0.008
 	var left := fighter.weapon(Fighter.Hand.LEFT) if fighter != null else null
-	var shield := left != null and left.blocks
-	if shield:
-		elbow = minf(elbow, -1.1)
+	if left == null or left.part == null:
+		_pose_free_arm(swing, breath)
+	elif left.blocks:
+		_pose_shield_arm(swing, breath)
+	else:
+		_pose_sword_arm(Fighter.Hand.LEFT, -swing, breath)
+	_pose_sword_arm(Fighter.Hand.RIGHT, swing, breath)
+
+
+## Sem nada na mão, o braço bombeia do ombro e do cotovelo.
+func _pose_free_arm(swing: float, breath: float) -> void:
+	var back := 0.5 + swing * 0.5
+	var walk := Vector3(0.24, 0.1, 0.3).lerp(Vector3(0.37, 0.0, -0.1), back)
+	var run := Vector3(0.14, 0.34, 0.34).lerp(Vector3(0.32, 0.11, 0.0), back)
+	var hand := Vector3(0.36, -0.04 + breath, 0.13).lerp(walk.lerp(run, _run), _going)
+	hand = hand.lerp(Vector3(lerpf(0.5, 0.66, _fall_pose), lerpf(0.4, 0.62, _fall_pose), 0.16), _air)
+	hand = hand.lerp(Vector3(0.16, 0.16, 0.34), _tuck)
 	# Ajoelhado, estende a mão (ou o que sobrou dela) para o calor.
-	shoulder = shoulder.lerp(Vector3(-0.95 + breath, 0.0, 0.1), _kneel)
-	elbow = lerpf(elbow, -0.55, _kneel)
-	_set_arm(&"arm_left", &"hand_left", shoulder, elbow, Fighter.Hand.LEFT)
-
-	# O da espada balança menos: a arma pesa. Correndo, fica atrás do corpo.
-	shoulder = Vector3(-swing * lerpf(0.22, 0.16, _run) - breath + lerpf(-0.12, 0.5, _run), 0.0, -lerpf(0.16, 0.34, _run))
-	elbow = -lerpf(0.55, 0.35, _run)
-	shoulder = shoulder.lerp(Vector3(lerpf(-0.2, 0.3, _fall_pose), 0.0, lerpf(-0.6, -0.95, _fall_pose)), _air)
-	elbow = lerpf(elbow, -0.6, _air)
-	shoulder = shoulder.lerp(Vector3(-0.6, 0.0, -0.25), _tuck)
-	elbow = lerpf(elbow, -1.2, _tuck)
-	shoulder = shoulder.lerp(Vector3(-0.3 + breath, 0.0, -0.32), _kneel)
-	elbow = lerpf(elbow, -0.7, _kneel)
-	_set_arm(&"arm_right", &"hand_right", shoulder, elbow, Fighter.Hand.RIGHT)
-
-	# A lâmina é mirada no espaço do corpo: guarda baixa à frente; correndo,
-	# vai arrastada para trás, pelo lado de fora.
-	var pitch := lerpf(0.5 - swing * 0.05 + breath, 0.3 + swing * 0.06, _run)
-	var yaw := lerpf(-0.22 - 0.2 * _going, -2.35, smoothstep(0.0, 1.0, _run)) - clampf(_turn * SWORD_LAG, -0.6, 0.6)
-	pitch = lerpf(pitch, lerpf(0.1, 0.45, _fall_pose), _air)
-	yaw = lerpf(lerpf(yaw, -1.2, _air * (1.0 - _run)), -1.5, _tuck)
-	pitch = lerpf(pitch, 0.34, _kneel)
-	yaw = lerpf(yaw, -0.95, _kneel)
-	_aim_hand(&"arm_right", &"hand_right", Vector2(pitch, yaw), Fighter.Hand.RIGHT)
-	# Na esquerda, o escudo descansa virado para fora; a espada, espelhada.
-	_aim_hand(&"arm_left", &"hand_left", Vector2(0.1, 1.25) if shield else Vector2(pitch, -yaw), Fighter.Hand.LEFT)
+	hand = hand.lerp(Vector3(0.22, 0.26 + breath, 0.46), _kneel)
+	_reach(Fighter.Hand.LEFT, hand, Vector3(0.3, -0.3, -1.0))
+	_hold(Fighter.Hand.LEFT, Vector3.BACK)
 
 
-## Mira o que está na mão no espaço do corpo: x = para baixo, y = para a esquerda.
-func _aim_hand(arm: StringName, slot: StringName, aim: Vector2, side: Fighter.Hand) -> void:
-	aim = aim.lerp(_poses[side][&"blade"], _weights[side])
-	# Morto, a arma deita no chão ao lado do corpo.
-	aim = aim.lerp(Vector2(1.45, aim.y), smoothstep(0.15, 0.5, _fall_down()))
-	var hand := rig.joint(slot)
-	if rig.get_part(slot) == null:
+## Cotovelo dobrado junto das costelas e antebraço quase deitado. A lâmina sai
+## do antebraço, só erguida pelo pulso: quando o braço balança, ela vai junto.
+func _pose_sword_arm(side: Fighter.Hand, swing: float, breath: float) -> void:
+	var out := 1.0 if side == Fighter.Hand.LEFT else -1.0
+	# O braço armado balança menos que o livre, por causa do peso.
+	var hand := Vector3(0.27, 0.19 + breath, 0.2)
+	hand = hand.lerp(Vector3(0.29, 0.18, 0.15) + Vector3(-0.01, 0.02, 0.07) * swing, _going)
+	hand = hand.lerp(Vector3(0.28, 0.25, 0.16) + Vector3(-0.01, 0.02, 0.08) * swing, _run)
+	# Atrás do escudo erguido, a espada espera recolhida e aberta para fora.
+	var other := fighter.weapon(1 - side) if fighter != null else null
+	var behind := _weights[1 - side] if other != null and other.blocks else 0.0
+	hand = hand.lerp(Vector3(0.37, 0.2, 0.04), behind)
+	hand = hand.lerp(Vector3(lerpf(0.46, 0.58, _fall_pose), lerpf(0.3, 0.46, _fall_pose), 0.2), _air)
+	hand = hand.lerp(Vector3(0.26, 0.1, 0.3), _tuck)
+	hand = hand.lerp(Vector3(0.36, 0.06 + breath, 0.26), _kneel)
+	_reach(side, Vector3(hand.x * out, hand.y, hand.z), Vector3(0.3 * out, -0.5, -0.9))
+
+	var arm := &"arm_left" if side == Fighter.Hand.LEFT else &"arm_right"
+	var elbow := rig.joint(&"hand_left" if side == Fighter.Hand.LEFT else &"hand_right").get_parent() as Node3D
+	var forearm := torso.basis * rig.joint(arm).basis * elbow.basis * Vector3.DOWN
+	var cock := lerpf(lerpf(WRIST_IDLE, WRIST_WALK, _going), WRIST_RUN, _run)
+	var blade := forearm.rotated(Vector3.RIGHT, -cock)
+	# Parado, a ponta fecha um pouco para a frente do corpo.
+	blade = blade.rotated(Vector3.UP, -0.16 * out * (1.0 - _going))
+	blade = blade.rotated(Vector3.UP, 0.45 * out * behind)
+	# Em movimento, o pulso desconta o giro dos ombros: a ponta segue o rumo.
+	blade.x *= 1.0 - 0.8 * _going
+	blade = blade.lerp(Vector3(0.0, 0.72, 0.69), 0.33 * _going)
+	blade = blade.lerp(Vector3(0.75 * out, 0.35, 0.5), _air)
+	blade = blade.lerp(Vector3(0.9 * out, 0.1, -0.3), _tuck)
+	blade = blade.lerp(Vector3(0.8 * out, -0.28, 0.5), _kneel)
+	# A arma pesa: ao girar o corpo, ela chega um pouco depois.
+	_hold(side, blade.normalized().rotated(Vector3.UP, -clampf(_turn * SWORD_LAG, -0.35, 0.35)))
+
+
+## O escudo vai preso no antebraço, na frente do lado esquerdo do corpo.
+func _pose_shield_arm(swing: float, breath: float) -> void:
+	var hand := Vector3(0.17, 0.17 + breath, 0.34).lerp(Vector3(0.2, 0.2, 0.33) + Vector3(0.0, 0.015, -0.04) * swing, _going)
+	var front := Vector3(0.75, 0.1, 0.65)
+	hand = hand.lerp(Vector3(0.3, 0.34, 0.22), _air)
+	hand = hand.lerp(Vector3(0.1, 0.2, 0.32), _tuck)
+	hand = hand.lerp(Vector3(0.3, 0.1 + breath, 0.36), _kneel)
+	# Na guarda o cotovelo vem para a frente, e o antebraço atravessa o peito.
+	_reach(Fighter.Hand.LEFT, hand, Vector3(0.9, -0.6, -0.5).lerp(Vector3(1.0, -0.35, 0.5), _weights[Fighter.Hand.LEFT]))
+	_hold(Fighter.Hand.LEFT, front.normalized())
+
+
+## Dobra o braço até o pulso chegar em `hand`, com o cotovelo para `pole`.
+## Os golpes e a guarda entram por cima, conforme o peso deles.
+func _reach(side: Fighter.Hand, hand: Vector3, pole: Vector3) -> void:
+	var arm := &"arm_left" if side == Fighter.Hand.LEFT else &"arm_right"
+	var base := _solve_arm(arm, hand, pole)
+	var pose := _poses[side]
+	var weight := _weights[side]
+	var turn: Quaternion = base[0]
+	var elbow: float = base[1]
+	if pose.has(&"hand"):
+		var guarded := _solve_arm(arm, hand.lerp(pose[&"hand"], weight), pole)
+		turn = guarded[0]
+		elbow = guarded[1]
+	else:
+		turn = turn.slerp(Quaternion.from_euler(pose[&"shoulder"]), weight)
+		elbow = lerpf(elbow, pose[&"elbow"], weight)
+	_set_arm(arm, turn, elbow, side)
+
+
+## Devolve [giro do ombro, dobra do cotovelo].
+func _solve_arm(arm: StringName, hand: Vector3, pole: Vector3) -> Array:
+	var upper := UPPER_ARM_M
+	var forearm := _child(arm, ^"Forearm")
+	if forearm != null:
+		upper = -forearm.position.y
+	var lower := -_wrist(arm).y
+	var to := hand - rig.joint(arm).position
+	var far := clampf(to.length(), absf(upper - lower) + 0.08, (upper + lower) * 0.985)
+	var way := to.normalized()
+	var bent := acos(clampf((upper * upper + far * far - lower * lower) / (2.0 * upper * far), -1.0, 1.0))
+	var down := way * cos(bent) + (pole - way * pole.dot(way)).normalized() * sin(bent)
+	var fore := (way * far - down * upper) / lower
+	var front := (fore - down * fore.dot(down)).normalized()
+	return [Basis((-down).cross(front), -down, front).get_rotation_quaternion(), -down.angle_to(fore)]
+
+
+func _wrist(arm: StringName) -> Vector3:
+	var mark := _child(arm, ^"Forearm/Wrist")
+	return mark.position if mark != null else WRIST
+
+
+## Fecha a mão no que ela segura. `aim`, no espaço do corpo: para onde a
+## lâmina aponta ou, num escudo, para onde a frente dele olha. O antebraço
+## manda no resto: o cabo fica sempre atravessado na palma.
+func _hold(side: Fighter.Hand, aim: Vector3) -> void:
+	var left := side == Fighter.Hand.LEFT
+	var arm := &"arm_left" if left else &"arm_right"
+	var hand := rig.joint(&"hand_left" if left else &"hand_right")
+	var elbow := hand.get_parent() as Node3D
+	var wrist := _wrist(arm)
+	var palm := Basis.IDENTITY
+	var holds := rig.get_part(&"hand_left" if left else &"hand_right") != null
+	if holds:
+		var pose: Vector2 = _poses[side][&"blade"]
+		aim = aim.slerp(Basis.from_euler(Vector3(pose.x, pose.y, 0.0)).z, _weights[side])
+		var holder := torso.basis * rig.joint(arm).basis * elbow.basis
+		var weapon := fighter.weapon(side) if fighter != null else null
+		var shield := weapon != null and weapon.blocks and fighter.state != Fighter.State.USE
+		if not shield:
+			# Morto, a arma deita no chão ao lado do corpo.
+			aim = aim.slerp(Vector3(aim.x, -4.0, aim.z).normalized(), smoothstep(0.15, 0.5, _fall_down()))
+		hand.basis = holder.inverse() * (_strapped(holder * Vector3.DOWN, aim) if shield else gripped(holder * Vector3.DOWN, aim))
+		palm = hand.basis if shield else _palm(hand.basis)
+		hand.position = wrist + palm * Vector3(GRIP_M[side], 0.0, 0.0)
+	else:
 		hand.basis = Basis.IDENTITY
-		return
-	var holder := torso.basis * rig.joint(arm).basis * (hand.get_parent() as Node3D).basis
-	hand.basis = holder.inverse() * Basis.from_euler(Vector3(aim.x, aim.y, 0.0))
+		palm = hand.basis
+		hand.position = wrist + Vector3.DOWN * PALM_M
+	_show_hand(arm, ^"Fist", elbow, Transform3D(palm, hand.position), holds or _child(arm, ^"Open") == null)
+	_show_hand(arm, ^"Open", elbow, Transform3D(palm, hand.position), not holds)
+
+
+func _show_hand(arm: StringName, path: NodePath, elbow: Node3D, hand: Transform3D, on: bool) -> void:
+	var mesh := _child(arm, path)
+	if mesh != null:
+		mesh.visible = on
+		mesh.transform = elbow.transform * hand
+
+
+## Eixos da mão com um cabo: Z sai pelo polegar, X segue o antebraço. Um
+## ângulo que quebraria o pulso vira o mais próximo que ele aguenta.
+static func gripped(forearm: Vector3, blade: Vector3) -> Basis:
+	var across := blade - forearm * blade.dot(forearm)
+	if across.length() < 0.02:
+		across = Vector3.UP - forearm * forearm.y
+	var angle := clampf(forearm.angle_to(blade), WRIST_MIN, WRIST_MAX)
+	var z := forearm * cos(angle) + across.normalized() * sin(angle)
+	var x := (forearm - z * forearm.dot(z)).normalized()
+	return Basis(x, z.cross(x), z)
+
+
+## A mão em volta do cabo, no espaço do antebraço (que aponta para -Y): dobra
+## menos que a arma, porque o cabo se deita na diagonal da palma.
+static func _palm(grip: Basis) -> Basis:
+	var bend := PI * 0.5 - Vector3.DOWN.angle_to(grip.z)
+	return Basis(grip.y, bend - clampf(bend * HAND_SHARE, -HAND_MAX, HAND_MAX)) * grip
+
+
+## O escudo não gira no pulso: só em volta do antebraço.
+static func _strapped(forearm: Vector3, front: Vector3) -> Basis:
+	var y := (front - forearm * front.dot(forearm)).normalized()
+	return Basis(forearm, y, forearm.cross(y))
 
 
 ## Ombro e cotovelo; a junta da mão acompanha o antebraço da parte.
-func _set_arm(arm: StringName, hand: StringName, shoulder: Vector3, elbow: float, side: Fighter.Hand) -> void:
-	shoulder = shoulder.lerp(_poses[side][&"shoulder"], _weights[side])
-	elbow = lerpf(elbow, _poses[side][&"elbow"], _weights[side])
+func _set_arm(arm: StringName, turn: Quaternion, elbow: float, side: Fighter.Hand) -> void:
 	# Golpeado, os braços abrem; morto, caem moles.
 	var limp := smoothstep(0.1, 0.5, _fall_down())
-	shoulder.x *= 1.0 - limp
-	shoulder.z += (_knock.length() * 1.1 + limp * 0.8) * (1.0 if side == Fighter.Hand.LEFT else -1.0)
-	rig.joint(arm).rotation = shoulder
-	var joint := rig.joint(hand).get_parent() as Node3D
+	var out := 1.0 if side == Fighter.Hand.LEFT else -1.0
+	turn = turn.slerp(Quaternion(Vector3.BACK, 0.9 * out), limp)
+	rig.joint(arm).quaternion = Quaternion(Vector3.BACK, _knock.length() * 1.1 * out) * turn
+	var joint := rig.joint(&"hand_left" if side == Fighter.Hand.LEFT else &"hand_right").get_parent() as Node3D
 	var forearm := _child(arm, ^"Forearm")
 	if forearm != null:
 		forearm.rotation.x = elbow
@@ -435,8 +573,8 @@ func _pose_cloth(fall: float, delta: float) -> void:
 	if cloak != null:
 		cloak.blow(Vector2(maxf(back, 0.02), side), strength + 0.12, delta)
 	var tails := _child(&"chest", ^"ScarfTails") as ClothChain
-	if tails != null:
-		tails.blow(Vector2(maxf(back * 1.25 + 0.12 * strength, 0.04), side * 1.2), strength * 1.4 + 0.15, delta)
+	if tails != null and cloak != null:
+		tails.drape(cloak, 0.1 * strength, strength + 0.1, delta)
 
 
 ## Cambalhota inteira na direção da esquiva, girando pelo meio do corpo.

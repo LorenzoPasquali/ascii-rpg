@@ -29,11 +29,12 @@ const DEMON := Color("#343a48")
 const CLAW := Color("#e9edf2")
 
 const ELBOW := Vector3(0, -0.28, 0)
-const DEMON_ELBOW := Vector3(0.02, -0.34, -0.03)
+const DEMON_ELBOW := Vector3(0, -0.31, 0)
+const BONE := Color("#c3c6c4")
+const SINEW := Color("#7f8a9e")
 const CLOAK_M := 1.14
 const CLOAK_BONES := 5
 const TAILS_M := 0.8
-const TAILS_BONES := 4
 
 
 func build() -> void:
@@ -44,18 +45,22 @@ func build() -> void:
 		_save("skirt_" + panel[0], _skirt(panel[1], panel[2], panel[3]), _box(-0.42, -0.72, -0.4, 0.42, 0.06, 0.42), 0.0135, 0.2)
 	_save("cloak", _cloak(), _box(-0.56, -1.3, -0.6, 0.56, 0.16, 0.26), 0.018, 0.2, CLOAK_BONES, CLOAK_M)
 	_save("scarf", _scarf(), _box(-0.26, -0.18, -0.26, 0.26, 0.16, 0.28), 0.014, 0.3)
-	_save("scarf_tails", _scarf_tails(), _box(-0.2, -0.9, -0.16, 0.26, 0.06, 0.1), 0.013, 0.3, TAILS_BONES, TAILS_M)
+	_save("scarf_tails", _scarf_tails(), _box(-0.2, -0.82, -0.48, 0.26, 0.13, -0.1), 0.012, 0.3, CLOAK_BONES, CLOAK_M)
 	_save("sash", _sash(), _box(-0.26, -0.5, -0.24, 0.28, 0.12, 0.36), 0.0135, 0.2)
 	_save("arm", _upper_arm(), _box(-0.16, -0.36, -0.16, 0.16, 0.12, 0.16), 0.0125, 0.4)
 	_save("forearm", _forearm(), _box(-0.14, -0.4, -0.16, 0.14, 0.1, 0.16), 0.0115, 0.5)
 	_save("arm_stump", _arm_stump(), _box(-0.17, -0.42, -0.17, 0.17, 0.14, 0.17), 0.013, 0.25)
-	_save("arm_demon", _demon_upper(), _box(-0.18, -0.46, -0.24, 0.2, 0.16, 0.18), 0.0135, 0.5)
-	_save("forearm_demon", _demon_forearm(), _box(-0.2, -0.74, -0.3, 0.2, 0.12, 0.3), 0.0125, 0.5)
+	_save("arm_demon", _demon_upper(), _box(-0.16, -0.42, -0.26, 0.28, 0.28, 0.18), 0.011, 0.5)
+	_save("forearm_demon", _demon_forearm(), _box(-0.14, -0.36, -0.26, 0.18, 0.22, 0.14), 0.0095, 0.5)
 	_save("thigh", _thigh(), _box(-0.17, -0.54, -0.17, 0.17, 0.12, 0.18), 0.0145, 0.35)
 	_save("shin", _shin(), _box(-0.15, -0.48, -0.16, 0.15, 0.14, 0.19), 0.0125, 0.5)
 	_save("foot", _foot(), _box(-0.12, -0.12, -0.14, 0.12, 0.1, 0.28), 0.0115, 0.45)
-	_save("leg_prosthetic", _prosthetic(), _box(-0.18, -0.94, -0.18, 0.18, 0.12, 0.2), 0.0135, 0.45)
-	_save("shield", _shield(), _box(-0.33, -0.33, -0.08, 0.33, 0.33, 0.12), 0.0135, 0.5)
+	_save("leg_prosthetic", _prosthetic(), _box(-0.18, -0.56, -0.18, 0.18, 0.12, 0.2), 0.0125, 0.45)
+	_save("shin_prosthetic", _peg(), _box(-0.12, -0.48, -0.12, 0.12, 0.1, 0.13), 0.0105, 0.45)
+	_save("fist", _fist(1.0), _box(-0.12, -0.08, -0.08, 0.08, 0.07, 0.09), 0.0065, 0.4)
+	_save("fist_demon", _demon_fist(), _box(-0.15, -0.09, -0.1, 0.1, 0.11, 0.11), 0.0075, 0.4)
+	_save("hand_demon", _demon_hand(), _box(-0.12, -0.28, -0.11, 0.07, 0.13, 0.16), 0.0075, 0.5)
+	_save("shield", _shield(), _box(-0.37, -0.37, -0.2, 0.37, 0.37, 0.16), 0.0125, 0.5)
 	_save("blade", _blade(), _box(-0.2, -0.08, -0.34, 0.2, 0.08, 1.34), 0.012, 0.2)
 
 
@@ -185,11 +190,6 @@ func _torso() -> Array:
 			var q := p - Vector3(-0.2, 0.52, -0.005)
 			var fin := absf(q.x + q.y * 0.35) - 0.013
 			return maxf(fin, Vector2(q.z * 0.8, q.y).length() - 0.12) * 0.9, STEEL],
-		# Lado do toco: capa de couro simples com rebites.
-		[func(p: Vector3) -> float:
-			var q := p - Vector3(0.25, 0.46, 0)
-			var d := S.between(S.ball(q, Vector3.ZERO, Vector3(0.11, 0.1, 0.125)), q.y, -0.05, 0.2)
-			return minf(d, S.between(S.ball(q, Vector3(0.012, -0.05, 0), Vector3(0.118, 0.07, 0.13)), q.y, -0.1, -0.035)), LEATHER],
 		# Correia que cruza o peito e segura a ombreira.
 		[func(p: Vector3) -> float: return maxf(chest.call(p) - 0.02, maxf(absf(p.x * 0.75 + (p.y - 0.3) * -0.66) - 0.022, 0.12 - p.y)) * 0.9, LEATHER_DARK],
 		[func(p: Vector3) -> float: return S.box(p, Vector3(0.02, 0.3, 0.2), Vector3(0.032, 0.03, 0.022), 0.006), STEEL],
@@ -265,18 +265,30 @@ func _scarf() -> Array:
 		return d + 0.005 * sin(atan2(p.x, p.z) * 7.0 + p.y * 45.0), SCARF]]
 
 
-## As duas pontas soltas nas costas, que balançam com ossos.
+## Até onde o manto chega para trás na altura `y`, contando a crista das
+## dobras e o rolo de pano do ombro. As pontas do cachecol andam por fora disto.
+func _cloak_back(y: float) -> float:
+	var down := clampf(-y / CLOAK_M, 0.0, 1.0)
+	var back := lerpf(0.205, 0.37, pow(down, 0.75)) + (0.006 + 0.026 * down) * 1.45 + 0.0175
+	var roll := 0.246 * smoothstep(0.09, 0.035, y)
+	return lerpf(maxf(back, roll), 0.165, smoothstep(0.04, 0.1, y))
+
+
+## As duas pontas soltas, deitadas por fora do manto. Usam a mesma origem e os
+## mesmos ossos dele: quando ele balança, elas vão junto e não o atravessam.
 func _scarf_tails() -> Array:
 	return [[func(p: Vector3) -> float:
 		var d := INF
 		for tail in 2:
-			var side := 0.1 if tail == 0 else -0.02
+			var side := 0.09 if tail == 0 else -0.03
 			var length := TAILS_M if tail == 0 else 0.56
-			var t := clampf(-p.y / length, 0.0, 1.0)
+			var t := clampf((0.07 - p.y) / length, 0.0, 1.0)
 			var x := p.x - side - 0.03 * sin(t * 5.0 + tail)
-			var z := p.z + 0.02 * tail - 0.014 * sin(p.x * 46.0)
-			var strip := maxf(absf(x) - lerpf(0.04, 0.075, t), absf(z) - 0.014)
-			d = minf(d, S.between(strip, p.y, -length + 0.07 * absf(sin(p.x * 34.0)), 0.04) * 0.75)
+			var back := _cloak_back(p.y)
+			var round_back := sqrt(maxf(back * back - p.x * p.x * 0.81, 0.01))
+			var z := p.z + round_back + 0.026 + 0.006 * tail + 0.008 * sin(p.x * 46.0)
+			var strip := maxf(absf(x) - lerpf(0.04, 0.07, t), absf(z) - 0.0135)
+			d = minf(d, S.between(strip, p.y, 0.07 - length + 0.07 * absf(sin(p.x * 34.0)), 0.1) * 0.7)
 		return d, func(p: Vector3, _n: Vector3) -> Color: return Color(SCARF, 1.0 - 0.6 * clampf(-p.y / TAILS_M, 0.0, 1.0))]]
 
 
@@ -305,9 +317,9 @@ func _upper_arm() -> Array:
 	]
 
 
-## Cotoveleira com asa, braçadeira e luva fechada; a origem é o cotovelo.
+## Cotoveleira com asa, braçadeira e o punho da luva; a origem é o cotovelo e
+## o pulso fica em y = -0,235. A mão é outra peça: gira junto com a arma.
 func _forearm() -> Array:
-	var fist := Vector3(0, -0.3, 0.015)
 	return [
 		[func(p: Vector3) -> float: return S.limb(p, Vector3.ZERO, Vector3(0, -0.25, 0.01), 0.058, 0.045), CLOTH_DARK],
 		[func(p: Vector3) -> float:
@@ -318,20 +330,61 @@ func _forearm() -> Array:
 			var d := S.limb(p, Vector3(0, -0.07, 0), Vector3(0, -0.22, 0.01), 0.07, 0.052)
 			return S.between(d - 0.01 * maxf(1.0 - absf(p.x) / 0.02, 0.0), p.y, -0.225, -0.07), PLATE_DARK],
 		[func(p: Vector3) -> float: return minf(S.ring(p, Vector3(0, -0.11, 0.003), 0.066, 0.011), S.ring(p, Vector3(0, -0.18, 0.007), 0.06, 0.011)), LEATHER],
-		# Punho largo da luva e os dedos fechados em volta do cabo.
-		[func(p: Vector3) -> float: return S.between(S.shell(_tube(p - Vector3(0, 0, 0.012), 0.052 + (p.y + 0.26) * 0.35), 0.012), p.y, -0.262, -0.205) * 0.9, PLATE],
+		# Punho largo da luva, em sino, por onde a mão entra.
+		[func(p: Vector3) -> float: return S.between(S.shell(_tube(p - Vector3(0, 0, 0.01), 0.047 + (-0.19 - p.y) * 0.3), 0.011), p.y, -0.25, -0.19) * 0.9, PLATE],
+	]
+
+
+## Mão fechada em volta de um cabo. A origem é o meio do cabo, que corre em Z
+## e sai pelo lado do polegar; o antebraço chega por -X e os nós dos dedos
+## ficam em +X. `palm` é o lado da palma em Y: 1 na direita, -1 na esquerda.
+func _grip(p: Vector3, palm: float, size: float, finger_r: float) -> float:
+	var q := Vector3(p.x, p.y * palm, p.z) / size
+	# Pulso, costas da mão e a almofada do polegar.
+	var d := S.limb(q, Vector3(-0.085, -0.008, 0), Vector3(-0.035, -0.028, 0), 0.034, 0.036)
+	d = S.blend(d, S.ball(q, Vector3(-0.012, -0.034, 0.0), Vector3(0.046, 0.022, 0.05)), 0.025)
+	d = S.blend(d, S.ball(q, Vector3(-0.04, 0.004, 0.028), Vector3(0.026, 0.026, 0.03)), 0.02)
+	for finger in 4:
+		var z := (finger - 1.5) * 0.0255
+		var long := 1.0 - 0.1 * absf(finger - 1.6)
+		var knuckle := Vector3(0.02, -0.036, z)
+		var middle := Vector3(0.044 * long, -0.006, z)
+		var tip := Vector3(0.03 * long, 0.032, z)
+		var f := S.limb(q, knuckle, middle, finger_r * 1.1, finger_r)
+		f = minf(f, S.limb(q, middle, tip, finger_r, finger_r * 0.95))
+		f = minf(f, S.limb(q, tip, Vector3(0.0, 0.037, z), finger_r * 0.95, finger_r * 0.85))
+		d = S.blend(d, f, 0.006)
+	# O polegar fecha por cima dos dedos.
+	var thumb := S.limb(q, Vector3(-0.036, 0.004, 0.04), Vector3(-0.014, 0.036, 0.048), finger_r * 1.25, finger_r * 1.1)
+	thumb = minf(thumb, S.limb(q, Vector3(-0.014, 0.036, 0.048), Vector3(0.022, 0.048, 0.03), finger_r * 1.1, finger_r * 0.9))
+	return S.blend(d, thumb, 0.006) * size
+
+
+## Luva de couro com uma placa nas costas e nós de aço.
+func _fist(palm: float) -> Array:
+	return [
+		[func(p: Vector3) -> float: return _grip(p, palm, 1.0, 0.0135), LEATHER],
 		[func(p: Vector3) -> float:
-			var d := S.ball(p, fist, Vector3(0.046, 0.05, 0.052))
+			var q := Vector3(p.x, p.y * palm, p.z)
+			var d := S.shell(S.ball(q, Vector3(-0.016, -0.03, 0), Vector3(0.05, 0.034, 0.054)), 0.005)
+			return maxf(d, q.y + 0.04), PLATE],
+		[func(p: Vector3) -> float:
+			var q := Vector3(p.x, p.y * palm, p.z)
+			var d := INF
 			for finger in 4:
-				var z := fist.z + (finger - 1.5) * 0.024
-				d = S.blend(d, S.limb(p, Vector3(-0.04, -0.3, z), Vector3(0.03, -0.335, z), 0.015, 0.014), 0.006)
-			return d, LEATHER],
+				d = minf(d, S.ball(q, Vector3(0.024, -0.047, (finger - 1.5) * 0.0255), Vector3(0.012, 0.01, 0.011)))
+			return d, STEEL],
 	]
 
 
 ## Manga rasgada e vazia, amarrada com uma tira.
 func _arm_stump() -> Array:
 	return [
+		# Capa de couro simples: sai junto com o toco quando o braço volta.
+		[func(p: Vector3) -> float:
+			var q := p - Vector3(0, -0.01, 0)
+			var d := S.between(S.ball(q, Vector3.ZERO, Vector3(0.11, 0.1, 0.125)), q.y, -0.05, 0.2)
+			return minf(d, S.between(S.ball(q, Vector3(0.012, -0.05, 0), Vector3(0.118, 0.07, 0.13)), q.y, -0.1, -0.035)), LEATHER],
 		[func(p: Vector3) -> float: return S.limb(p, Vector3.ZERO, Vector3(0, -0.13, 0), 0.082, 0.07) + _folds(p, 0.005), CLOTH],
 		[func(p: Vector3) -> float: return S.ring(p, Vector3(0, -0.15, 0), 0.07, 0.015), LEATHER],
 		[func(p: Vector3) -> float:
@@ -342,49 +395,122 @@ func _arm_stump() -> Array:
 	]
 
 
-func _vein(p: Vector3) -> float:
-	return maxf(sin(atan2(p.x, p.z) * 4.0 + p.y * 26.0), 0.0)
+## Fibras do músculo, que descem torcendo pelo braço.
+func _fibre(p: Vector3) -> float:
+	return sin(atan2(p.x, p.z) * 7.0 + p.y * 13.0)
 
 
 func _demon_skin(p: Vector3, n: Vector3) -> Color:
-	return DEMON.lerp(Color("#7a8498"), _vein(p) * 0.6 + maxf(n.y, 0.0) * 0.2)
+	var tone := DEMON.lerp(SINEW, smoothstep(-0.2, 1.0, _fibre(p)) * 0.75)
+	return tone.lightened(maxf(n.y, 0.0) * 0.12)
 
 
+## Osso: claro na ponta, sujo onde entra na carne.
+func _bone(root: Vector3, reach: float) -> Callable:
+	return func(p: Vector3, _n: Vector3) -> Color:
+		return SINEW.darkened(0.35).lerp(BONE, smoothstep(0.0, 1.0, p.distance_to(root) / reach))
+
+
+## Espinho curvo: três pedaços, cada um mais fino.
+func _horn(p: Vector3, a: Vector3, b: Vector3, c: Vector3, thick: float) -> float:
+	var m := a.lerp(b, 0.5) + (b - a.lerp(c, 0.5)) * 0.25
+	var n := b.lerp(c, 0.5) + (b - a.lerp(c, 0.5)) * 0.25
+	return minf(S.limb(p, a, m, thick, thick * 0.78), minf(S.limb(p, m, n, thick * 0.78, thick * 0.42), S.limb(p, n, c, thick * 0.42, 0.004)))
+
+
+## Ombro e braço de músculo à mostra, com placas de osso por cima.
 func _demon_upper() -> Array:
+	var flesh := func(p: Vector3) -> float:
+		var d := S.limb(p, Vector3(0, 0.01, 0), DEMON_ELBOW, 0.07, 0.046)
+		d = S.blend(d, S.ball(p, Vector3(0.018, -0.02, 0.0), Vector3(0.095, 0.1, 0.1)), 0.035)
+		d = S.blend(d, S.ball(p, Vector3(0.0, -0.165, 0.03), Vector3(0.054, 0.095, 0.05)), 0.022)
+		d = S.blend(d, S.ball(p, Vector3(0.008, -0.17, -0.034), Vector3(0.05, 0.1, 0.046)), 0.022)
+		return d - 0.0035 * _fibre(p)
+	var layers := [[flesh, _demon_skin]]
+	# Três escamas que se cobrem, do ombro para baixo, com a borda em bico.
+	for i in 3:
+		var center := Vector3(0.026 - i * 0.004, 0.0 - i * 0.062, 0)
+		layers.append([func(p: Vector3) -> float:
+			var q := p - center
+			var d := S.shell(S.ball(q, Vector3.ZERO, Vector3(0.108 - i * 0.013, 0.105 - i * 0.008, 0.115 - i * 0.016)), 0.0085)
+			var hem := -0.066 + absf(q.z) * 0.55
+			return maxf(S.between(d, q.y, hem, 0.07 - i * 0.02), 0.012 - q.x) * 0.85, _bone(center + Vector3(0.06, 0.07, 0), 0.14)])
+	layers.append([func(p: Vector3) -> float:
+		return minf(_horn(p, Vector3(0.07, 0.05, -0.03), Vector3(0.14, 0.11, -0.06), Vector3(0.15, 0.22, -0.11), 0.03),
+			minf(_horn(p, Vector3(0.085, 0.015, 0.035), Vector3(0.15, 0.05, 0.035), Vector3(0.18, 0.12, 0.02), 0.022),
+				_horn(p, Vector3(0.09, -0.06, -0.03), Vector3(0.14, -0.04, -0.06), Vector3(0.165, 0.02, -0.1), 0.02))),
+		_bone(Vector3(0.07, 0.02, -0.01), 0.17)])
+	return layers
+
+
+## Antebraço que engrossa perto do cotovelo e afina no pulso (y = -0,29).
+func _demon_forearm() -> Array:
+	var flesh := func(p: Vector3) -> float:
+		var d := S.limb(p, Vector3.ZERO, Vector3(0, -0.29, 0), 0.05, 0.034)
+		d = S.blend(d, S.ball(p, Vector3(0.012, -0.095, 0.016), Vector3(0.056, 0.105, 0.052)), 0.025)
+		d = S.blend(d, S.ball(p, Vector3(-0.014, -0.09, -0.016), Vector3(0.046, 0.1, 0.046)), 0.02)
+		# Tendões que saltam no pulso.
+		d -= 0.005 * smoothstep(-0.16, -0.25, p.y) * maxf(cos(atan2(p.x, p.z) * 5.0), 0.0)
+		return d - 0.003 * _fibre(p)
+	var layers := [[flesh, _demon_skin]]
+	for i in 4:
+		var high := -0.035 - i * 0.052
+		layers.append([func(p: Vector3) -> float:
+			var r := 0.066 - i * 0.0055
+			var d := S.shell(Vector2(p.x - 0.006, p.z * 0.95).length() - r - (high - p.y) * 0.26, 0.0075)
+			var hem := high - 0.07 + absf(p.z) * 0.7
+			return maxf(S.between(d, p.y, hem, high), 0.018 - p.x) * 0.8, _bone(Vector3(0.06, high, 0), 0.075)])
+	# Lâmina de osso que sai do cotovelo para trás.
+	layers.append([func(p: Vector3) -> float:
+		return minf(_horn(p, Vector3(0.0, -0.02, -0.035), Vector3(0.01, 0.015, -0.14), Vector3(0.012, 0.13, -0.22), 0.032),
+			_horn(p, Vector3(0.0, -0.09, -0.04), Vector3(0.006, -0.085, -0.1), Vector3(0.01, -0.03, -0.14), 0.02)),
+		_bone(Vector3(0, -0.03, -0.04), 0.17)])
+	return layers
+
+
+## A mão demoníaca fechada num cabo (mesmos eixos de `_grip`).
+func _demon_fist() -> Array:
+	var size := 1.22
 	return [
+		[func(p: Vector3) -> float: return _grip(p, -1.0, size, 0.0135),
+			func(p: Vector3, n: Vector3) -> Color: return DEMON.lerp(SINEW, 0.3 + 0.4 * maxf(n.x, 0.0) + 0.2 * maxf(n.y, 0.0))],
+		# Nós de osso e as garras que sobram depois de dar a volta no cabo.
 		[func(p: Vector3) -> float:
-			var d := S.limb(p, Vector3.ZERO, DEMON_ELBOW, 0.1, 0.066)
-			d = S.blend(d, S.ball(p, Vector3(0.03, -0.1, 0.02), Vector3(0.085, 0.12, 0.085)), 0.05)
-			return d - 0.011 * _vein(p), _demon_skin],
-		# Espinhos que furam o ombro.
-		[func(p: Vector3) -> float:
+			var q := Vector3(p.x, -p.y, p.z) / size
 			var d := INF
-			for spike in 3:
-				var at := Vector3(0.05, 0.02 - spike * 0.09, -0.05)
-				d = minf(d, S.limb(p, at, at + Vector3(0.05, 0.07, -0.11 + spike * 0.02), 0.03, 0.007))
-			return d, CLAW],
+			for finger in 4:
+				var z := (finger - 1.5) * 0.0255
+				d = minf(d, S.ball(q, Vector3(0.025, -0.046, z), Vector3(0.013, 0.012, 0.0115)))
+				d = minf(d, S.limb(q, Vector3(0.004, 0.04, z), Vector3(-0.038, 0.058, z * 1.1), 0.011, 0.004))
+			return minf(d, S.limb(q, Vector3(0.018, 0.05, 0.032), Vector3(0.055, 0.052, 0.012), 0.011, 0.004)) * size, BONE],
 	]
 
 
-func _demon_forearm() -> Array:
-	var wrist := Vector3(-0.01, -0.36, 0.02)
+## A mesma mão aberta, pronta para rasgar. A origem é a palma, o pulso fica
+## em y = 0,085, a palma olha para -X e o polegar para +Z.
+func _demon_hand() -> Array:
+	var joints := func(finger: int) -> Array:
+		var z := (1.5 - finger) * 0.031
+		var long := 1.0 - 0.09 * absf(finger - 1.4)
+		return [Vector3(0.006, -0.04, z), Vector3(0.02, -0.04 - 0.062 * long, z * 1.2), Vector3(-0.006, -0.04 - 0.115 * long, z * 1.35), Vector3(-0.062, -0.04 - 0.175 * long, z * 1.4)]
 	return [
 		[func(p: Vector3) -> float:
-			var d := S.limb(p, Vector3.ZERO, wrist, 0.074, 0.05)
-			d = S.blend(d, S.ball(p, Vector3(0, -0.12, -0.01), Vector3(0.085, 0.13, 0.08)), 0.04)
-			d -= 0.011 * _vein(p)
-			d = S.blend(d, S.ball(p, Vector3(0, -0.43, 0.03), Vector3(0.068, 0.07, 0.045)), 0.03)
+			var d := S.limb(p, Vector3(0, 0.1, 0), Vector3(0, 0.03, 0), 0.036, 0.034)
+			d = S.blend(d, S.ball(p, Vector3(0.002, -0.004, 0), Vector3(0.028, 0.058, 0.056)), 0.025)
 			for finger in 4:
-				var x := (finger - 1.5) * 0.038
-				d = S.blend(d, S.limb(p, Vector3(x, -0.47, 0.04), Vector3(x * 1.5, -0.55, 0.09), 0.022, 0.017), 0.01)
-			return S.blend(d, S.limb(p, Vector3(-0.05, -0.42, 0.04), Vector3(-0.1, -0.48, 0.1), 0.022, 0.017), 0.01), _demon_skin],
+				var j: Array = joints.call(finger)
+				var f := minf(S.limb(p, j[0], j[1], 0.0165, 0.0135), S.limb(p, j[1], j[2], 0.0145, 0.0115))
+				d = S.blend(d, f, 0.009)
+			var thumb := minf(S.limb(p, Vector3(-0.006, 0.02, 0.04), Vector3(-0.024, -0.02, 0.088), 0.021, 0.016), S.limb(p, Vector3(-0.024, -0.02, 0.088), Vector3(-0.044, -0.062, 0.098), 0.016, 0.012))
+			return S.blend(d, thumb, 0.012),
+			func(p: Vector3, n: Vector3) -> Color: return DEMON.lerp(SINEW, 0.25 + 0.5 * maxf(n.x, 0.0))],
 		[func(p: Vector3) -> float:
-			var d := S.limb(p, Vector3(-0.1, -0.48, 0.1), Vector3(-0.1, -0.55, 0.14), 0.018, 0.006)
+			var d := S.limb(p, Vector3(-0.044, -0.062, 0.098), Vector3(-0.078, -0.12, 0.086), 0.0125, 0.004)
 			for finger in 4:
-				var x := (finger - 1.5) * 0.057
-				d = minf(d, S.limb(p, Vector3(x, -0.55, 0.09), Vector3(x * 1.1, -0.66, 0.08), 0.018, 0.006))
-			# Lâmina de osso que sai do cotovelo.
-			return minf(d, S.limb(p, Vector3(0.01, -0.02, -0.05), Vector3(0.02, 0.06, -0.24), 0.036, 0.007)), CLAW],
+				var j: Array = joints.call(finger)
+				d = minf(d, S.limb(p, j[2], j[3], 0.0125, 0.004))
+				d = minf(d, S.ball(p, j[0] + Vector3(0.018, 0.0, 0), Vector3(0.011, 0.016, 0.012)))
+			return d, CLAW],
 	]
 
 
@@ -438,23 +564,34 @@ func _foot() -> Array:
 	]
 
 
-## Da coxa para baixo é madeira torneada com ferragens, sem joelho.
+## Coxa, copo de couro que recebe o toco e os tirantes até a dobradiça do
+## joelho, em y = -0,45.
 func _prosthetic() -> Array:
-	var wood := func(p: Vector3) -> float:
-		var d := S.limb(p, Vector3(0, -0.3, 0), Vector3(0, -0.82, 0), 0.066, 0.034)
-		# Anéis do torno.
-		return d - 0.018 * exp(-pow((p.y + 0.56) * 14.0, 2.0)) - 0.01 * exp(-pow((p.y + 0.66) * 26.0, 2.0))
 	return [
 		[func(p: Vector3) -> float: return S.limb(p, Vector3.ZERO, Vector3(0, -0.28, 0), 0.1, 0.086) + _folds(p, 0.007), CLOTH_DARK],
-		# Copo de couro que recebe o toco, com correias.
 		[func(p: Vector3) -> float: return S.between(S.limb(p, Vector3(0, -0.2, 0), Vector3(0, -0.36, 0), 0.104, 0.08), p.y, -0.4, -0.22), LEATHER],
 		[func(p: Vector3) -> float: return minf(S.ring(p, Vector3(0, -0.23, 0), 0.1, 0.015), S.ring(p, Vector3(0, -0.36, 0), 0.084, 0.015)), PLATE],
-		[wood, func(p: Vector3, _n: Vector3) -> Color: return WOOD.darkened(0.18 * (0.5 + 0.5 * sin(p.y * 24.0 + sin(atan2(p.x, p.z) * 5.0) * 2.0)))],
-		# Dois tirantes de ferro e a ponteira.
-		[func(p: Vector3) -> float: return minf(
-			S.limb(Vector3(absf(p.x), p.y, p.z), Vector3(0.082, -0.3, 0.01), Vector3(0.046, -0.7, 0.0), 0.014, 0.0125),
-			S.ring(p, Vector3(0, -0.7, 0), 0.044, 0.015)), PLATE_DARK],
-		[func(p: Vector3) -> float: return maxf(S.limb(p, Vector3(0, -0.8, 0), Vector3(0, -0.87, 0), 0.04, 0.054), -0.885 - p.y), STEEL],
+		[func(p: Vector3) -> float: return S.limb(p, Vector3(0, -0.36, 0), Vector3(0, -0.41, 0), 0.06, 0.036), WOOD.darkened(0.15)],
+		# Um tirante de cada lado, com o olhal da dobradiça na ponta.
+		[func(p: Vector3) -> float:
+			var q := Vector3(absf(p.x), p.y, p.z)
+			var d := S.limb(q, Vector3(0.088, -0.25, 0.0), Vector3(0.056, -0.45, 0.0), 0.014, 0.014)
+			return minf(d, maxf(Vector2(q.y + 0.45, q.z).length() - 0.036, absf(q.x - 0.056) - 0.011)), PLATE_DARK],
+	]
+
+
+## Da dobradiça para baixo: madeira torneada e ponteira. A origem é o joelho.
+func _peg() -> Array:
+	return [
+		[func(p: Vector3) -> float:
+			var d := S.limb(p, Vector3(0, -0.04, 0), Vector3(0, -0.37, 0), 0.047, 0.032)
+			# Anéis do torno.
+			return d - 0.016 * exp(-pow((p.y + 0.12) * 16.0, 2.0)) - 0.009 * exp(-pow((p.y + 0.21) * 28.0, 2.0)),
+			func(p: Vector3, _n: Vector3) -> Color: return WOOD.darkened(0.18 * (0.5 + 0.5 * sin(p.y * 24.0 + sin(atan2(p.x, p.z) * 5.0) * 2.0)))],
+		# Pino do joelho, joelheira pequena e anel de baixo.
+		[func(p: Vector3) -> float: return minf(S.limb(p, Vector3(-0.07, 0, 0), Vector3(0.07, 0, 0), 0.017, 0.017), S.ring(p, Vector3(0, -0.25, 0), 0.04, 0.013)), PLATE_DARK],
+		[func(p: Vector3) -> float: return maxf(S.ball(p, Vector3(0, -0.005, 0.012), Vector3(0.043, 0.062, 0.05)), 0.0 - p.z) , STEEL],
+		[func(p: Vector3) -> float: return maxf(S.limb(p, Vector3(0, -0.35, 0), Vector3(0, -0.42, 0), 0.038, 0.052), -0.435 - p.y), STEEL],
 	]
 
 
@@ -478,17 +615,39 @@ func _blade() -> Array:
 	]
 
 
-## Escudo provisório: tábuas, aro de ferro e umbigo. A mão fica na origem,
-## atrás dele, e a frente é +Z.
+## Escudo provisório: tábuas, aro de ferro com rebites e umbigo. A frente é +Z
+## e o centro fica na origem; atrás há a correia do antebraço (do lado de -X)
+## e a alça onde a mão fecha, em (0,13; 0; -0,1).
 func _shield() -> Array:
 	# Levemente curvo, como uma tampa.
-	var front := func(p: Vector3) -> float: return p.z - 0.055 + Vector2(p.x, p.y).length_squared() * 0.45
+	var front := func(p: Vector3) -> float: return p.z - 0.03 + Vector2(p.x, p.y).length_squared() * 0.4
+	var rim := 0.315
 	return [
 		[func(p: Vector3) -> float:
 			var plank := 0.005 * smoothstep(0.012, 0.0, absf(fposmod(p.x + 0.05, 0.1) - 0.05))
-			return maxf(Vector2(p.x, p.y).length() - 0.275, absf(front.call(p)) - 0.016 + plank) * 0.9,
+			return maxf(Vector2(p.x, p.y).length() - rim, absf(front.call(p)) - 0.016 + plank) * 0.9,
 			func(p: Vector3, _n: Vector3) -> Color: return WOOD.darkened(0.25 + 0.2 * sin(floorf((p.x + 0.05) / 0.1) * 2.4) + 0.08 * sin(p.y * 40.0 + p.x * 9.0))],
-		[func(p: Vector3) -> float: return Vector2(Vector2(p.x, p.y).length() - 0.28, front.call(p)).length() - 0.022, PLATE],
-		[func(p: Vector3) -> float: return S.ball(p, Vector3(0, 0, 0.055), Vector3(0.075, 0.075, 0.05)), STEEL],
-		[func(p: Vector3) -> float: return maxf(absf(p.y) - 0.022, maxf(Vector2(p.x, p.y).length() - 0.27, absf(front.call(p)) - 0.026)), PLATE_DARK],
+		[func(p: Vector3) -> float:
+			var a := atan2(p.x, p.y)
+			# Duas mossas de golpes antigos.
+			var dent := 0.016 * exp(-pow((a - 0.7) * 12.0, 2.0)) + 0.012 * exp(-pow((a + 2.1) * 14.0, 2.0))
+			return Vector2(Vector2(p.x, p.y).length() - rim + dent, front.call(p)).length() - 0.022, PLATE],
+		[func(p: Vector3) -> float:
+			var a := (roundf(atan2(p.x, p.y) / TAU * 12.0 + 0.5) - 0.5) / 12.0 * TAU
+			var at := Vector3(sin(a) * 0.272, cos(a) * 0.272, 0.0)
+			at.z = 0.046 - 0.272 * 0.272 * 0.4
+			return S.ball(p, at, Vector3(0.015, 0.015, 0.012)), STEEL],
+		[func(p: Vector3) -> float:
+			var d := S.ball(p, Vector3(0, 0, 0.03), Vector3(0.085, 0.085, 0.055))
+			return S.blend(d, S.limb(p, Vector3(0, 0, 0.07), Vector3(0, 0, 0.125), 0.024, 0.006), 0.02), STEEL],
+		[func(p: Vector3) -> float: return maxf(minf(absf(p.y), absf(p.x)) - 0.02, maxf(Vector2(p.x, p.y).length() - rim, absf(front.call(p)) - 0.025)), PLATE_DARK],
+		# Alça da mão, presa nas tábuas pelas duas pontas.
+		[func(p: Vector3) -> float:
+			var q := Vector3(p.x, absf(p.y), p.z)
+			var d := S.limb(q, Vector3(0.13, 0, -0.1), Vector3(0.13, 0.085, -0.1), 0.021, 0.018)
+			return minf(d, S.limb(q, Vector3(0.13, 0.085, -0.1), Vector3(0.13, 0.12, -0.0), 0.018, 0.018)), LEATHER_DARK],
+		# Correia larga que abraça o antebraço.
+		[func(p: Vector3) -> float:
+			var q := Vector2(p.y, p.z + 0.075)
+			return maxf(absf(q.length() - 0.083) - 0.0125, absf(p.x + 0.075) - 0.028), LEATHER],
 	]

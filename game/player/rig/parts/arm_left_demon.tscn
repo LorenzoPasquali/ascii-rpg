@@ -1,16 +1,32 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene format=3]
 
 [ext_resource type="Material" path="res://materials/painted.tres" id="painted"]
-[ext_resource type="ArrayMesh" path="res://player/rig/parts/meshes/arm_demon.res" id="m_arm_demon"]
-[ext_resource type="ArrayMesh" path="res://player/rig/parts/meshes/forearm_demon.res" id="m_forearm_demon"]
+[ext_resource type="ArrayMesh" path="res://player/rig/parts/meshes/arm_demon.res" id="arm_demon"]
+[ext_resource type="ArrayMesh" path="res://player/rig/parts/meshes/forearm_demon.res" id="forearm_demon"]
+[ext_resource type="ArrayMesh" path="res://player/rig/parts/meshes/fist_demon.res" id="fist_demon"]
+[ext_resource type="ArrayMesh" path="res://player/rig/parts/meshes/hand_demon.res" id="hand_demon"]
 
 [node name="ArmLeftDemon" type="Node3D" groups=["ascii_character"]]
 
 [node name="Arm" type="MeshInstance3D" parent="."]
 material_override = ExtResource("painted")
-mesh = ExtResource("m_arm_demon")
+mesh = ExtResource("arm_demon")
 
 [node name="Forearm" type="MeshInstance3D" parent="."]
-position = Vector3(0.02, -0.34, -0.03)
+position = Vector3(0, -0.31, 0)
 material_override = ExtResource("painted")
-mesh = ExtResource("m_forearm_demon")
+mesh = ExtResource("forearm_demon")
+
+[node name="Wrist" type="Marker3D" parent="Forearm"]
+position = Vector3(0, -0.29, 0)
+
+[node name="Fist" type="MeshInstance3D" parent="."]
+position = Vector3(0, -0.69, 0)
+visible = false
+material_override = ExtResource("painted")
+mesh = ExtResource("fist_demon")
+
+[node name="Open" type="MeshInstance3D" parent="."]
+position = Vector3(0, -0.685, 0)
+material_override = ExtResource("painted")
+mesh = ExtResource("hand_demon")

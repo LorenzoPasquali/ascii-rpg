@@ -29,7 +29,9 @@ const POSES := {
 		{torso = Vector3(34, 36, 2), shoulder = Vector3(-96, 6, 0), elbow = -6.0, blade = Vector2(10, 10), crouch = 0.16}],
 }
 ## Beber: o frasco sobe até a boca e vira.
-const DRINK := {torso = Vector3(-9, 6, 0), shoulder = Vector3(-51, 78, -65), elbow = -87.0, blade = Vector2(-20, 0), crouch = 0.02}
+const DRINK := {torso = Vector3(-9, 6, 0), shoulder = Vector3(-51, 78, -65), elbow = -87.0, blade = Vector2(-110, 0), crouch = 0.02}
+## Onde o pulso para, com o gargalo na boca.
+const DRINK_HAND := Vector3(-0.04, 0.63, 0.24)
 const DRINK_TILT := -78.0
 const KEYS := [&"torso", &"shoulder", &"elbow", &"blade", &"crouch"]
 ## Quanto a carga torce além da pose armada.
@@ -68,10 +70,12 @@ static func at(pose: StringName, state: Fighter.State, progress: float, charge: 
 	return result
 
 
-## Guarda do escudo, à frente do peito, com o antebraço em pé atrás dele.
+## Guarda do escudo: o antebraço atravessa na frente do peito, com o escudo
+## preso nele. `hand` é onde o pulso vai, a partir do quadril; `blade`, para
+## onde a frente do escudo olha.
 static func guard() -> Dictionary:
-	return {&"weight": 1.0, &"torso": Vector3(0.16, 0.3, 0.0), &"shoulder": Vector3(-0.62, 0.3, 0.0),
-		&"elbow": -2.1, &"blade": Vector2(-0.08, 0.0), &"crouch": 0.07}
+	return {&"weight": 1.0, &"torso": Vector3(0.16, -0.22, 0.0), &"shoulder": Vector3.ZERO,
+		&"elbow": 0.0, &"blade": Vector2(-0.06, 0.1), &"crouch": 0.07, &"hand": Vector3(0.0, 0.36, 0.28)}
 
 
 static func mixed(from: Dictionary, to: Dictionary, weight: float) -> Dictionary:
@@ -86,6 +90,8 @@ static func mirrored(pose: Dictionary) -> Dictionary:
 	var other := pose.duplicate()
 	for key: StringName in [&"torso", &"shoulder"]:
 		other[key] = Vector3(pose[key].x, -pose[key].y, -pose[key].z)
+	if other.has(&"hand"):
+		other[&"hand"] = Vector3(-pose[&"hand"].x, pose[&"hand"].y, pose[&"hand"].z)
 	other[&"blade"] = Vector2(pose[&"blade"].x, -pose[&"blade"].y)
 	return other
 
@@ -99,6 +105,7 @@ static func drink(progress: float) -> Dictionary:
 		&"elbow": deg_to_rad(DRINK.elbow),
 		&"blade": Vector2(deg_to_rad(DRINK.blade.x + DRINK_TILT * sip), 0.0),
 		&"crouch": DRINK.crouch,
+		&"hand": DRINK_HAND,
 		&"weight": smoothstep(0.0, 0.32, progress) * (1.0 - smoothstep(0.74, 1.0, progress)),
 		&"sip": sip,
 	}
