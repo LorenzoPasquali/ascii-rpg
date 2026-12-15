@@ -17,7 +17,7 @@ esquiva; **Espaço** pula; o personagem olha para o **cursor do mouse**.
 **H** liga e desliga a segunda mão; **J**, o pulo; **K** troca o que está
 na mão esquerda (garra, escudo, espada).
 
-### Fase 5: ciclo souls (esperando o teste da pessoa)
+### Fase 5: ciclo souls (aprovada; ajustes finos quando quiser)
 
 **E** usa o que está perto (descansar, recuperar a moeda); **C** bebe o frasco
 de cura; **V**, a poção de fôlego; **P** apaga o progresso e começa de novo.

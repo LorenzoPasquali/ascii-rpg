@@ -106,9 +106,10 @@ detalhe miúdo. O manto e as pontas do cachecol têm ossos (`ClothChain`), e a s
 | Rastro da arma | `- / \| \`, no rumo do corte; some em 0,2 s | osso claro |
 | Faíscas do acerto e do bloqueio | `* + ' .`, na direção do golpe | osso claro |
 | Anel do alvo travado | `- = ~` no chão, girando devagar | osso claro |
-| Barra de vida | blocos; o que se perdeu fica apagado por 0,5 s | osso |
+| Barras de vida (jogador e inimigos) | blocos; o que se perdeu fica apagado por 0,5 s | vermelho `#c7211f` [usuário, 2026-12-15] |
 
-- Nada de vermelho nem laranja nos efeitos de golpe.
+- Nada de vermelho nem laranja nos efeitos de golpe. As barras de vida são a
+  única exceção ao vermelho só no jogador.
 - No acerto, só quem bate e quem apanha congelam (0,04 a 0,10 s); o mundo
   continua. A câmera treme e volta sozinha, sem mexer na mira.
 - Todo golpe tem pose armada e pose passada, em `attack_poses.gd`. O preparo
