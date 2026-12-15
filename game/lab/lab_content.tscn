@@ -1,7 +1,8 @@
-[gd_scene load_steps=33 format=3]
+[gd_scene load_steps=31 format=3]
 
 [ext_resource type="Script" path="res://lab/lab_walker.gd" id="1"]
-[ext_resource type="PackedScene" path="res://world/grass/grass_field.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://world/water/water.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://world/grass/grass_field.tscn" id="3"]
 
 [sub_resource type="FastNoiseLite" id="noise"]
 noise_type = 3
@@ -125,20 +126,6 @@ background_color = Color(0.01961, 0.02745, 0.04314, 1)
 ambient_light_source = 2
 ambient_light_color = Color(0.06275, 0.08627, 0.1098, 1)
 ambient_light_energy = 2.0
-
-[sub_resource type="CylinderShape3D" id="lake_shape"]
-height = 2.0
-radius = 3.8
-
-[sub_resource type="CylinderMesh" id="lake_mesh"]
-top_radius = 4.0
-bottom_radius = 4.0
-height = 0.01
-radial_segments = 48
-rings = 1
-
-[sub_resource type="StandardMaterial3D" id="lake_mat"]
-albedo_color = Color(0.1098, 0.2078, 0.3137, 1)
 
 [sub_resource type="Curve3D" id="curve"]
 _data = {
@@ -489,17 +476,8 @@ scale = Vector3(1, 2.6, 1)
 material_override = SubResource("ruin")
 mesh = SubResource("column")
 
-[node name="Lake" type="Area3D" parent="." groups=["water_area"]]
+[node name="Lake" parent="." instance=ExtResource("2")]
 position = Vector3(6.5, 0.03, 3.5)
-monitoring = false
-
-[node name="Shape" type="CollisionShape3D" parent="Lake"]
-shape = SubResource("lake_shape")
-
-[node name="Water" type="MeshInstance3D" parent="Lake" groups=["ascii_skip"]]
-layers = 2
-mesh = SubResource("lake_mesh")
-material_override = SubResource("lake_mat")
 
 [node name="Campfire" type="Node3D" parent="."]
 position = Vector3(3.4, 0, -3.4)
@@ -664,22 +642,22 @@ mesh = SubResource("box")
 
 [node name="Grass" type="Node3D" parent="."]
 
-[node name="Field1" parent="Grass" instance=ExtResource("2")]
+[node name="Field1" parent="Grass" instance=ExtResource("3")]
 position = Vector3(-9, 0, -9)
 clearings = PackedVector3Array()
 random_seed = 1
 
-[node name="Field2" parent="Grass" instance=ExtResource("2")]
+[node name="Field2" parent="Grass" instance=ExtResource("3")]
 position = Vector3(7, 0, -9)
 clearings = PackedVector3Array(-3.6, 5.6, 1.5, -5.4, 0.6, 0.7, -0.2, 0, 2.4)
 random_seed = 2
 
-[node name="Field3" parent="Grass" instance=ExtResource("2")]
+[node name="Field3" parent="Grass" instance=ExtResource("3")]
 position = Vector3(-9, 0, 7)
 clearings = PackedVector3Array(3.8, -6.6, 0.6)
 random_seed = 3
 
-[node name="Field4" parent="Grass" instance=ExtResource("2")]
+[node name="Field4" parent="Grass" instance=ExtResource("3")]
 position = Vector3(7, 0, 7)
 clearings = PackedVector3Array(-0.5, -3.5, 4.15)
 random_seed = 4

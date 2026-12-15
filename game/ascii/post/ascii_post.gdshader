@@ -12,8 +12,9 @@ uniform vec2 covered_px = vec2(1920.0, 1080.0);
 uniform vec3 background : source_color = vec3(0.02, 0.027, 0.043);
 
 void vertex() {
-	// Profundidade quase no infinito (o Z da Godot é invertido: 0 = longe).
-	POSITION = vec4(VERTEX.xy, 0.00001, 1.0);
+	// Profundidade quase no infinito: no Compatibility o Z vai de 1 (perto)
+	// a -1 (longe), e tudo da camada `fx` tem que passar na frente.
+	POSITION = vec4(VERTEX.xy, -0.999999, 1.0);
 }
 
 void fragment() {

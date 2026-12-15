@@ -1,0 +1,62 @@
+[gd_scene load_steps=11 format=3]
+
+[ext_resource type="Script" path="res://world/water/water.gd" id="1"]
+[ext_resource type="Script" path="res://world/water/water_reflection.gd" id="2"]
+[ext_resource type="Shader" path="res://world/water/water.gdshader" id="3"]
+[ext_resource type="Shader" path="res://world/water/moon.gdshader" id="4"]
+[ext_resource type="Resource" path="res://ascii/ascii_style.tres" id="5"]
+
+[sub_resource type="CylinderShape3D" id="shape"]
+height = 2.0
+radius = 3.8
+
+[sub_resource type="CylinderMesh" id="disk"]
+top_radius = 4.0
+bottom_radius = 4.0
+height = 0.01
+radial_segments = 48
+rings = 1
+
+[sub_resource type="ShaderMaterial" id="material"]
+resource_local_to_scene = true
+shader = ExtResource("3")
+
+[sub_resource type="ShaderMaterial" id="moon_material"]
+shader = ExtResource("4")
+
+[sub_resource type="SphereMesh" id="moon"]
+radius = 5.0
+height = 10.0
+radial_segments = 32
+rings = 16
+
+[node name="Water" type="Area3D" node_paths=PackedStringArray("surface", "reflection", "on_screen") groups=["ascii_skip", "lab_water", "water_area"]]
+monitoring = false
+script = ExtResource("1")
+style = ExtResource("5")
+surface = NodePath("Surface")
+reflection = NodePath("Reflection")
+on_screen = NodePath("OnScreen")
+
+[node name="Shape" type="CollisionShape3D" parent="."]
+shape = SubResource("shape")
+
+[node name="Surface" type="MeshInstance3D" parent="."]
+layers = 2
+cast_shadow = 0
+mesh = SubResource("disk")
+material_override = SubResource("material")
+
+[node name="OnScreen" type="VisibleOnScreenNotifier3D" parent="."]
+aabb = AABB(-4, -0.1, -4, 8, 0.2, 8)
+
+[node name="Reflection" type="Node3D" parent="." node_paths=PackedStringArray("moon")]
+script = ExtResource("2")
+moon = NodePath("Moon")
+
+[node name="Moon" type="MeshInstance3D" parent="Reflection"]
+top_level = true
+layers = 4
+cast_shadow = 0
+mesh = SubResource("moon")
+material_override = SubResource("moon_material")

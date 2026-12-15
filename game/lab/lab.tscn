@@ -9,12 +9,13 @@
 [ext_resource type="Script" path="res://ascii/object/ascii_object_technique.gd" id="7"]
 [ext_resource type="Script" path="res://ascii/object/ascii_lighting.gd" id="8"]
 
-[node name="Lab" type="Node3D" node_paths=PackedStringArray("content", "camera", "legend", "techniques")]
+[node name="Lab" type="Node3D" node_paths=PackedStringArray("content", "camera", "legend", "walker", "techniques")]
 script = ExtResource("1")
 style = ExtResource("4")
 content = NodePath("Content")
 camera = NodePath("Camera")
 legend = NodePath("Ui/Legend")
+walker = NodePath("Content/Path/Walker")
 techniques = [NodePath("TechniquePost"), NodePath("TechniqueObject")]
 
 [node name="Content" parent="." instance=ExtResource("2")]

@@ -7,6 +7,7 @@ const CELL_LIMITS := Vector2(4, 24)
 @export var content: Node3D
 @export var camera: LabCamera
 @export var legend: Label
+@export var walker: LabWalker
 ## Técnicas na ordem das teclas 1, 2 e 3 (a tecla 0 é o 3D puro).
 @export var techniques: Array[AsciiTechnique] = []
 
@@ -25,6 +26,7 @@ func _ready() -> void:
 	_scenery_base = style.scenery_cell_px
 	RenderingServer.global_shader_parameter_set("ascii_glyph_atlas", style.glyph_ramp.atlas)
 	RenderingServer.global_shader_parameter_set("ascii_glyph_count", float(style.glyph_ramp.glyph_count()))
+	walker.stepped_in_water.connect(func(at: Vector3): get_tree().call_group("lab_water", "add_ripple", at))
 	camera.zoom_changed.connect(func(_zoom): _refresh_cells())
 	_refresh_cells()
 	select_technique(initial_technique)
@@ -92,6 +94,7 @@ func _refresh_cells() -> void:
 	_scenery_px = AsciiStyle.cell_px_for(_scenery_base, screen_scale, camera.zoom)
 	_character_px = AsciiStyle.cell_px_for(style.character_cell_px * proportion, screen_scale, camera.zoom)
 	camera.cell_px = _scenery_px
+	get_tree().call_group("lab_water", "set_cell_px", _scenery_px)
 	if _technique != null:
 		_technique.update_cells(_scenery_px, _character_px)
 	_update_legend()

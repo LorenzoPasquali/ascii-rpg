@@ -618,7 +618,7 @@ git commit -m "feat: grama de fiapos com vento, reação ao boneco e brilhos"
   - `water.gd`: atualiza `ripple_time` (segundos desde o início, mesmo
     relógio do `add`), `ripples` e `reflection_texture` do material.
 
-- [ ] **Step 1: Escrever os testes que falham**
+- [x] **Step 1: Escrever os testes que falham**
 
 ```gdscript
 # test_ripple_sources.gd
@@ -650,9 +650,9 @@ func test_mirror_flips_height_and_keeps_rotation_valid():
 	assert_almost_eq(m.basis.determinant(), 1.0, 0.001)
 ```
 
-- [ ] **Step 2: Rodar e ver falhar** — `tools/test.sh`, Expected: FAIL (classes não existem).
+- [x] **Step 2: Rodar e ver falhar** — `tools/test.sh`, Expected: FAIL (classes não existem).
 
-- [ ] **Step 3: Implementar**
+- [x] **Step 3: Implementar**
 
 `water.gdshader` (`spatial`, `unshaded`, em `ascii_skip`, camada `fx`):
 fundo azul `water`; por célula do cenário, um glifo de ondulação entre
@@ -662,9 +662,9 @@ pela posição na tela, espelhado e levemente torto pela onda; anéis
 concêntricos em volta de cada item de `ripples` que crescem e somem em
 ~2 s.
 
-- [ ] **Step 4: Rodar os testes e exportar** — `tools/test.sh && tools/export_web.sh`, Expected: PASS.
+- [x] **Step 4: Rodar os testes e exportar** — `tools/test.sh && tools/export_web.sh`, Expected: PASS.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add game/world/water game/lab game/tests/unit
