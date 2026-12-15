@@ -872,7 +872,7 @@ Canto superior esquerdo, fonte do jogo, 18 px, uma linha, só a barra. O lugar
 de cima fica livre para a vida (Fase 3). Cor nova na paleta:
 `stamina := Color("#7f9a6b")`, verde apagado.
 
-- [ ] **Step 1: Escrever os testes**
+- [x] **Step 1: Escrever os testes**
 
 ```gdscript
 func test_bar_text():
@@ -892,10 +892,10 @@ func test_follows_the_stamina():
 	assert_eq(bar.text, "▓".repeat(10) + "░".repeat(10))
 ```
 
-- [ ] **Step 2: Rodar** `tools/test.sh`. Esperado: falha, `StaminaBar` não existe.
-- [ ] **Step 3: Implementar** e ligar no laboratório.
-- [ ] **Step 4: Rodar** `tools/test.sh`. Esperado: tudo passa.
-- [ ] **Step 5: Commit** `feat: barra de stamina`
+- [x] **Step 2: Rodar** `tools/test.sh`. Esperado: falha, `StaminaBar` não existe.
+- [x] **Step 3: Implementar** e ligar no laboratório.
+- [x] **Step 4: Rodar** `tools/test.sh`. Esperado: tudo passa.
+- [x] **Step 5: Commit** `feat: barra de stamina`
 
 ---
 

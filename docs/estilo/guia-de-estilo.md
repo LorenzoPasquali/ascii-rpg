@@ -46,6 +46,7 @@ devolve a escala certa.
 | `highlight` | `#e8f0ff` | brilhos |
 | `water` | `#1c3550` | água |
 | `grass` | `#2f5d34` | grama |
+| `stamina` | `#7f9a6b` | barra de stamina |
 
 - A luz que o fogo joga nas coisas é mais amarelada (1; 0,62; 0,3): com o
   laranja puro, as pedras ficavam vermelhas.

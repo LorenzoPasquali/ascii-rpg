@@ -8,6 +8,7 @@ const CELL_LIMITS := Vector2(4, 24)
 @export var content: Node3D
 @export var camera: GameCamera
 @export var legend: Label
+@export var stamina_bar: StaminaBar
 @export var player: Player
 @export var rain: Rain
 @export_group("Modo masmorra")
@@ -34,6 +35,8 @@ func _ready() -> void:
 	RenderingServer.global_shader_parameter_set("ascii_glyph_atlas", style.glyph_ramp.atlas)
 	RenderingServer.global_shader_parameter_set("ascii_glyph_count", float(style.glyph_ramp.glyph_count()))
 	RenderingServer.global_shader_parameter_set("ascii_background", style.background)
+	stamina_bar.watch(player.stamina)
+	stamina_bar.add_theme_color_override("font_color", style.stamina)
 	player.stepped_in_water.connect(func(at: Vector3): get_tree().call_group("lab_water", "add_ripple", at))
 	camera.zoom_changed.connect(func(_zoom): _refresh_cells())
 	_refresh_cells()

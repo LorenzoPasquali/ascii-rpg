@@ -1,4 +1,4 @@
-[gd_scene load_steps=8 format=3]
+[gd_scene load_steps=9 format=3]
 
 [ext_resource type="Script" path="res://lab/lab.gd" id="1"]
 [ext_resource type="PackedScene" path="res://lab/lab_content.tscn" id="2"]
@@ -7,13 +7,15 @@
 [ext_resource type="FontFile" path="res://ascii/fonts/JetBrainsMono-Bold.ttf" id="5"]
 [ext_resource type="Script" path="res://ascii/object/ascii_object_technique.gd" id="7"]
 [ext_resource type="Script" path="res://ascii/object/ascii_lighting.gd" id="8"]
+[ext_resource type="PackedScene" path="res://ui/hud.tscn" id="9"]
 
-[node name="Lab" type="Node3D" node_paths=PackedStringArray("content", "camera", "legend", "player", "rain", "moon", "world_environment", "ascii")]
+[node name="Lab" type="Node3D" node_paths=PackedStringArray("content", "camera", "legend", "stamina_bar", "player", "rain", "moon", "world_environment", "ascii")]
 script = ExtResource("1")
 style = ExtResource("4")
 content = NodePath("Content")
 camera = NodePath("Camera")
 legend = NodePath("Ui/Legend")
+stamina_bar = NodePath("Hud/Stamina")
 player = NodePath("Content/Player")
 rain = NodePath("Content/Rain")
 moon = NodePath("Content/Moon")
@@ -33,6 +35,8 @@ environment = NodePath("../Content/WorldEnvironment")
 
 [node name="Ascii" type="Node" parent="."]
 script = ExtResource("7")
+
+[node name="Hud" parent="." instance=ExtResource("9")]
 
 [node name="Ui" type="CanvasLayer" parent="."]
 
