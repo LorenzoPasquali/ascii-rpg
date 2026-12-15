@@ -103,7 +103,7 @@ func _set_dungeon(on: bool) -> void:
 	moon.visible = not on
 	player.lantern.visible = on
 	world_environment.environment.ambient_light_energy = 0.0 if on else _ambient_energy
-	get_tree().call_group("lab_sparkles", "set_visible", not on and _grass_level > 0)
+	get_tree().call_group("lab_flowers", "set_visible", not on and _grass_level > 0)
 
 
 func _resize_cells(delta_px: float) -> void:

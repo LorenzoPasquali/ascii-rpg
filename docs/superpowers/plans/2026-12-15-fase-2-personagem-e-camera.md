@@ -970,12 +970,12 @@ Fiapos retos, inclinados cada um para um lado, mais claros na base. Flores em
 glifo (`*`, `o` e trios `o*o`) no lugar dos pontos quadrados. A densidade
 continua no nível 2, escolhido pela pessoa.
 
-- [ ] **Step 1: Testes** `test_flowers_avoid_clearings` e
+- [x] **Step 1: Testes** `test_flowers_avoid_clearings` e
   `test_no_flowers_without_grass`.
-- [ ] **Step 2: Rodar.** Esperado: falha.
-- [ ] **Step 3: Implementar.**
-- [ ] **Step 4: Rodar, fotografar e comparar com o master.**
-- [ ] **Step 5: Commit** `feat: grama reta e flores em glifo`
+- [x] **Step 2: Rodar.** Esperado: falha.
+- [x] **Step 3: Implementar.**
+- [x] **Step 4: Rodar, fotografar e comparar com o master.**
+- [x] **Step 5: Commit** `feat: grama reta e flores em glifo`
 
 ---
 

@@ -7,16 +7,16 @@ extends MultiMeshInstance3D
 const DENSITY_PER_M2 := [0, 20, 60, 150]
 const SHADER := preload("res://world/grass/grass.gdshader")
 const BLADE_HEIGHT_M := 0.4
-const BLADE_WIDTH_M := 0.028
-const BLADE_SEGMENTS := 3
+const FLOWERS_PER_M2 := 1.2
 
 @export var size_m := Vector2(16, 16)
 ## Clareiras sem grama: (x, z, raio), em relação ao centro do campo.
 @export var clearings := PackedVector3Array()
 @export var random_seed := 1
 @export_range(0, 3) var level := 2
-## Brilhos que acompanham a grama; somem quando ela é desligada.
-@export var sparkles: GeometryInstance3D
+## Flores de letra no meio da grama; somem quando ela é desligada.
+@export var flowers: MultiMeshInstance3D
+@export var ramp: GlyphRamp
 
 
 static func blade_count(area_m2: float, at_level: int) -> int:
@@ -50,15 +50,26 @@ func set_level(new_level: int) -> void:
 	var half := Vector3(size_m.x * 0.5 + 1.0, 1.0, size_m.y * 0.5 + 1.0)
 	mesh.custom_aabb = AABB(-half, half * 2.0)
 	multimesh = mesh
-	if sparkles != null:
-		sparkles.visible = level > 0
+	if flowers != null:
+		_plant_flowers(mesh.custom_aabb)
 
 
 func blade_positions(at_level: int) -> PackedVector3Array:
+	return _scatter(blade_count(size_m.x * size_m.y, at_level), random_seed)
+
+
+func flower_positions() -> PackedVector3Array:
+	if level == 0:
+		return PackedVector3Array()
+	return _scatter(roundi(size_m.x * size_m.y * FLOWERS_PER_M2), random_seed + 1000)
+
+
+## Pontos sorteados no campo, fora das clareiras.
+func _scatter(count: int, from_seed: int) -> PackedVector3Array:
 	var rng := RandomNumberGenerator.new()
-	rng.seed = random_seed
+	rng.seed = from_seed
 	var result := PackedVector3Array()
-	for i in blade_count(size_m.x * size_m.y, at_level):
+	for i in count:
 		var p := Vector3((rng.randf() - 0.5) * size_m.x, 0.0, (rng.randf() - 0.5) * size_m.y)
 		if not _in_clearing(p):
 			result.append(p)
@@ -72,18 +83,55 @@ func _in_clearing(p: Vector3) -> bool:
 	return false
 
 
-## Um fiapo: tira fina que afina até a ponta. UV.y = altura (0 no chão).
+## Letras de cada flor: quase tudo `*`; alguns `o` sozinhos e alguns cachos
+## `o*o`. Cada cor guarda a posição na rampa (r) e o lugar no cacho (g, b),
+## em letras, visto da tela.
+func flower_letters(count: int) -> Array[Array]:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = random_seed + 2000
+	var star := float(ramp.index_of("*"))
+	var ring := float(ramp.index_of("o"))
+	var result: Array[Array] = []
+	for i in count:
+		var dice := rng.randf()
+		var plant := [Color(star, 0, 0)]
+		if dice > 0.88:
+			plant = [Color(ring, -1.0, 0), Color(star, 0, 0.25), Color(ring, 1.0, 0)]
+		elif dice > 0.7:
+			plant = [Color(ring, 0, 0)]
+		result.append(plant)
+	return result
+
+
+func _plant_flowers(bounds: AABB) -> void:
+	var positions := flower_positions()
+	var plants := flower_letters(positions.size())
+	var places: Array[Vector3] = []
+	var letters: Array[Color] = []
+	for i in positions.size():
+		for letter: Color in plants[i]:
+			places.append(positions[i])
+			letters.append(letter)
+	var mesh := MultiMesh.new()
+	mesh.transform_format = MultiMesh.TRANSFORM_3D
+	mesh.use_custom_data = true
+	mesh.mesh = QuadMesh.new()
+	mesh.instance_count = places.size()
+	for i in places.size():
+		mesh.set_instance_transform(i, Transform3D(Basis.IDENTITY, places[i]))
+		mesh.set_instance_custom_data(i, letters[i])
+	mesh.custom_aabb = bounds
+	flowers.multimesh = mesh
+	flowers.visible = level > 0
+
+
+## Um fiapo: um risco reto. UV.y = altura (0 no chão); a largura é do shader.
 func _blade_mesh() -> ArrayMesh:
 	var tool := SurfaceTool.new()
 	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
-	for i in BLADE_SEGMENTS:
-		var a := float(i) / BLADE_SEGMENTS
-		var b := float(i + 1) / BLADE_SEGMENTS
-		var corners := [Vector2(0, a), Vector2(1, a), Vector2(1, b), Vector2(0, a), Vector2(1, b), Vector2(0, b)]
-		for uv: Vector2 in corners:
-			var width := BLADE_WIDTH_M * (1.0 - uv.y * 0.7)
-			tool.set_uv(uv)
-			tool.set_normal(Vector3.UP)
-			tool.add_vertex(Vector3((uv.x - 0.5) * width, uv.y * BLADE_HEIGHT_M, 0.0))
+	for uv: Vector2 in [Vector2(0, 0), Vector2(1, 0), Vector2(1, 1), Vector2(0, 0), Vector2(1, 1), Vector2(0, 1)]:
+		tool.set_uv(uv)
+		tool.set_normal(Vector3.UP)
+		tool.add_vertex(Vector3(0.0, uv.y * BLADE_HEIGHT_M, 0.0))
 	tool.index()
 	return tool.commit()

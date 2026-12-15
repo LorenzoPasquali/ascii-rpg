@@ -82,7 +82,10 @@ void fragment() {
 			index = s.x * s.y > 0.0 ? wave_glyphs[4] : wave_glyphs[3];
 		}
 	} else {
-		index = wave > 0.55 ? wave_glyphs[2] : (wave > 0.0 ? wave_glyphs[1] : wave_glyphs[0]);
+		// Um pouco de acaso por célula quebra as fileiras de glifos iguais.
+		float dice = fract(sin(dot(floor(FRAGCOORD.xy / cell_px), vec2(12.9898, 78.233))) * 43758.5453);
+		float rough = wave + (dice - 0.5) * 0.7;
+		index = rough > 0.55 ? wave_glyphs[2] : (rough > 0.0 ? wave_glyphs[1] : wave_glyphs[0]);
 	}
 
 	// Onde o reflexo é claro, ele manda no glifo (a lua vira letras cheias).

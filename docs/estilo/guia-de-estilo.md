@@ -27,12 +27,30 @@ devolve a escala certa.
 - **Rampa**, do mais ralo ao mais cheio (começa com espaço):
 
 ```
- .-',:;~!<>=+*|/\)(xo#%&QM$W@
+ `.-',:_;~!^<>=+*?r|/\)(vcxzuyi][nesoa3hkw#5pqmbd%GH08&DRQMNB$W@
 ```
 
+- **Mistura**: cada célula sorteia uma letra entre as vizinhas de mesmo
+  peso (`ascii_varied_index`), para nenhuma faixa virar a mesma letra
+  repetida. O quase-escuro fica quase vazio.
 - **Gerar de novo** (abre uma janela por um instante):
   `"$(cat tools/godot-path.local)" --path game -s res://dev/build_glyph_atlas.gd`
   e depois `tools/test.sh`.
+
+## Modelos
+
+As peças são modeladas por código, somando volumes, e pintadas nos
+vértices: `game/dev/models/hero_models.gd` (boneco) e `prop_models.gd`
+(cenário). Para gerar de novo, trocando `boneco` por `cenario` se for o caso:
+
+```
+"$(cat tools/godot-path.local)" --headless --path game -s res://dev/build_models.gd -- boneco
+```
+
+- Material das peças pintadas: `game/materials/painted.tres`.
+- Pano ou chapa fina precisa de pelo menos duas vezes o tamanho da grade
+  (`cell`) de espessura, senão a malha sai furada.
+- Peça de cenário: até 12 mil triângulos.
 
 ## Cores
 
@@ -55,7 +73,8 @@ devolve a escala certa.
 ## Grama, chuva e masmorra
 
 - **Grama**: nível 2 (60 fiapos por metro quadrado). O nível 3 (150) ficou
-  demais. O nível 1 (20) é a reserva se faltar velocidade.
+  demais. O nível 1 (20) é a reserva se faltar velocidade. Fiapos são
+  riscos retos; no meio deles, flores de letra (`*`, `o` e `o*o`).
 - **Chuva**: boa com e sem; varia conforme a área ou o momento.
 - **Masmorra**: sem luar nem luz ambiente. O jogador carrega uma luz de 9 m,
   energia 2,8, cor `#ffdcb0`; tochas e fogueiras continuam acesas.

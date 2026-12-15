@@ -27,3 +27,32 @@ func test_no_blades_inside_clearings():
 	field.clearings = PackedVector3Array([Vector3(0, 0, 3)])  # x, z, raio
 	for p in field.blade_positions(2):
 		assert_gt(Vector2(p.x, p.z).length(), 3.0)
+
+
+func test_flowers_avoid_clearings():
+	var field: GrassField = autofree(GrassField.new())
+	field.size_m = Vector2(10, 10)
+	field.clearings = PackedVector3Array([Vector3(0, 0, 3)])
+	var flowers := field.flower_positions()
+	assert_between(flowers.size(), 60, 120)
+	for p in flowers:
+		assert_gt(Vector2(p.x, p.z).length(), 3.0)
+
+
+func test_no_flowers_without_grass():
+	var field: GrassField = autofree(GrassField.new())
+	field.size_m = Vector2(10, 10)
+	field.level = 0
+	assert_eq(field.flower_positions().size(), 0)
+
+
+func test_scene_draws_flowers_with_letters():
+	var field: GrassField = add_child_autofree(load("res://world/grass/grass_field.tscn").instantiate())
+	var plants := field.flower_letters(200)
+	assert_gte(field.flowers.multimesh.instance_count, field.flower_positions().size())
+	var allowed := [float(field.ramp.index_of("*")), float(field.ramp.index_of("o"))]
+	for plant in plants:
+		for letter: Color in plant:
+			assert_has(allowed, letter.r)
+	field.set_level(0)
+	assert_false(field.flowers.visible)
