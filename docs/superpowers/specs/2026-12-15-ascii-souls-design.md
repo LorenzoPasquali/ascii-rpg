@@ -1,7 +1,7 @@
 # Design: jogo souls-like em ASCII 3D (nome provisório: ascii-rpg)
 
 > Documento de design escrito a partir da conversa de brainstorming
-> (2026-12-15). **Status: aguardando aprovação da pessoa responsável pelo projeto.**
+> (2026-12-15). **Status: aprovado pela pessoa responsável pelo projeto em 2026-12-15.**
 > Serve de base para o plano de implementação em fases e para qualquer
 > sessão futura do Claude neste repositório. Marcações usadas:
 > **[usuário]** = decisão da pessoa responsável pelo projeto; **[proposta]** = escolha do
