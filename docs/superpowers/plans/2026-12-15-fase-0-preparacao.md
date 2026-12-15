@@ -351,7 +351,7 @@ git commit -m "feat: cena inicial com cubo e contador de FPS (F3)"
   - `tools/serve_web.sh` — sem argumentos; serve `build/web` em
     `http://localhost:8000` até ser interrompido (Ctrl+C).
 
-- [ ] **Step 1: Escrever o teste que falha**
+- [x] **Step 1: Escrever o teste que falha**
 
 `game/tests/unit/test_export_presets.gd` lê `res://export_presets.cfg`
 com `ConfigFile`, acha a seção `preset.N` cujo `name` é `"Web"` e afirma:
@@ -368,12 +368,12 @@ assert_string_contains(exclude, "addons/gut/*")
 Mais um teste que falha com mensagem clara se nenhuma predefinição
 `Web` existir.
 
-- [ ] **Step 2: Rodar e ver falhar**
+- [x] **Step 2: Rodar e ver falhar**
 
 Run: `tools/test.sh`
 Expected: FAIL — `export_presets.cfg` não existe.
 
-- [ ] **Step 3: Criar a predefinição e os scripts**
+- [x] **Step 3: Criar a predefinição e os scripts**
 
 - `game/export_presets.cfg`: uma predefinição `Web`, plataforma `Web`,
   `runnable=true`, `export_path="../build/web/index.html"` (caminho
@@ -389,7 +389,7 @@ Expected: FAIL — `export_presets.cfg` não existe.
   imprime em português: "Abra http://localhost:8000 no navegador. Para
   parar, Ctrl+C."
 
-- [ ] **Step 4: Rodar os testes e exportar**
+- [x] **Step 4: Rodar os testes e exportar**
 
 Run: `tools/test.sh`
 Expected: PASS em todos.
@@ -397,7 +397,7 @@ Expected: PASS em todos.
 Run: `tools/export_web.sh && ls build/web`
 Expected: existem `index.html`, `index.wasm`, `index.pck`, `index.js`.
 
-- [ ] **Step 5: Teste no navegador — feito pela pessoa**
+- [x] **Step 5: Teste no navegador — feito pela pessoa**
 
 Rodar `tools/serve_web.sh` em segundo plano e pedir, em português
 simples:
@@ -411,7 +411,7 @@ simples:
 Expected: a pessoa confirma as quatro coisas. Se a página ficar preta
 ou com erro, abrir o console do navegador (F12) e pedir o texto do erro.
 
-- [ ] **Step 6: Commit**
+- [x] **Step 6: Commit**
 
 ```bash
 git add game/export_presets.cfg game/tests/unit/test_export_presets.gd tools/export_web.sh tools/serve_web.sh
