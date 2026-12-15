@@ -12,6 +12,7 @@ config/features=PackedStringArray("4.8", "GL Compatibility")
 [autoload]
 
 FpsOverlay="*res://debug/fps_counter.tscn"
+Controls="*res://controls/controls.tscn"
 
 [display]
 

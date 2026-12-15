@@ -6,7 +6,11 @@ extends Camera3D
 signal zoom_changed(zoom: float)
 
 const PITCH_DEG := 40.0
+const PITCH_MIN_DEG := 22.0
+const PITCH_MAX_DEG := 65.0
 const YAW_DEG := 45.0
+const ORBIT_YAW_DEG_PER_S := 135.0
+const ORBIT_PITCH_DEG_PER_S := 85.0
 const DISTANCE_M := 12.0
 const FOV_DEG := 40.0
 const ZOOM_MIN := 0.75
@@ -38,6 +42,11 @@ var focus: Node3D
 var shake_scale := 1.0
 ## Deslocamento do tremor neste quadro. Quem lê a mira desconta isto.
 var shake_offset := Vector3.ZERO
+## Ângulos atuais da órbita (começam no padrão e giram pelo analógico direito).
+var yaw_deg := YAW_DEG
+var pitch_deg := PITCH_DEG
+## Desliga a rotação pelo analógico direito quando necessário.
+var orbit_locked := false
 
 var _point := Vector3.ZERO
 var _trauma := 0.0
@@ -56,7 +65,7 @@ func _ready() -> void:
 	# Sólidos + efeitos. A camada 3 é só da câmera do reflexo da água, e é
 	# por ela que o material ASCII sabe que está num reflexo.
 	cull_mask = LAYERS_SEEN
-	rotation_degrees = Vector3(-PITCH_DEG, YAW_DEG, 0.0)
+	rotation_degrees = Vector3(-pitch_deg, yaw_deg, 0.0)
 	# Anda no quadro de desenho, então a interpolação da física não vale aqui.
 	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	# Depois do alvo, para não ficar um quadro atrasada.
@@ -67,9 +76,37 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	if target == null:
 		return
+	_step_orbit(delta)
 	_point = follow(_point, _target_point(), delta)
 	_step_shake(delta)
 	_place()
+
+
+## Gira e inclina a câmera ao redor do personagem (usado pelo analógico direito).
+func orbit(look: Vector2, delta: float, sensitivity := 1.0, invert_y := false) -> void:
+	if look.length_squared() <= 0.0001:
+		return
+	yaw_deg = wrapf(yaw_deg - look.x * ORBIT_YAW_DEG_PER_S * sensitivity * delta, -180.0, 180.0)
+	var pitch_dir := -1.0 if invert_y else 1.0
+	pitch_deg = clampf(pitch_deg + look.y * pitch_dir * ORBIT_PITCH_DEG_PER_S * sensitivity * delta,
+			PITCH_MIN_DEG, PITCH_MAX_DEG)
+	rotation_degrees = Vector3(-pitch_deg, yaw_deg, 0.0)
+
+
+## Volta a câmera ao ângulo diagonal padrão.
+func reset_orbit() -> void:
+	yaw_deg = YAW_DEG
+	pitch_deg = PITCH_DEG
+	rotation_degrees = Vector3(-pitch_deg, yaw_deg, 0.0)
+
+
+func _step_orbit(delta: float) -> void:
+	if orbit_locked or is_instance_valid(focus):
+		return
+	var controls := get_node_or_null("/root/Controls")
+	if controls == null or controls.is_open():
+		return
+	orbit(controls.camera_look(), delta, controls.camera_sensitivity(), controls.invert_camera_y())
 
 
 ## Pula direto para o alvo, sem deslizar (começo, troca de área).

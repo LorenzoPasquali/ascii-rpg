@@ -61,6 +61,8 @@ var _combo_wait := 0.0
 var _poise_wait := 0.0
 ## Quanto ele se ajeita para o lado do fogo enquanto ajoelha.
 var _rest_shift := Vector3.ZERO
+## Verdadeiro quando o golpe atual foi pedido pelo gatilho pesado (RT/LT).
+var _force_heavy := false
 
 
 func _init(stamina: Stamina, health: Health) -> void:
@@ -95,7 +97,8 @@ func step(input: PlayerInput, grounded: bool, delta: float) -> void:
 			if not grounded:
 				cancel()
 			elif _done():
-				if button.held and weapon(hand).heavy != null:
+				var wants_heavy := _force_heavy or (button.held and not button.light_only)
+				if wants_heavy and weapon(hand).heavy != null:
 					attack = weapon(hand).heavy
 					_enter(State.CHARGE, attack.charge_max_s)
 				else:
@@ -103,9 +106,10 @@ func step(input: PlayerInput, grounded: bool, delta: float) -> void:
 		State.CHARGE:
 			direction = input.facing
 			charge = clampf((_time - attack.charge_min_s) / (attack.charge_max_s - attack.charge_min_s), 0.0, 1.0)
+			var still_charging := button.heavy_held if _force_heavy else button.held
 			if not grounded:
 				cancel()
-			elif _done() or (not button.held and _time >= attack.charge_min_s):
+			elif _done() or (not still_charging and _time >= attack.charge_min_s):
 				_swing()
 		State.ACTIVE:
 			_advanced = progress - before
@@ -196,6 +200,7 @@ func can_jump() -> bool:
 func cancel() -> void:
 	if state != State.DEAD:
 		charge = 0.0
+		_force_heavy = false
 		swing_progress = -1.0
 		_enter(State.FREE, 0.0)
 
@@ -236,6 +241,7 @@ func revive() -> void:
 	_combo = 0
 	_poise_wait = 0.0
 	charge = 0.0
+	_force_heavy = false
 	_enter(State.FREE, 0.0)
 
 
@@ -246,6 +252,7 @@ func _step_free(input: PlayerInput, grounded: bool) -> void:
 			var held_weapon := weapon(which)
 			if held_weapon != null and not held_weapon.blocks and button.wants() and _stamina.current > 0.0:
 				button.consume()
+				_force_heavy = button.heavy_requested
 				_start(which, held_weapon)
 				return
 	var guard := _guarding_hand(input) if grounded else -1
@@ -279,6 +286,7 @@ func _start(which: Hand, held_weapon: WeaponData) -> void:
 
 
 func _swing() -> void:
+	_force_heavy = false
 	_stamina.drain(attack.stamina_cost)
 	_enter(State.ACTIVE, attack.active_s)
 	swung.emit()
@@ -287,6 +295,7 @@ func _swing() -> void:
 func _stagger(hit: Hit, seconds: float) -> void:
 	direction = hit.direction
 	charge = 0.0
+	_force_heavy = false
 	_poise_wait = seconds + POISE_S
 	_enter(State.STAGGER, seconds)
 

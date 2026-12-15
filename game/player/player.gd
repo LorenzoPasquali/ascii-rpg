@@ -11,8 +11,8 @@ signal died
 
 const GAME_ACTIONS: Array[StringName] = [
 	&"move_forward", &"move_back", &"move_left", &"move_right",
-	&"attack_left", &"attack_right", &"dodge", &"jump",
-	&"use_slot_1", &"use_slot_2", &"interact",
+	&"attack_left", &"attack_right", &"attack_left_heavy", &"attack_right_heavy",
+	&"dodge", &"sprint", &"jump", &"use_slot_1", &"use_slot_2", &"interact",
 ]
 const ARM_STUMP := preload("res://player/rig/parts/arm_left_stump.tscn")
 const ARM_DEMON := preload("res://player/rig/parts/arm_left_demon.tscn")
@@ -27,6 +27,8 @@ const SINK_M := 0.35
 const ENEMY_MASK := 0b0100
 const FALL_LIMIT_Y := -10.0
 const SAFE_EVERY_S := 0.5
+## Folga antes de desligar a corrida por clique no L3 (evita perder corrida numa mexida rápida).
+const SPRINT_STOP_GRACE_S := 0.22
 
 @export var tuning: PlayerTuning
 @export var abilities: PlayerAbilities
@@ -77,6 +79,11 @@ var _kept := false
 var _wanted_slot := -1
 var _wanted_wait := 0.0
 var _holds_flask := false
+## Evita trocar de alvo travado em vários quadros seguidos num único toque do analógico direito.
+var _stick_switch := 0
+## Corrida ligada por clique no L3: mantém correndo até parar de andar.
+var _sprint_toggle := false
+var _sprint_idle_s := 0.0
 
 
 func _ready() -> void:
@@ -254,38 +261,78 @@ func cycle_left_weapon() -> void:
 
 
 func _read_input(delta: float) -> void:
-	if in_menu or _rising:
+	var controls := _controls()
+	if in_menu or _rising or (controls != null and controls.is_open()):
 		_shift.reset()
+		_sprint_toggle = false
+		_sprint_idle_s = 0.0
 		_input = PlayerInput.new()
 		_input.facing = facing
 		return
-	_shift.update(Input.is_action_just_pressed("dodge"), Input.is_action_just_released("dodge"),
-			delta, Engine.get_process_frames())
+	var pad_dodge_down: bool = controls != null and controls.is_gamepad_binding_pressed(&"dodge")
+	var pad_dodge_now := Input.is_action_just_pressed("dodge") and pad_dodge_down
+	if pad_dodge_down:
+		_shift.reset()
+	else:
+		_shift.update(Input.is_action_just_pressed("dodge"), Input.is_action_just_released("dodge"),
+				delta, Engine.get_process_frames())
 	var camera := get_viewport().get_camera_3d()
 	var yaw := camera.global_rotation.y if camera != null else 0.0
 	_input.move = Aim.world_move(Input.get_vector("move_left", "move_right", "move_forward", "move_back"), yaw)
-	_input.run = _shift.holding
+	var sprint_just_pressed := InputMap.has_action(&"sprint") and Input.is_action_just_pressed(&"sprint")
+	var sprint_held: bool = (InputMap.has_action(&"sprint") and Input.is_action_pressed(&"sprint")) \
+			or (controls != null and controls.is_gamepad_binding_pressed(&"sprint"))
+	if sprint_just_pressed or sprint_held:
+		_sprint_toggle = true
+		_sprint_idle_s = 0.0
+	elif _sprint_toggle:
+		if _input.move.length_squared() > 0.01:
+			_sprint_idle_s = 0.0
+		else:
+			_sprint_idle_s += delta
+			if _sprint_idle_s >= SPRINT_STOP_GRACE_S:
+				_sprint_toggle = false
+				_sprint_idle_s = 0.0
+	_input.run = _shift.holding or _sprint_toggle
 	# Congelado, ninguém consome os pedidos: guarda até voltar.
 	var frozen := _freeze_s > 0.0
-	_input.dodge = _shift.tapped or (_kept and _input.dodge)
+	_input.dodge = _shift.tapped or pad_dodge_now or (_kept and _input.dodge)
 	_input.jump = Input.is_action_just_pressed("jump") or (_kept and _input.jump)
 	_kept = frozen
 	var left_clicked := Input.is_action_just_pressed("attack_left")
 	var left_held := Input.is_action_pressed("attack_left")
 	var right_clicked := Input.is_action_just_pressed("attack_right")
 	var right_held := Input.is_action_pressed("attack_right")
+	var left_heavy_clicked := InputMap.has_action(&"attack_left_heavy") and Input.is_action_just_pressed(&"attack_left_heavy")
+	var left_heavy_held := InputMap.has_action(&"attack_left_heavy") and Input.is_action_pressed(&"attack_left_heavy")
+	var right_heavy_clicked := InputMap.has_action(&"attack_right_heavy") and Input.is_action_just_pressed(&"attack_right_heavy")
+	var right_heavy_held := InputMap.has_action(&"attack_right_heavy") and Input.is_action_pressed(&"attack_right_heavy")
 	if fighter.weapon(Fighter.Hand.LEFT) == null:
-		# Com uma mão só, os dois botões são dela.
+		# Com uma mão só, os dois lados usam a mão direita.
 		right_clicked = right_clicked or left_clicked
 		right_held = right_held or left_held
+		right_heavy_clicked = right_heavy_clicked or left_heavy_clicked
+		right_heavy_held = right_heavy_held or left_heavy_held
 		left_clicked = false
 		left_held = false
-	_input.left.update(left_clicked, left_held, delta)
-	_input.right.update(right_clicked, right_held, delta)
-	_read_lock()
+		left_heavy_clicked = false
+		left_heavy_held = false
+	var pad_mode: bool = controls != null and controls.using_gamepad
+	var left_light_only: bool = controls != null and controls.is_gamepad_binding_pressed(&"attack_left")
+	var right_light_only: bool = controls != null and controls.is_gamepad_binding_pressed(&"attack_right")
+	if fighter.weapon(Fighter.Hand.LEFT) == null:
+		right_light_only = right_light_only or left_light_only
+		left_light_only = false
+	_input.left.update(left_clicked, left_held, delta, left_heavy_clicked, left_heavy_held, left_light_only)
+	_input.right.update(right_clicked, right_held, delta, right_heavy_clicked, right_heavy_held, right_light_only)
+	_read_lock(controls)
 	if fighter.can_turn():
 		if lock.target != null:
 			facing = lock.facing(global_position, facing)
+		elif pad_mode or (_input.run and _input.move.length_squared() > 0.01):
+			# Correndo, o corpo aponta para onde vai, e não para o mouse.
+			if _input.move.length_squared() > 0.01:
+				facing = _input.move.normalized()
 		elif camera != null:
 			facing = _cursor_facing(camera)
 	_input.facing = facing
@@ -293,7 +340,8 @@ func _read_input(delta: float) -> void:
 
 ## O que não é golpe: beber, usar o que está perto e levantar do descanso.
 func _read_actions(delta: float) -> void:
-	if in_menu:
+	var controls := _controls()
+	if in_menu or (controls != null and controls.is_open()):
 		return
 	if _rising:
 		_rising = is_resting() and not fighter.rise()
@@ -361,18 +409,37 @@ func _cursor_facing(camera: Camera3D) -> Vector3:
 	return Aim.facing(origin, camera.project_ray_normal(mouse), aim_center(), facing)
 
 
-func _read_lock() -> void:
+func _read_lock(controls: Node = null) -> void:
 	lock.refresh(global_position)
 	var wants_toggle := Input.is_action_just_pressed("lock_target")
 	var wants_next := Input.is_action_just_pressed("switch_target")
-	if health.is_dead() or not (wants_toggle or wants_next):
+	var stick_dir := 0
+	if lock.target != null and controls != null:
+		var look_x: float = controls.camera_look().x
+		if look_x >= 0.65 and _stick_switch != 1:
+			_stick_switch = 1
+			stick_dir = 1
+		elif look_x <= -0.65 and _stick_switch != -1:
+			_stick_switch = -1
+			stick_dir = -1
+		elif absf(look_x) < 0.3:
+			_stick_switch = 0
+	else:
+		_stick_switch = 0
+	if health.is_dead() or not (wants_toggle or wants_next or stick_dir != 0):
 		return
 	var targets: Array[Node3D] = []
 	targets.assign(get_tree().get_nodes_in_group("lock_target"))
 	if wants_toggle:
 		lock.toggle(global_position, facing, targets)
+	elif stick_dir != 0:
+		lock.next(global_position, targets, stick_dir > 0)
 	else:
 		lock.next(global_position, targets)
+
+
+func _controls() -> Node:
+	return get_node_or_null("/root/Controls")
 
 
 ## Enquanto a lâmina passa, bate em quem ela alcança e deixa o rastro.
@@ -442,8 +509,11 @@ func _remember_ground(delta: float) -> void:
 ## Sem isso, quem dá Alt+Tab segurando uma tecla volta com ela presa.
 func _forget_input() -> void:
 	for action in GAME_ACTIONS:
-		Input.action_release(action)
+		if InputMap.has_action(action):
+			Input.action_release(action)
 	_shift.reset()
+	_sprint_toggle = false
+	_sprint_idle_s = 0.0
 	_input.left.reset()
 	_input.right.reset()
 	_wanted_wait = 0.0

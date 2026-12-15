@@ -339,5 +339,5 @@ func _update_legend() -> void:
 		"[clique] golpe de cada mão   [Q] travar   [Tab] trocar alvo",
 		"[C] frasco   [V] poção   [E] usar   [M] +%d   [P] apagar progresso" % TEST_MONEY,
 		"[ [ ] ou - = ] célula: %dx%d  personagem: %dx%d" % [_scenery_px.x, _scenery_px.y, _character_px.x, _character_px.y],
-		"[roda do mouse] zoom: %.2f" % camera.zoom,
+		"[roda do mouse] zoom: %.2f   [Start / Esc / F2] controles" % camera.zoom,
 	])

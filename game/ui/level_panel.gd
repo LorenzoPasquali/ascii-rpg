@@ -18,11 +18,22 @@ const DIM := "#5b6b7a"
 var _player: Player
 var _draft: LevelDraft
 var _row := 0
+var _stick_v := 0
+var _stick_h := 0
 
 
 func _ready() -> void:
 	visible = false
 	text_label.meta_clicked.connect(_on_meta_clicked)
+	var controls := get_node_or_null("/root/Controls")
+	if controls != null:
+		controls.input_mode_changed.connect(_on_controls_updated)
+		controls.bindings_changed.connect(_on_controls_updated)
+
+
+func _on_controls_updated(_unused: Variant = null) -> void:
+	if is_open():
+		_write()
 
 
 func _notification(what: int) -> void:
@@ -38,6 +49,8 @@ func open(player: Player) -> void:
 	_draft.changed.connect(_write)
 	player.progress.changed.connect(_write)
 	_row = 0
+	_stick_v = 0
+	_stick_h = 0
 	visible = true
 	_write()
 
@@ -59,6 +72,39 @@ func is_open() -> bool:
 func _unhandled_input(event: InputEvent) -> void:
 	if not is_open():
 		return
+	if event is InputEventJoypadMotion:
+		if _handle_stick(event as InputEventJoypadMotion):
+			if is_inside_tree():
+				get_viewport().set_input_as_handled()
+		return
+	if event is InputEventJoypadButton:
+		var jb := event as InputEventJoypadButton
+		if jb.pressed:
+			match jb.button_index:
+				JOY_BUTTON_DPAD_UP:
+					_choose(_row - 1)
+					_mark_handled()
+					return
+				JOY_BUTTON_DPAD_DOWN:
+					_choose(_row + 1)
+					_mark_handled()
+					return
+				JOY_BUTTON_DPAD_LEFT:
+					_draft.remove(LevelRules.ATTRIBUTES[_row])
+					_mark_handled()
+					return
+				JOY_BUTTON_DPAD_RIGHT:
+					_draft.add(LevelRules.ATTRIBUTES[_row])
+					_mark_handled()
+					return
+				JOY_BUTTON_A:
+					_confirm()
+					_mark_handled()
+					return
+				JOY_BUTTON_B:
+					close()
+					_mark_handled()
+					return
 	if event.is_action_pressed("move_forward"):
 		_choose(_row - 1)
 	elif event.is_action_pressed("move_back"):
@@ -73,6 +119,34 @@ func _unhandled_input(event: InputEvent) -> void:
 		close()
 	else:
 		return
+	_mark_handled()
+
+
+func _handle_stick(jm: InputEventJoypadMotion) -> bool:
+	if jm.axis == JOY_AXIS_LEFT_Y:
+		if jm.axis_value <= -0.6 and _stick_v != -1:
+			_stick_v = -1
+			_choose(_row - 1)
+		elif jm.axis_value >= 0.6 and _stick_v != 1:
+			_stick_v = 1
+			_choose(_row + 1)
+		elif absf(jm.axis_value) < 0.3:
+			_stick_v = 0
+		return true
+	if jm.axis == JOY_AXIS_LEFT_X:
+		if jm.axis_value <= -0.6 and _stick_h != -1:
+			_stick_h = -1
+			_draft.remove(LevelRules.ATTRIBUTES[_row])
+		elif jm.axis_value >= 0.6 and _stick_h != 1:
+			_stick_h = 1
+			_draft.add(LevelRules.ATTRIBUTES[_row])
+		elif absf(jm.axis_value) < 0.3:
+			_stick_h = 0
+		return true
+	return false
+
+
+func _mark_handled() -> void:
 	if is_inside_tree():
 		get_viewport().set_input_as_handled()
 
@@ -122,7 +196,9 @@ func _write() -> void:
 	lines.append(_side("  %s%s %d" % [("próximo" if _draft.is_empty() else "total").rpad(LABEL), MoneyLabel.SYMBOL, price],
 			BRIGHT if price <= _player.progress.money else DIM))
 	lines.append(_side(""))
-	lines.append(_side("  W S escolher    A D pontos", DIM))
+	var controls := get_node_or_null("/root/Controls")
+	var pad_mode: bool = controls != null and controls.using_gamepad
+	lines.append(_side("  ↑↓ escolher     ←→ pontos" if pad_mode else "  W S escolher    A D pontos", DIM))
 	lines.append(_buttons())
 	lines.append("╰%s╯" % "─".repeat(INNER))
 	text_label.text = "\n".join(lines)
@@ -151,11 +227,15 @@ func _stat(title: String, before: float, after: float) -> String:
 
 
 func _buttons() -> String:
-	var confirm := "E levantar" if _draft.is_empty() else "E confirmar"
+	var controls := get_node_or_null("/root/Controls")
+	var pad_mode: bool = controls != null and controls.using_gamepad
+	var confirm_key := "A" if pad_mode else "E"
+	var back_key := "B" if pad_mode else "Esc"
+	var confirm := "%s levantar" % confirm_key if _draft.is_empty() else "%s confirmar" % confirm_key
 	var action := "close" if _draft.is_empty() else "confirm"
-	var back := "Esc levantar"
-	return "│  %s%s%s%s│" % [_button(confirm, action, true), " ".repeat(16 - confirm.length()),
-			_button(back, "close", true), " ".repeat(INNER - 18 - back.length())]
+	var back := "%s levantar" % back_key
+	return "│  %s%s%s%s│" % [_button(confirm, action, true), " ".repeat(maxi(16 - confirm.length(), 1)),
+			_button(back, "close", true), " ".repeat(maxi(INNER - 2 - confirm.length() - maxi(16 - confirm.length(), 1) - back.length(), 0))]
 
 
 ## Um pedaço clicável; desligado, fica apagado e não responde.

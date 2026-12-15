@@ -29,8 +29,8 @@ func toggle(center: Vector3, facing: Vector3, targets: Array[Node3D]) -> void:
 		_set_target(best)
 
 
-## O próximo alvo no sentido do relógio, visto de cima.
-func next(center: Vector3, targets: Array[Node3D]) -> void:
+## O próximo alvo no sentido do relógio (ou contrário), visto de cima.
+func next(center: Vector3, targets: Array[Node3D], clockwise := true) -> void:
 	if target == null:
 		return
 	var from := _angle(target, center)
@@ -39,7 +39,8 @@ func next(center: Vector3, targets: Array[Node3D]) -> void:
 	for candidate in _in_reach(center, targets):
 		if candidate == target:
 			continue
-		var turn := fposmod(from - _angle(candidate, center), TAU)
+		var diff := from - _angle(candidate, center) if clockwise else _angle(candidate, center) - from
+		var turn := fposmod(diff, TAU)
 		if turn < best_turn:
 			best = candidate
 			best_turn = turn
