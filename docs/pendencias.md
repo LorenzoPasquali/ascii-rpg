@@ -6,8 +6,8 @@
 ## Perguntas para a pessoa
 
 1. Quer criar a conta no itch.io agora (Fase 0, Tarefa 5) ou mais tarde?
-2. Brainstorming da história, em andamento: o que acontece quando a pessoa
-   amada acorda, no final?
+2. Brainstorming da história, em andamento: qual parte do corpo cada
+   demônio guarda?
 
 ## Para testar no navegador
 

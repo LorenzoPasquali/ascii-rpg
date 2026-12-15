@@ -407,10 +407,13 @@ responsável pelo projeto arrastar no editor, sem configuração especial (ver 8
 - **Por quem** **[usuário]**: ele fez o pacto para salvar um grande amor,
   que estava morrendo. Funcionou pela metade: essa pessoa está no HUB,
   viva, mas presa ou adormecida. A cada altar ela melhora um pouco, enquanto ele fica menos
-  humano. No fim ela acorda e talvez não o reconheça.
+  humano.
+- **Final com escolha** **[usuário]**: a pessoa acorda e o jogador decide:
+  **ficar**, arriscando que o mundo escureça de novo, ou **partir** e deixar
+  a luz. São dois finais.
   - Os inimigos comuns são pessoas que pagaram o preço do pacto.
     **[proposta, ainda não confirmada]**
-- **Em aberto [a definir]**: como é a última cena, se o protagonista é homem,
+- **Em aberto [a definir]**: se o protagonista é homem,
   mulher ou escolha do jogador, e qual parte cada demônio guarda.
 - A história vira uma fase própria do plano.
 
