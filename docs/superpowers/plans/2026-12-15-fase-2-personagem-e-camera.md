@@ -628,7 +628,7 @@ arredondados numa superfície só (`game/dev/sdf_mesher.gd`): capuz com ponta,
 manto rasgado nas costas, ombreiras, botas. Os materiais `hero_*` e `steel`
 saem de `lab_content.tscn` junto com o `Path`.
 
-- [ ] **Step 1: Escrever os testes**
+- [x] **Step 1: Escrever os testes**
 
 ```gdscript
 # test_player_rig.gd
@@ -695,8 +695,8 @@ func test_second_hand_swaps_the_arm():
   O `after_each` de `test_player.gd` solta todas as ações usadas. O teste da
   parede usa uma câmera com yaw 0 e move só em `move_right`, se a direção
   diagonal impedir o contato.
-- [ ] **Step 2: Rodar** `tools/test.sh`. Esperado: falha, as cenas não existem.
-- [ ] **Step 3: Implementar.** Cápsula de 0,32 m de raio e 1,8 m de altura,
+- [x] **Step 2: Rodar** `tools/test.sh`. Esperado: falha, as cenas não existem.
+- [x] **Step 3: Implementar.** Cápsula de 0,32 m de raio e 1,8 m de altura,
   origem nos pés, camada 2, máscara 1. `Player` faz tudo no
   `_physics_process`: entrada, `motor.step`, `move_and_slide`, devolve a
   velocidade real ao motor (para parar na parede) e gira o boneco até
@@ -707,18 +707,18 @@ func test_second_hand_swaps_the_arm():
   altura do último chão, não a do pulo: assim o pulo se vê na tela. Na
   perda de foco: soltar as ações do jogo, `TapOrHold.reset()` e nenhuma
   esquiva guardada. Cada `Player` usa uma cópia de `abilities`.
-- [ ] **Step 4: Ligar no laboratório.** `Player` em (0; 0; 3) em
+- [x] **Step 4: Ligar no laboratório.** `Player` em (0; 0; 3) em
   `lab_content.tscn`, no grupo `ascii_character`, com a `Lantern` dentro
   dele; `Rain.target` e a câmera apontam para ele; `part_changed` chama
   `ascii.convert`. Teclas **H** (segunda mão) e **J** (pulo) alternam as
   habilidades. O laboratório abre com o pulo **ligado** e a segunda mão
   desligada; os padrões de `PlayerAbilities` continuam desligados. Legenda:
   `[H] segunda mão: não   [J] pulo: sim`.
-- [ ] **Step 5: Rodar** `tools/test.sh`. Esperado: tudo passa.
-- [ ] **Step 6: Exportar e conferir no Chrome**: andar em 8 direções, bater
+- [x] **Step 5: Rodar** `tools/test.sh`. Esperado: tudo passa.
+- [x] **Step 6: Exportar e conferir no Chrome**: andar em 8 direções, bater
   numa pedra, entrar no lago, trocar o braço com H (as letras aparecem no
   braço novo), console sem erros.
-- [ ] **Step 7: Commit** `feat: personagem jogável com partes trocáveis`
+- [x] **Step 7: Commit** `feat: personagem jogável com partes trocáveis`
 
 ---
 

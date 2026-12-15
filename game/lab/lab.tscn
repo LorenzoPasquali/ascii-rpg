@@ -8,17 +8,16 @@
 [ext_resource type="Script" path="res://ascii/object/ascii_object_technique.gd" id="7"]
 [ext_resource type="Script" path="res://ascii/object/ascii_lighting.gd" id="8"]
 
-[node name="Lab" type="Node3D" node_paths=PackedStringArray("content", "camera", "legend", "walker", "rain", "moon", "world_environment", "lantern", "ascii")]
+[node name="Lab" type="Node3D" node_paths=PackedStringArray("content", "camera", "legend", "player", "rain", "moon", "world_environment", "ascii")]
 script = ExtResource("1")
 style = ExtResource("4")
 content = NodePath("Content")
 camera = NodePath("Camera")
 legend = NodePath("Ui/Legend")
-walker = NodePath("Content/Path/Walker")
+player = NodePath("Content/Player")
 rain = NodePath("Content/Rain")
 moon = NodePath("Content/Moon")
 world_environment = NodePath("Content/WorldEnvironment")
-lantern = NodePath("Content/Path/Walker/Lantern")
 ascii = NodePath("Ascii")
 
 [node name="Content" parent="." instance=ExtResource("2")]
@@ -26,7 +25,7 @@ ascii = NodePath("Ascii")
 [node name="Camera" type="Camera3D" parent="." node_paths=PackedStringArray("target")]
 current = true
 script = ExtResource("3")
-target = NodePath("../Content/Path/Walker")
+target = NodePath("../Content/Player")
 
 [node name="Lighting" type="Node" parent="." node_paths=PackedStringArray("environment")]
 script = ExtResource("8")

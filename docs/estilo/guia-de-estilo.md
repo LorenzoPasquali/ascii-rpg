@@ -17,7 +17,7 @@ no grupo `ascii_character`, e as letras ficam menores.
 | | Pixels a 1080p |
 |---|---|
 | Cenário | 8 x 12 |
-| Personagens | 6 x 9 |
+| Personagens | 4 x 6 |
 
 Esses tamanhos são multiplicados pela escala da tela (125%, 150%…) e pela
 aproximação da câmera. No navegador, `DisplayServer.screen_get_scale()`

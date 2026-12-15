@@ -1,0 +1,53 @@
+[gd_scene load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://player/player.gd" id="1"]
+[ext_resource type="Resource" path="res://player/player_tuning.tres" id="2"]
+[ext_resource type="Script" path="res://player/player_abilities.gd" id="3"]
+[ext_resource type="PackedScene" path="res://player/rig/player_rig.tscn" id="4"]
+[ext_resource type="Script" path="res://player/water_steps.gd" id="5"]
+
+[sub_resource type="Resource" id="abilities"]
+script = ExtResource("3")
+
+[sub_resource type="CapsuleShape3D" id="capsule"]
+radius = 0.32
+height = 1.8
+
+[sub_resource type="SphereShape3D" id="feet"]
+radius = 0.2
+
+[node name="Player" type="CharacterBody3D" node_paths=PackedStringArray("rig", "lantern", "water_steps") groups=["ascii_character"]]
+collision_layer = 2
+floor_snap_length = 0.25
+script = ExtResource("1")
+tuning = ExtResource("2")
+abilities = SubResource("abilities")
+rig = NodePath("Rig")
+lantern = NodePath("Lantern")
+water_steps = NodePath("WaterSteps")
+
+[node name="Shape" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.9, 0)
+shape = SubResource("capsule")
+
+[node name="Rig" parent="." instance=ExtResource("4")]
+
+[node name="Lantern" type="OmniLight3D" parent="." groups=["ascii_light"]]
+visible = false
+position = Vector3(0, 2.6, 0)
+light_color = Color(1, 0.8627, 0.6902, 1)
+light_energy = 2.8
+omni_range = 9.0
+
+[node name="WaterSteps" type="Node" parent="." node_paths=PackedStringArray("sensor")]
+script = ExtResource("5")
+sensor = NodePath("../WaterSensor")
+
+[node name="WaterSensor" type="Area3D" parent="."]
+collision_layer = 0
+collision_mask = 8
+monitorable = false
+
+[node name="Shape" type="CollisionShape3D" parent="WaterSensor"]
+position = Vector3(0, 0.2, 0)
+shape = SubResource("feet")

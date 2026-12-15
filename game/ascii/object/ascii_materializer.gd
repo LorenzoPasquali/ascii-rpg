@@ -18,7 +18,7 @@ static func apply(root: Node, scenery_cell_px: Vector2, character_cell_px: Vecto
 	var count := [0]
 	_visit(root, _is_character(root), func(node: GeometryInstance3D, is_character: bool):
 		var cell := character_cell_px if is_character else scenery_cell_px
-		count[0] += _convert(node, cell, cache))
+		count[0] += _convert(node, cell, is_character, cache))
 	return count[0]
 
 
@@ -56,37 +56,39 @@ static func _visit(node: Node, is_character: bool, action: Callable) -> void:
 		_visit(child, is_character or _is_character(child), action)
 
 
-static func _convert(node: GeometryInstance3D, cell_px: Vector2, cache: Dictionary) -> int:
+static func _convert(node: GeometryInstance3D, cell_px: Vector2, is_character: bool, cache: Dictionary) -> int:
 	if node.has_meta(META):
 		return 0
 	var originals := {}
 	if node.material_override != null:
 		if node.material_override is BaseMaterial3D:
 			originals[OVERRIDE] = node.material_override
-			node.material_override = _ascii_version(node.material_override, cell_px, cache)
+			node.material_override = _ascii_version(node.material_override, cell_px, is_character, cache)
 	elif node is MeshInstance3D and node.mesh != null:
 		for i in node.get_surface_override_material_count():
 			var active: Material = node.get_active_material(i)
 			if active == null or active is BaseMaterial3D:
 				originals[i] = node.get_surface_override_material(i)
-				node.set_surface_override_material(i, _ascii_version(active, cell_px, cache))
+				node.set_surface_override_material(i, _ascii_version(active, cell_px, is_character, cache))
 	if not originals.is_empty():
 		node.set_meta(META, originals)
 	return originals.size()
 
 
-static func _ascii_version(original: BaseMaterial3D, cell_px: Vector2, cache: Dictionary) -> ShaderMaterial:
-	var key := [original, cell_px]
+static func _ascii_version(original: BaseMaterial3D, cell_px: Vector2, is_character: bool, cache: Dictionary) -> ShaderMaterial:
+	var key := [original, cell_px, is_character]
 	if cache.has(key):
 		return cache[key]
 	var material := ShaderMaterial.new()
 	material.shader = SHADER
 	material.set_shader_parameter("cell_px", cell_px)
+	material.set_shader_parameter("character", 1.0 if is_character else 0.0)
 	if original != null:
 		material.set_shader_parameter("albedo", original.albedo_color)
 		material.set_shader_parameter("uv_scale", Vector2(original.uv1_scale.x, original.uv1_scale.y))
 		if original.albedo_texture != null:
 			material.set_shader_parameter("albedo_texture", original.albedo_texture)
+		material.set_shader_parameter("use_vertex_color", original.vertex_color_use_as_albedo)
 		if original.emission_enabled:
 			material.set_shader_parameter("emission", original.emission)
 			material.set_shader_parameter("emission_energy", original.emission_energy_multiplier)

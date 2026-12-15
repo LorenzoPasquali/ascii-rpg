@@ -1,0 +1,10 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Material" path="res://player/rig/parts/painted.tres" id="painted"]
+[ext_resource type="ArrayMesh" path="res://player/rig/parts/meshes/arm.res" id="m_arm"]
+
+[node name="ArmRight" type="Node3D" groups=["ascii_character"]]
+
+[node name="Arm" type="MeshInstance3D" parent="."]
+material_override = ExtResource("painted")
+mesh = ExtResource("m_arm")

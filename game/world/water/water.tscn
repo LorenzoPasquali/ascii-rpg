@@ -31,6 +31,8 @@ radial_segments = 32
 rings = 16
 
 [node name="Water" type="Area3D" node_paths=PackedStringArray("surface", "reflection", "on_screen") groups=["ascii_skip", "lab_water", "water_area"]]
+collision_layer = 8
+collision_mask = 0
 monitoring = false
 script = ExtResource("1")
 style = ExtResource("5")

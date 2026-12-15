@@ -8,13 +8,11 @@ const CELL_LIMITS := Vector2(4, 24)
 @export var content: Node3D
 @export var camera: GameCamera
 @export var legend: Label
-@export var walker: LabWalker
+@export var player: Player
 @export var rain: Rain
 @export_group("Modo masmorra")
 @export var moon: DirectionalLight3D
 @export var world_environment: WorldEnvironment
-## Luz presa ao boneco, só na masmorra.
-@export var lantern: OmniLight3D
 @export_group("")
 @export var ascii: AsciiObjectTechnique
 
@@ -36,10 +34,15 @@ func _ready() -> void:
 	RenderingServer.global_shader_parameter_set("ascii_glyph_atlas", style.glyph_ramp.atlas)
 	RenderingServer.global_shader_parameter_set("ascii_glyph_count", float(style.glyph_ramp.glyph_count()))
 	RenderingServer.global_shader_parameter_set("ascii_background", style.background)
-	walker.stepped_in_water.connect(func(at: Vector3): get_tree().call_group("lab_water", "add_ripple", at))
+	player.stepped_in_water.connect(func(at: Vector3): get_tree().call_group("lab_water", "add_ripple", at))
 	camera.zoom_changed.connect(func(_zoom): _refresh_cells())
 	_refresh_cells()
 	set_ascii(true)
+	# Partes trocadas com o jogo rodando também precisam virar letras.
+	player.rig.part_changed.connect(ascii.convert)
+	# No jogo o pulo é recuperado depois; aqui já vem ligado para testar.
+	player.abilities.jump = true
+	_update_legend()
 
 
 func _process(_delta: float) -> void:
@@ -61,6 +64,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		rain.set_enabled(_rain_on)
 	elif event.is_action_pressed("lab_dungeon"):
 		_set_dungeon(not _dungeon_on)
+	elif event.is_action_pressed("lab_second_hand"):
+		player.abilities.second_hand = not player.abilities.second_hand
+	elif event.is_action_pressed("lab_jump"):
+		player.abilities.jump = not player.abilities.jump
 	elif event.is_action_pressed("lab_zoom_in"):
 		camera.zoom *= GameCamera.ZOOM_STEP
 	elif event.is_action_pressed("lab_zoom_out"):
@@ -91,7 +98,7 @@ func set_ascii(on: bool) -> void:
 func _set_dungeon(on: bool) -> void:
 	_dungeon_on = on
 	moon.visible = not on
-	lantern.visible = on
+	player.lantern.visible = on
 	world_environment.environment.ambient_light_energy = 0.0 if on else _ambient_energy
 	get_tree().call_group("lab_sparkles", "set_visible", not on and _grass_level > 0)
 
@@ -127,6 +134,7 @@ func _update_legend() -> void:
 		"[0] letras: %s" % _on_off(_ascii_on),
 		"[G] grama: nível %d" % _grass_level,
 		"[R] chuva: %s   [L] masmorra: %s" % [_on_off(_rain_on), _on_off(_dungeon_on)],
+		"[H] segunda mão: %s   [J] pulo: %s" % [_on_off(player.abilities.second_hand), _on_off(player.abilities.jump)],
 		"[ [ ] ou - = ] célula: %dx%d  personagem: %dx%d" % [_scenery_px.x, _scenery_px.y, _character_px.x, _character_px.y],
 		"[roda do mouse] zoom: %.2f" % camera.zoom,
 	])

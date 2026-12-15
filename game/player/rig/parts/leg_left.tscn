@@ -1,0 +1,16 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Material" path="res://player/rig/parts/painted.tres" id="painted"]
+[ext_resource type="ArrayMesh" path="res://player/rig/parts/meshes/thigh.res" id="m_thigh"]
+[ext_resource type="ArrayMesh" path="res://player/rig/parts/meshes/shin.res" id="m_shin"]
+
+[node name="LegLeft" type="Node3D" groups=["ascii_character"]]
+
+[node name="Thigh" type="MeshInstance3D" parent="."]
+material_override = ExtResource("painted")
+mesh = ExtResource("m_thigh")
+
+[node name="Shin" type="MeshInstance3D" parent="."]
+position = Vector3(0, -0.41, 0.01)
+material_override = ExtResource("painted")
+mesh = ExtResource("m_shin")

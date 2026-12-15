@@ -14,15 +14,22 @@ uniform sampler2D albedo_texture : source_color, hint_default_white, filter_line
 uniform vec2 uv_scale = vec2(1.0);
 uniform vec4 emission : source_color = vec4(0.0, 0.0, 0.0, 1.0);
 uniform float emission_energy = 1.0;
+// Cor pintada nos vértices da malha, em sRGB.
+uniform bool use_vertex_color = false;
+// 1 = personagem: contorno iluminado e cor também entre os traços, para a
+// silhueta não se perder no escuro.
+uniform float character = 0.0;
 uniform vec2 cell_px = vec2(8.0, 12.0);
 
 varying vec3 world_pos;
 varying vec3 world_normal;
+varying vec3 paint;
 
 void vertex() {
 	world_pos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	world_normal = normalize(MODEL_NORMAL_MATRIX * NORMAL);
 	UV *= uv_scale;
+	paint = use_vertex_color ? pow(COLOR.rgb, vec3(2.2)) : vec3(1.0);
 }
 
 void fragment() {
@@ -39,14 +46,24 @@ void fragment() {
 	vec3 normal = normalize(world_normal + dFdx(world_normal) * to_center.x + dFdy(world_normal) * to_center.y * down);
 	vec2 uv = UV + dFdx(UV) * to_center.x + dFdy(UV) * to_center.y * down;
 	vec2 uv_px = max(fwidth(UV) * max(cell_px.x, cell_px.y), vec2(0.00001));
-	vec3 base = albedo.rgb * textureGrad(albedo_texture, uv, vec2(uv_px.x, 0.0), vec2(0.0, uv_px.y)).rgb;
+	vec3 cell_paint = clamp(paint + dFdx(paint) * to_center.x + dFdy(paint) * to_center.y * down, 0.0, 1.0);
+	vec3 base = albedo.rgb * cell_paint * textureGrad(albedo_texture, uv, vec2(uv_px.x, 0.0), vec2(0.0, uv_px.y)).rgb;
 
-	vec3 color = base * ascii_light_at(pos, normal, 0.0) + emission.rgb * emission_energy;
+	vec3 light = ascii_light_at(pos, normal, 0.0);
+	if (character > 0.0) {
+		vec3 to_camera = normalize(CAMERA_POSITION_WORLD - pos);
+		float rim = pow(1.0 - clamp(dot(normal, to_camera), 0.0, 1.0), 2.5);
+		// O contorno acompanha a luz do lugar: some no escuro total.
+		vec3 around = ascii_light_at(pos, to_camera, 1.0);
+		light += around * (0.35 + rim * 1.3);
+	}
+	vec3 color = base * light + emission.rgb * emission_energy;
 	if (in_reflection) {
 		// O reflexo só guarda a cor; quem põe os glifos é a água.
 		ALBEDO = color;
 	} else {
 		float glyph = ascii_glyph(FRAGCOORD.xy, cell_px, ascii_ramp_index(ascii_brightness(color)));
-		ALBEDO = mix(ascii_background.rgb, ascii_ink(color), glyph);
+		vec3 gap = mix(ascii_background.rgb, color * 0.45, character);
+		ALBEDO = mix(gap, ascii_ink(color), glyph);
 	}
 }

@@ -99,3 +99,29 @@ func test_revert_restores_original():
 	AsciiMaterializer.apply(mesh, SCENERY, CHARACTER)
 	AsciiMaterializer.revert(mesh)
 	assert_eq(mesh.material_override, original)
+
+
+func test_vertex_color_is_kept():
+	var piece := MeshInstance3D.new()
+	piece.mesh = BoxMesh.new()
+	var painted := StandardMaterial3D.new()
+	painted.vertex_color_use_as_albedo = true
+	piece.material_override = painted
+	autofree(piece)
+	AsciiMaterializer.apply(piece, Vector2(8, 12), Vector2(6, 9))
+	assert_eq(piece.material_override.get_shader_parameter("use_vertex_color"), true)
+
+
+func test_only_characters_get_the_solid_look():
+	var root: Node3D = autofree(Node3D.new())
+	var material := StandardMaterial3D.new()
+	for in_group in [true, false]:
+		var piece := MeshInstance3D.new()
+		piece.mesh = BoxMesh.new()
+		piece.material_override = material
+		if in_group:
+			piece.add_to_group("ascii_character")
+		root.add_child(piece)
+	AsciiMaterializer.apply(root, Vector2(8, 12), Vector2(8, 12))
+	assert_eq(root.get_child(0).material_override.get_shader_parameter("character"), 1.0)
+	assert_eq(root.get_child(1).material_override.get_shader_parameter("character"), 0.0)
