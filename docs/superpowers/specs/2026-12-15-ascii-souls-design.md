@@ -404,8 +404,15 @@ responsável pelo projeto arrastar no editor, sem configuração especial (ver 8
   pacto para salvar algo. Deu errado e o mundo escureceu. O jogo é ele
   consertando o próprio erro, e o jogador descobre isso aos poucos.
   - Contado por pistas em itens e falas, sem cenas longas. **[proposta]**
-- **Em aberto [a definir]**: o que ele queria salvar com o pacto, qual parte
-  cada demônio guarda, e como é o final.
+- **Por quem** **[usuário]**: ele fez o pacto para salvar uma pessoa que
+  estava morrendo. Funcionou pela metade: ela está no HUB, viva, mas presa
+  ou adormecida. A cada altar ela melhora um pouco, enquanto ele fica menos
+  humano. No fim ela acorda e talvez não o reconheça.
+  - Os inimigos comuns são pessoas que pagaram o preço do pacto.
+    **[proposta, ainda não confirmada]**
+- **Em aberto [a definir]**: quem é essa pessoa para ele, se o protagonista é
+  homem, mulher ou escolha do jogador, qual parte cada demônio guarda, e os
+  detalhes do final.
 - A história vira uma fase própria do plano.
 
 ## 11. Abordagens consideradas
