@@ -15,6 +15,8 @@ parte do código e explica o que está fazendo.
 3. **Plano detalhado da fase atual**, na mesma pasta.
 4. A partir da Fase 1: decisões em `docs/decisoes/` e o guia de estilo em
    `docs/estilo/guia-de-estilo.md`.
+5. `docs/pendencias.md`, se existir: perguntas e testes que estão
+   esperando a pessoa, e decisões tomadas sem ela.
 
 Marcações do design: **[usuário]** = decidido pela pessoa responsável pelo
 projeto; **[proposta]** = sugestão do Claude aceita, pode mudar;
