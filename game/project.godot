@@ -130,6 +130,10 @@ lab_zoom_out={
 3d_render/layer_1="solids"
 3d_render/layer_2="fx"
 3d_render/layer_3="reflection_only"
+3d_physics/layer_1="world"
+3d_physics/layer_2="player"
+3d_physics/layer_3="enemies"
+3d_physics/layer_4="water"
 
 [global_group]
 
@@ -137,6 +141,7 @@ ascii_character="Personagens: células menores (vale para os filhos)"
 ascii_skip="Nunca converter para ASCII (vale para os filhos)"
 ascii_light="OmniLight3D que iluminam o mundo ASCII"
 ascii_moon="A luz do luar (DirectionalLight3D)"
+solid="Peças que ganham colisão sozinhas (vale para os filhos)"
 water_area="Área de água, percebida por quem anda"
 
 [rendering]

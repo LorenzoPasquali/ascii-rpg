@@ -455,7 +455,7 @@ forma convexa. A física não aceita escala desigual: os pontos da malha são
 transformados para o espaço de `root`, e os corpos ficam em `root`, num nó
 `SolidBodies`, sem escala. `root` não pode ter escala.
 
-- [ ] **Step 1: Escrever os testes**
+- [x] **Step 1: Escrever os testes**
 
 ```gdscript
 func _stretched_box(in_group: bool) -> Node3D:
@@ -490,16 +490,16 @@ func test_building_twice_does_not_duplicate():
 	assert_eq(root.find_children("*", "CollisionShape3D", true, false).size(), 1)
 ```
 
-- [ ] **Step 2: Rodar** `tools/test.sh`. Esperado: falha, `SolidCollision` não existe.
-- [ ] **Step 3: Implementar** e, no laboratório: pôr no grupo `solid` os nós
+- [x] **Step 2: Rodar** `tools/test.sh`. Esperado: falha, `SolidCollision` não existe.
+- [x] **Step 3: Implementar** e, no laboratório: pôr no grupo `solid` os nós
   `Rocks`, `Ruins` e os dois `Trunk`; não pôr raízes, galhos, folhas nem
   lenha, que são baixos ou altos demais. Acrescentar a `lab_content.tscn` um
   chão (`StaticBody3D`, caixa de 40 x 1 x 40 m com o topo em y = 0), quatro
   paredes invisíveis a 19 m do centro com 6 m de altura, e um cilindro de
   0,6 m de raio e 1 m de altura na fogueira. `lab.gd` chama
   `SolidCollision.build(content)` no `_ready`.
-- [ ] **Step 4: Rodar** `tools/test.sh`. Esperado: tudo passa.
-- [ ] **Step 5: Commit** `feat: colisões de pedras, troncos e ruínas`
+- [x] **Step 4: Rodar** `tools/test.sh`. Esperado: tudo passa.
+- [x] **Step 5: Commit** `feat: colisões de pedras, troncos e ruínas`
 
 ---
 

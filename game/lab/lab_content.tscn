@@ -1,4 +1,4 @@
-[gd_scene load_steps=33 format=3]
+[gd_scene load_steps=36 format=3]
 
 [ext_resource type="Script" path="res://lab/lab_walker.gd" id="1"]
 [ext_resource type="PackedScene" path="res://world/water/water.tscn" id="2"]
@@ -139,6 +139,16 @@ point_count = 9
 [sub_resource type="SphereShape3D" id="sensor_shape"]
 radius = 0.2
 
+[sub_resource type="BoxShape3D" id="floor_shape"]
+size = Vector3(40, 1, 40)
+
+[sub_resource type="BoxShape3D" id="limit_shape"]
+size = Vector3(40, 6, 1)
+
+[sub_resource type="CylinderShape3D" id="campfire_shape"]
+radius = 0.6
+height = 1.0
+
 [node name="LabContent" type="Node3D"]
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
@@ -159,7 +169,7 @@ scale = Vector3(1, 1, 1)
 material_override = SubResource("ground")
 mesh = SubResource("ground_mesh")
 
-[node name="Rocks" type="Node3D" parent="."]
+[node name="Rocks" type="Node3D" parent="." groups=["solid"]]
 
 [node name="Rock1" type="MeshInstance3D" parent="Rocks"]
 position = Vector3(-2.2, 0.42, 0.6)
@@ -209,7 +219,7 @@ mesh = SubResource("rock")
 position = Vector3(-5.2, 0, 0.4)
 scale = Vector3(1, 1, 1)
 
-[node name="Trunk" type="MeshInstance3D" parent="Trees/Tree1"]
+[node name="Trunk" type="MeshInstance3D" parent="Trees/Tree1" groups=["solid"]]
 position = Vector3(0, 3.25, 0)
 rotation_degrees = Vector3(2, 0, -2)
 scale = Vector3(1, 1, 1)
@@ -290,7 +300,7 @@ mesh = SubResource("rock")
 position = Vector3(1.6, 0, -8.4)
 scale = Vector3(1.15, 1.15, 1.15)
 
-[node name="Trunk" type="MeshInstance3D" parent="Trees/Tree2"]
+[node name="Trunk" type="MeshInstance3D" parent="Trees/Tree2" groups=["solid"]]
 position = Vector3(0, 3.25, 0)
 rotation_degrees = Vector3(2, 0, -2)
 scale = Vector3(1, 1, 1)
@@ -367,7 +377,7 @@ scale = Vector3(1.5, 0.8, 1.4)
 material_override = SubResource("leaf")
 mesh = SubResource("rock")
 
-[node name="Ruins" type="Node3D" parent="."]
+[node name="Ruins" type="Node3D" parent="." groups=["solid"]]
 
 [node name="Wall1" type="Node3D" parent="Ruins"]
 position = Vector3(-5.4, 0, -9.2)
@@ -670,3 +680,34 @@ omni_range = 9.0
 [node name="Rain" parent="." node_paths=PackedStringArray("target") instance=ExtResource("5")]
 visible = false
 target = NodePath("../Path/Walker")
+
+[node name="Limits" type="StaticBody3D" parent="."]
+collision_mask = 0
+
+[node name="Floor" type="CollisionShape3D" parent="Limits"]
+position = Vector3(0, -0.5, 0)
+shape = SubResource("floor_shape")
+
+[node name="North" type="CollisionShape3D" parent="Limits"]
+position = Vector3(0, 3, -19.5)
+rotation_degrees = Vector3(0, 0, 0)
+shape = SubResource("limit_shape")
+
+[node name="South" type="CollisionShape3D" parent="Limits"]
+position = Vector3(0, 3, 19.5)
+rotation_degrees = Vector3(0, 0, 0)
+shape = SubResource("limit_shape")
+
+[node name="West" type="CollisionShape3D" parent="Limits"]
+position = Vector3(-19.5, 3, 0)
+rotation_degrees = Vector3(0, 90, 0)
+shape = SubResource("limit_shape")
+
+[node name="East" type="CollisionShape3D" parent="Limits"]
+position = Vector3(19.5, 3, 0)
+rotation_degrees = Vector3(0, 90, 0)
+shape = SubResource("limit_shape")
+
+[node name="Campfire" type="CollisionShape3D" parent="Limits"]
+position = Vector3(3.4, 0.5, -3.4)
+shape = SubResource("campfire_shape")

@@ -32,6 +32,7 @@ func _ready() -> void:
 	_scenery_base = style.scenery_cell_px
 	_ambient_energy = world_environment.environment.ambient_light_energy
 	rain.set_enabled(_rain_on)
+	SolidCollision.build(content)
 	RenderingServer.global_shader_parameter_set("ascii_glyph_atlas", style.glyph_ramp.atlas)
 	RenderingServer.global_shader_parameter_set("ascii_glyph_count", float(style.glyph_ramp.glyph_count()))
 	RenderingServer.global_shader_parameter_set("ascii_background", style.background)
