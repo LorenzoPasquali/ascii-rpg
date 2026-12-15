@@ -53,7 +53,7 @@ mesh = ExtResource("m_cloak")
 
 [node name="Scarf" type="MeshInstance3D" parent="."]
 position = Vector3(0, 0.57, 0)
-material_override = ExtResource("blood_red")
+material_override = ExtResource("painted")
 mesh = ExtResource("m_scarf")
 
 [node name="ScarfTails" type="Skeleton3D" parent="."]
@@ -63,5 +63,5 @@ bones = 4
 length_m = 0.8
 
 [node name="Mesh" type="MeshInstance3D" parent="ScarfTails"]
-material_override = ExtResource("blood_red")
+material_override = ExtResource("painted")
 mesh = ExtResource("m_scarf_tails")

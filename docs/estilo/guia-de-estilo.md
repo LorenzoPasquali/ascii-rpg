@@ -52,7 +52,7 @@ vértices: `game/dev/models/hero_models.gd` (boneco) e `prop_models.gd`
 No boneco, cada parte é uma lista de camadas (forma e cor): pano por baixo,
 placa por cima, correias e frisos por último. O que faz ele ser lido de longe
 é o contraste entre camadas vizinhas (metal claro, pano escuro), não o
-detalhe miúdo. Manto e pontas do cachecol têm ossos (`ClothChain`), e a saia
+detalhe miúdo. O manto e as pontas do cachecol têm ossos (`ClothChain`), e a saia
 é de quatro painéis que as coxas empurram. A passada é conta, em `gait.gd`.
 
 - Material das peças pintadas: `game/materials/painted.tres`.
@@ -71,15 +71,19 @@ detalhe miúdo. Manto e pontas do cachecol têm ossos (`ClothChain`), e a saia
 | `background` | `#05070b` | fundo e vazio entre as letras |
 | `moon` | `#8fa3b8` | luar |
 | `ambient` | `#10161c` | luz geral, bem fraca |
-| `player` | `#8a0b0b` | vermelho-sangue, **só no jogador** |
+| `player` | `#8a0b0b` | sangue seco, **só no jogador**, e só na faixa da cintura |
 | `fire` | `#ff7a1a` | laranja, **só em fogo e fontes de luz** |
 | `highlight` | `#e8f0ff` | brilhos |
 | `water` | `#1c3550` | água |
-| `grass` | `#2f5d34` | grama |
+| `grass` | `#434a3a` | grama, quase sem verde |
 | `stamina` | `#7f9a6b` | barra de stamina |
 
 - A luz que o fogo joga nas coisas é mais amarelada (1; 0,62; 0,3): com o
   laranja puro, as pedras ficavam vermelhas.
+- **Mundo morto** (pedido da pessoa, 2026-12-15): grama, folhas e musgo em
+  cinza-oliva, metade das árvores sem folha. O fogo é a única cor viva.
+- **Roupa do jogador**: manto, capuz e cachecol em preto e cinza-carvão. O
+  que o separa do fundo é o contorno de luar do material de personagem.
 - Brilho médio da tela: perto de 10 a 15%.
 
 ## Grama, chuva e masmorra

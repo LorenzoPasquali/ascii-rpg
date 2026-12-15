@@ -106,7 +106,7 @@ void fragment() {
 		float rim = pow(1.0 - clamp(dot(normal, to_camera), 0.0, 1.0), 2.5);
 		// O contorno acompanha a luz do lugar: some no escuro total.
 		vec3 around = ascii_light_at(pos, to_camera, 1.0);
-		light += around * (0.35 + rim * 1.3);
+		light += around * (0.5 + rim * 3.2);
 	}
 	if (!in_reflection && character == 0.0) {
 		light = apply_player_shadow(light, pos);

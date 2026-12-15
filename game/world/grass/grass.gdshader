@@ -6,7 +6,7 @@ render_mode unshaded, skip_vertex_transform, cull_disabled, fog_disabled, shadow
 #include "res://ascii/player_shadow.gdshaderinc"
 #include "res://world/grass/grass_wind.gdshaderinc"
 
-uniform vec4 grass_color : source_color = vec4(0.184, 0.365, 0.204, 1.0);
+uniform vec4 grass_color : source_color = vec4(0.262, 0.29, 0.226, 1.0);
 uniform float blade_width_m = 0.026;
 uniform float brightness = 3.4;
 
@@ -34,7 +34,7 @@ void vertex() {
 	// Manchas largas de claro e escuro, como luar passando entre nuvens.
 	float patches = mix(0.35, 1.15, value_noise(root.xz * 0.22 + 7.0));
 	// Alguns fiapos puxam para o azul frio da noite.
-	vec3 hue = mix(grass_color.rgb, grass_color.rgb * vec3(0.75, 0.95, 1.35), step(0.8, hash(root.zx)));
+	vec3 hue = mix(grass_color.rgb, grass_color.rgb * vec3(0.85, 0.95, 1.15), step(0.8, hash(root.zx)));
 	vec3 base = hue * mix(0.55, 1.35, seed) * patches * brightness;
 	vec3 light = ascii_light_at(root + vec3(0.0, 0.3, 0.0), vec3(0.0, 1.0, 0.0), 0.6);
 	tint = base * apply_player_shadow(light, root);

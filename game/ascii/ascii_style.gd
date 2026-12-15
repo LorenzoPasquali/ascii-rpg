@@ -19,7 +19,7 @@ const MIN_CELL_PX := 2.0
 @export var fire := Color("#ff7a1a")
 @export var highlight := Color("#e8f0ff")
 @export var water := Color("#1c3550")
-@export var grass := Color("#2f5d34")
+@export var grass := Color("#434a3a")
 ## Barra de stamina: verde apagado, longe do vermelho e do laranja.
 @export var stamina := Color("#7f9a6b")
 

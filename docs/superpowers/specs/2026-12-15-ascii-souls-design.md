@@ -130,7 +130,10 @@ O que eles mostram:
 - Seguimos todos os princípios de 5.1: câmera alta, escuridão, glifos por
   brilho, personagens com glifos menores, grama de fiapos, água com
   ondulação e reflexo, chuva, fogo com brilho, luz limitada em masmorras.
-- **Cor do jogador**: vermelho-sangue, exclusivo dele. **[proposta]**
+- **Cor do jogador**: manto, capuz e cachecol em preto e cinza, num mundo
+  mais morto e sem cor viva além do fogo. **[usuário, 2026-12-15]** Só a
+  faixa da cintura guarda um vermelho de sangue seco, exclusivo dele.
+  **[proposta]**
 - **Fonte e conjunto de glifos próprios** (fonte monoespaçada de licença
   aberta, escolhida pelo construtor). **[proposta]**
 - **Interface no estilo souls**, não no estilo MMO do vídeo (seção 9).

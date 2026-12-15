@@ -7,7 +7,7 @@ render_mode unshaded, skip_vertex_transform, cull_disabled, fog_disabled, shadow
 #include "res://world/grass/grass_wind.gdshaderinc"
 
 uniform vec4 flower_color : source_color = vec4(0.78, 0.88, 0.94, 1.0);
-uniform float brightness = 1.5;
+uniform float brightness = 0.95;
 uniform vec2 letter_m = vec2(0.12, 0.18);
 uniform float height_m = 0.36;
 

@@ -11,17 +11,20 @@ const S := preload("res://dev/sdf_mesher.gd")
 const PLATE := Color("#b4bfcd")
 const PLATE_DARK := Color("#7b8696")
 const STEEL := Color("#d3dce8")
-const CLOTH := Color("#7d8898")
+const CLOTH := Color("#666c76")
 const CLOTH_DARK := Color("#3d4552")
-const HOOD := Color("#8a95a6")
-const CLOAK := Color("#6a7789")
-const TRIM := Color("#98a2b0")
+const HOOD := Color("#5b6068")
+const CLOAK := Color("#4b4f57")
+const TRIM := Color("#7d828b")
 const LEATHER := Color("#6f5f50")
 const LEATHER_DARK := Color("#4a4038")
 const WOOD := Color("#9c8f7d")
 const SKIN := Color("#b3a89c")
 const VOID := Color("#05060a")
-const RED := Color("#a01010")
+## Cachecol: carvão, um tom acima do manto para as pontas aparecerem.
+const SCARF := Color("#767b84")
+## Sangue seco: só a faixa da cintura.
+const RED := Color("#7a1414")
 const DEMON := Color("#343a48")
 const CLAW := Color("#e9edf2")
 
@@ -252,13 +255,13 @@ func _cloak() -> Array:
 	return [[cloth, paint], [collar, TRIM]]
 
 
-## Cachecol vermelho: duas voltas no pescoço e o nó.
+## Cachecol: duas voltas no pescoço e o nó.
 func _scarf() -> Array:
 	return [[func(p: Vector3) -> float:
 		var d := S.ring(Vector3(p.x, p.y - p.z * 0.2, p.z), Vector3(0, 0.0, 0.0), 0.145, 0.042)
 		d = minf(d, S.ring(Vector3(p.x, p.y + p.x * 0.22, p.z), Vector3(0, 0.05, 0.005), 0.135, 0.034))
 		d = S.blend(d, S.ball(p, Vector3(0.07, -0.03, 0.15), Vector3(0.05, 0.045, 0.04)), 0.025)
-		return d + 0.005 * sin(atan2(p.x, p.z) * 7.0 + p.y * 45.0), RED]]
+		return d + 0.005 * sin(atan2(p.x, p.z) * 7.0 + p.y * 45.0), SCARF]]
 
 
 ## As duas pontas soltas nas costas, que balançam com ossos.
@@ -273,7 +276,7 @@ func _scarf_tails() -> Array:
 			var z := p.z + 0.02 * tail - 0.014 * sin(p.x * 46.0)
 			var strip := maxf(absf(x) - lerpf(0.04, 0.075, t), absf(z) - 0.014)
 			d = minf(d, S.between(strip, p.y, -length + 0.07 * absf(sin(p.x * 34.0)), 0.04) * 0.75)
-		return d, func(p: Vector3, _n: Vector3) -> Color: return Color(RED, 1.0 - 0.6 * clampf(-p.y / TAILS_M, 0.0, 1.0))]]
+		return d, func(p: Vector3, _n: Vector3) -> Color: return Color(SCARF, 1.0 - 0.6 * clampf(-p.y / TAILS_M, 0.0, 1.0))]]
 
 
 ## Faixa vermelha na cintura, com a ponta caída ao lado.

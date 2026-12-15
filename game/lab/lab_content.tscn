@@ -179,7 +179,7 @@ position = Vector3(-12.130, 0, -2.796)
 rotation_degrees = Vector3(0, 0, 0)
 scale = Vector3(1.15, 1.15, 1.15)
 
-[node name="TreeA2" parent="Scenery" instance=ExtResource("p_tree_a")]
+[node name="TreeDead2b" parent="Scenery" instance=ExtResource("p_tree_dead")]
 position = Vector3(-3.927, 0, -11.281)
 rotation_degrees = Vector3(0, 110, 0)
 scale = Vector3(1.2, 1.2, 1.2)
@@ -249,7 +249,7 @@ scale = Vector3(1.1, 1.1, 1.1)
 position = Vector3(-6.000, 0, 8.800)
 rotation_degrees = Vector3(0, 10, 0)
 
-[node name="TreeA4" parent="Scenery" instance=ExtResource("p_tree_a")]
+[node name="TreeDead4b" parent="Scenery" instance=ExtResource("p_tree_dead")]
 position = Vector3(12.600, 0, 7.600)
 rotation_degrees = Vector3(0, 40, 0)
 scale = Vector3(1.2, 1.2, 1.2)

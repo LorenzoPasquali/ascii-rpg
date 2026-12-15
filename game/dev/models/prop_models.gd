@@ -5,11 +5,11 @@ const OUT := "res://world/props/meshes/"
 const S := preload("res://dev/sdf_mesher.gd")
 
 const STONE := Color("#b4b9c8")
-const MOSS := Color("#6f8a72")
+const MOSS := Color("#6c7268")
 const ROCK := Color("#c3cad6")
 const BARK := Color("#a3978a")
-const LEAF := Color("#8fd0a4")
-const LEAF_DEEP := Color("#4a8468")
+const LEAF := Color("#8d9486")
+const LEAF_DEEP := Color("#4b5249")
 ## Quanto do balanço do vento as folhas pegam.
 const LEAF_SWAY := 0.7
 const MORTAR := Color("#16181f")

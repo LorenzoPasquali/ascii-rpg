@@ -12,19 +12,11 @@
 Para abrir o laboratório: `tools/export_web.sh`, `tools/serve_web.sh` e
 **http://localhost:8000** (recarregar com **Ctrl+Shift+R**).
 
-**Fase 2, personagem e câmera.** Controles: **WASD** anda; **Shift**
-segurado corre; **Shift** tocado esquiva; **Espaço** pula; o personagem olha
-para o **cursor do mouse**. **H** liga e desliga a segunda mão; **J**, o pulo.
+**Controles**: **WASD** anda; **Shift** segurado corre; **Shift** tocado
+esquiva; **Espaço** pula; o personagem olha para o **cursor do mouse**.
+**H** liga e desliga a segunda mão; **J**, o pulo.
 
-1. Andar e correr: rápido demais, lento demais ou bom?
-2. A esquiva sai na hora certa e vai longe o bastante?
-3. No pulo, dá para saber onde ele vai cair? (Há uma sombra e um anel.)
-4. Andar de costas olhando para o cursor fica bom? E correr assim?
-5. A câmera acompanha bem ou enjoa?
-6. A árvore e o muro agora abrem um buraco para ele aparecer. Ficou bom?
-7. Ao pousar, o corpo amortece e sobe poeira. Dá peso, ou é demais?
-8. O visual novo (boneco, ruínas, grama reta, flores, letras misturadas)
-   está perto do vídeo master? O que ainda falta?
+A Fase 2 foi aprovada em 2026-12-15. Nada dela espera teste.
 
 No **Ubuntu com touchpad**, o sistema trava o cursor enquanto se digita, e
 WASD conta como digitar. Desligar em Configurações, Mouse e touchpad, ou:
