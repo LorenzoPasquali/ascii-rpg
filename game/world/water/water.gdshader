@@ -92,5 +92,7 @@ void fragment() {
 		index = max(index, ascii_ramp_index(bright * 0.95));
 	}
 	float glyph = ascii_glyph(FRAGCOORD.xy, cell_px, index);
-	ALBEDO = mix(background + water_color.rgb * 0.06, ascii_ink(color), glyph);
+	// Fundo levemente azul, que some junto com a luz (masmorra).
+	vec3 deep = background + water_color.rgb * min(light, vec3(1.0)) * 0.15;
+	ALBEDO = mix(deep, ascii_ink(color), glyph);
 }

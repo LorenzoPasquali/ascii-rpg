@@ -32,7 +32,7 @@ layers = 2
 script = ExtResource("1")
 sparkles = NodePath("Sparkles")
 
-[node name="Sparkles" type="GPUParticles3D" parent="."]
+[node name="Sparkles" type="GPUParticles3D" parent="." groups=["lab_sparkles"]]
 position = Vector3(0, 0.36, 0)
 layers = 2
 cast_shadow = 0

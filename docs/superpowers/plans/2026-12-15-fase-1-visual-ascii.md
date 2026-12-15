@@ -688,18 +688,18 @@ git commit -m "feat: água com ondulação em glifos, reflexo e anéis"
 Só efeitos visuais, sem lógica para testar automaticamente; a prova é o
 navegador.
 
-- [ ] **Step 1: Chuva** — riscos finos na diagonal (`GPUParticles3D` que
+- [x] **Step 1: Chuva** — riscos finos na diagonal (`GPUParticles3D` que
   acompanha a câmera) e respingos `(o)` no chão com `splash.png`. Tecla
   R liga/desliga. (Relâmpago e raio ficam para a Fase 12.)
-- [ ] **Step 2: Fogueira** — `OmniLight3D` laranja `fire` tremulando,
+- [x] **Step 2: Fogueira** — `OmniLight3D` laranja `fire` tremulando,
   halo aditivo (billboard sem sombreamento) e brasas laranja subindo.
   Testar também o glow do `WorldEnvironment` e deixar o que ficar melhor
   no navegador.
-- [ ] **Step 3: Masmorra** — tecla L apaga luar e ambiente e liga uma
+- [x] **Step 3: Masmorra** — tecla L apaga luar e ambiente e liga uma
   `OmniLight3D` de ~6 m presa ao boneco (`ascii_light`): só um círculo
   de luz em volta dele.
-- [ ] **Step 4: Rodar os testes e exportar** — `tools/test.sh && tools/export_web.sh`, Expected: PASS.
-- [ ] **Step 5: Commit**
+- [x] **Step 4: Rodar os testes e exportar** — `tools/test.sh && tools/export_web.sh`, Expected: PASS.
+- [x] **Step 5: Commit**
 
 ```bash
 git add game/world game/lab

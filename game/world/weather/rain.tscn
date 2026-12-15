@@ -1,0 +1,76 @@
+[gd_scene load_steps=11 format=3]
+
+[ext_resource type="Script" path="res://world/weather/rain.gd" id="1"]
+[ext_resource type="Texture2D" path="res://ascii/glyphs/splash.png" id="2"]
+
+[sub_resource type="ParticleProcessMaterial" id="fall"]
+emission_shape = 3
+emission_box_extents = Vector3(15, 0.5, 15)
+direction = Vector3(0.3, -1, -0.12)
+spread = 1.0
+initial_velocity_min = 15.0
+initial_velocity_max = 19.0
+gravity = Vector3(0, 0, 0)
+
+[sub_resource type="StandardMaterial3D" id="streak_material"]
+transparency = 1
+shading_mode = 0
+albedo_color = Color(0.68, 0.76, 0.88, 0.5)
+
+[sub_resource type="QuadMesh" id="streak"]
+material = SubResource("streak_material")
+size = Vector2(0.014, 0.5)
+
+[sub_resource type="Gradient" id="fade"]
+colors = PackedColorArray(1, 1, 1, 0.9, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture1D" id="fade_tex"]
+gradient = SubResource("fade")
+
+[sub_resource type="ParticleProcessMaterial" id="hit"]
+emission_shape = 3
+emission_box_extents = Vector3(13, 0, 13)
+gravity = Vector3(0, 0, 0)
+scale_min = 0.7
+scale_max = 1.15
+color_ramp = SubResource("fade_tex")
+
+[sub_resource type="StandardMaterial3D" id="splash_material"]
+transparency = 1
+shading_mode = 0
+vertex_color_use_as_albedo = true
+albedo_color = Color(0.62, 0.7, 0.82, 0.75)
+albedo_texture = ExtResource("2")
+billboard_mode = 3
+billboard_keep_scale = true
+
+[sub_resource type="QuadMesh" id="splash"]
+material = SubResource("splash_material")
+size = Vector2(0.3, 0.246)
+
+[node name="Rain" type="Node3D" node_paths=PackedStringArray("streaks", "splashes") groups=["ascii_skip", "lab_rain"]]
+script = ExtResource("1")
+streaks = NodePath("Streaks")
+splashes = NodePath("Splashes")
+
+[node name="Streaks" type="GPUParticles3D" parent="."]
+position = Vector3(-2, 10, 0)
+layers = 2
+cast_shadow = 0
+amount = 700
+lifetime = 0.62
+preprocess = 0.6
+visibility_aabb = AABB(-20, -14, -20, 40, 16, 40)
+transform_align = 3
+process_material = SubResource("fall")
+draw_pass_1 = SubResource("streak")
+
+[node name="Splashes" type="GPUParticles3D" parent="."]
+position = Vector3(0, 0.12, 0)
+layers = 2
+cast_shadow = 0
+amount = 170
+lifetime = 0.45
+visibility_aabb = AABB(-14, -1, -14, 28, 3, 28)
+process_material = SubResource("hit")
+draw_pass_1 = SubResource("splash")
