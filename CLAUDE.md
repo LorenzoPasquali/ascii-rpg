@@ -103,7 +103,7 @@ Claude Code usa.
 
 - Sistema operacional: Linux (Ubuntu 24.04, x86_64), placa Intel integrada + NVIDIA
 - Versão da Godot: 4.8 (`4.8.stable`, edição padrão), em `~/godot/4.8/`
-- Versão do GUT: _a preencher_
+- Versão do GUT: 9.7.1 (feita para a 4.7; funciona na 4.8)
 - Python para servir: `python3` (3.12)
 - Navegador dos testes: Google Chrome (suposto: é o instalado; confirmar com a pessoa)
 - Página no itch.io: _a preencher_

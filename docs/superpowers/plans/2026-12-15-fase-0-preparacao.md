@@ -192,7 +192,7 @@ git commit -m "chore: registrar ambiente local e ignorar arquivos da Godot"
   os testes passam e 1 se algum falha. Todas as fases seguintes rodam os
   testes por ele.
 
-- [ ] **Step 1: Escrever o teste de guarda (vai falhar: o projeto ainda não existe)**
+- [x] **Step 1: Escrever o teste de guarda (vai falhar: o projeto ainda não existe)**
 
 `game/tests/unit/test_project_config.gd` (`extends GutTest`):
 
@@ -201,7 +201,7 @@ func test_renderer_is_compatibility():
 	assert_eq(ProjectSettings.get_setting("rendering/renderer/rendering_method"), "gl_compatibility")
 ```
 
-- [ ] **Step 2: Criar `tools/test.sh`**
+- [x] **Step 2: Criar `tools/test.sh`**
 
 Lê o caminho de `tools/godot-path.local` (erro claro em português se o
 arquivo não existir), roda a importação e depois o GUT, sempre com o
@@ -215,12 +215,12 @@ caminho entre aspas:
 O código de saída do script é o do segundo comando (o GUT devolve 0 se
 tudo passa, 1 se algo falha).
 
-- [ ] **Step 3: Rodar e ver falhar**
+- [x] **Step 3: Rodar e ver falhar**
 
 Run: `tools/test.sh`
 Expected: FAIL — a Godot reclama que não há `project.godot` em `game/`.
 
-- [ ] **Step 4: Criar o projeto e instalar o GUT**
+- [x] **Step 4: Criar o projeto e instalar o GUT**
 
 - `game/project.godot` à mão (é texto): `config/name="ascii-rpg"`,
   `config/features` com a versão `4.X` e `"GL Compatibility"`,
@@ -236,19 +236,19 @@ Expected: FAIL — a Godot reclama que não há `project.godot` em `game/`.
 - `CREDITS.md`: tabela "o quê / autor / licença / origem" com Godot
   Engine (MIT) e GUT (MIT, versão usada).
 
-- [ ] **Step 5: Rodar os testes**
+- [x] **Step 5: Rodar os testes**
 
 Run: `tools/test.sh`
 Expected: PASS em `test_renderer_is_compatibility`, sem erro de
 carregamento do GUT.
 
-- [ ] **Step 6: Mostrar para a pessoa**
+- [x] **Step 6: Mostrar para a pessoa**
 
 Pedir que abra a Godot, importe a pasta `game/` no gerenciador de
 projetos e confirme que o projeto abre. Explicar em duas frases o que
 são "cena" e "nó" (vão aparecer em toda fase).
 
-- [ ] **Step 7: Commit**
+- [x] **Step 7: Commit**
 
 ```bash
 git add .gitattributes CREDITS.md game/project.godot game/addons/gut game/tests tools/test.sh

@@ -1,0 +1,18 @@
+; Configuração do projeto. Pode ser editada pelo editor da Godot
+; (Projeto -> Configurações do Projeto) ou à mão.
+
+config_version=5
+
+[application]
+
+config/name="ascii-rpg"
+config/features=PackedStringArray("4.8", "GL Compatibility")
+
+[editor_plugins]
+
+enabled=PackedStringArray("res://addons/gut/plugin.cfg")
+
+[rendering]
+
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
