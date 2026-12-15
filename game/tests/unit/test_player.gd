@@ -154,15 +154,6 @@ func test_the_player_does_not_hit_behind():
 	assert_eq(dummy.health.current, TrainingDummy.LIFE)
 
 
-func test_the_left_click_needs_the_second_hand():
-	await wait_physics_frames(10)
-	await _tap("attack_left")
-	assert_eq(player.fighter.state, Fighter.State.FREE)
-	player.abilities.second_hand = true
-	await _tap("attack_left")
-	assert_eq(player.fighter.state, Fighter.State.WINDUP)
-
-
 func test_freeze_pauses_the_swing_and_keeps_requests():
 	await wait_physics_frames(10)
 	await _tap("attack_right")
@@ -287,3 +278,27 @@ func test_the_player_makes_noise_when_running_and_swinging():
 	Input.action_press("dodge")
 	await wait_physics_frames(25)
 	assert_eq(player.noise_m(), 6.0)
+
+
+func test_with_one_hand_both_buttons_use_it():
+	await wait_physics_frames(10)
+	for action in ["attack_left", "attack_right"]:
+		player.fighter.cancel()
+		Input.action_press(action)
+		await wait_physics_frames(3)
+		Input.action_release(action)
+		assert_eq(player.fighter.state, Fighter.State.WINDUP, action)
+		assert_eq(player.fighter.hand, Fighter.Hand.RIGHT, action)
+		await wait_physics_frames(20)
+
+
+func test_with_two_hands_each_button_uses_its_own():
+	player.abilities.second_hand = true
+	await wait_physics_frames(10)
+	for pair: Array in [["attack_left", Fighter.Hand.LEFT], ["attack_right", Fighter.Hand.RIGHT]]:
+		player.fighter.cancel()
+		Input.action_press(pair[0])
+		await wait_physics_frames(3)
+		Input.action_release(pair[0])
+		assert_eq(player.fighter.hand, pair[1], pair[0])
+		await wait_physics_frames(20)

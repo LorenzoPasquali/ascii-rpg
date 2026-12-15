@@ -178,8 +178,18 @@ func _read_input(delta: float) -> void:
 	_input.dodge = _shift.tapped or (_kept and _input.dodge)
 	_input.jump = Input.is_action_just_pressed("jump") or (_kept and _input.jump)
 	_kept = frozen
-	_input.left.update(Input.is_action_just_pressed("attack_left"), Input.is_action_pressed("attack_left"), delta)
-	_input.right.update(Input.is_action_just_pressed("attack_right"), Input.is_action_pressed("attack_right"), delta)
+	var left_clicked := Input.is_action_just_pressed("attack_left")
+	var left_held := Input.is_action_pressed("attack_left")
+	var right_clicked := Input.is_action_just_pressed("attack_right")
+	var right_held := Input.is_action_pressed("attack_right")
+	if fighter.weapon(Fighter.Hand.LEFT) == null:
+		# Com uma mão só, os dois botões são dela.
+		right_clicked = right_clicked or left_clicked
+		right_held = right_held or left_held
+		left_clicked = false
+		left_held = false
+	_input.left.update(left_clicked, left_held, delta)
+	_input.right.update(right_clicked, right_held, delta)
 	_read_lock()
 	if fighter.can_turn():
 		if lock.target != null:

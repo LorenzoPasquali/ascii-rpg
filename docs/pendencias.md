@@ -100,6 +100,9 @@ Todas dão para desfazer.
   metade do tamanho das do cenário, e em 6 x 9 o boneco não se lia.
 - **Modelos feitos por código** (`game/dev/models/`): sem programa de
   modelagem e sem asset de terceiros.
+- **Com uma mão só, os dois botões do mouse atacam com ela**: o clique
+  esquerdo não fazia nada e parecia defeito. Com a segunda mão, cada botão
+  volta a ser de uma mão.
 - **Bonecos de treino somem quando há inimigos**: a trava de alvo pegava
   neles no meio da luta.
 - **Grama em quase todo o chão** (quatro campos): fica mais perto do clima
