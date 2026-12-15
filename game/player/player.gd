@@ -78,6 +78,13 @@ func camera_point() -> Vector3:
 	return Vector3(at.x, minf(_ground_y, at.y), at.z)
 
 
+## Centro da mira. Também não sobe com o pulo: senão, com o cursor parado
+## perto do corpo, ele viraria sozinho no ar.
+func aim_center() -> Vector3:
+	var at := global_position
+	return Vector3(at.x, minf(_ground_y, at.y) + AIM_HEIGHT_M, at.z)
+
+
 ## Volta ao último chão firme.
 func respawn() -> void:
 	global_position = _safe_position
@@ -88,7 +95,8 @@ func respawn() -> void:
 
 
 func _read_input(delta: float) -> void:
-	_shift.update(Input.is_action_just_pressed("dodge"), Input.is_action_just_released("dodge"), delta)
+	_shift.update(Input.is_action_just_pressed("dodge"), Input.is_action_just_released("dodge"),
+			delta, Engine.get_process_frames())
 	var camera := get_viewport().get_camera_3d()
 	var yaw := camera.global_rotation.y if camera != null else 0.0
 	_input.move = Aim.world_move(Input.get_vector("move_left", "move_right", "move_forward", "move_back"), yaw)
@@ -98,7 +106,7 @@ func _read_input(delta: float) -> void:
 	if camera != null:
 		var mouse := get_viewport().get_mouse_position()
 		facing = Aim.facing(camera.project_ray_origin(mouse), camera.project_ray_normal(mouse),
-				global_position + Vector3.UP * AIM_HEIGHT_M, facing)
+				aim_center(), facing)
 	_input.facing = facing
 
 

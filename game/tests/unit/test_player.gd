@@ -80,3 +80,12 @@ func test_second_hand_swaps_the_arm():
 func test_starts_without_the_recovered_abilities():
 	assert_false(player.abilities.second_hand)
 	assert_false(player.abilities.jump)
+
+
+func test_jumping_does_not_move_the_aim_height():
+	await wait_physics_frames(30)
+	player.abilities.jump = true
+	Input.action_press("jump")
+	await wait_physics_frames(15)
+	assert_gt(player.global_position.y, 0.4)
+	assert_almost_eq(player.aim_center().y, Player.AIM_HEIGHT_M, 0.05)
