@@ -365,9 +365,10 @@ responsável pelo projeto arrastar no editor, sem configuração especial (ver 8
 └──────────────────────────────────────────────┘
 ```
 
-## 10. História e mundo **[a definir]**
+## 10. História e mundo (em construção)
 
-- Ainda não há história. **Não inventar lore, nomes de lugares,
+- A base abaixo foi definida no brainstorming de 2026-12-15. No que falta,
+  **não inventar lore, nomes de lugares,
   personagens ou textos definitivos** sem perguntar à pessoa responsável pelo projeto;
   usar nomes provisórios claramente marcados (ex.: `Boss1`, `Opcional3`).
 - Tom: dark fantasy, melancólico, mundo decadente (DS1 como referência
@@ -375,8 +376,8 @@ responsável pelo projeto arrastar no editor, sem configuração especial (ver 8
 - **Sentimento no fim do jogo**: esperança (uma luz pequena num mundo
   acabado), com um pouco de vitória amarga (venceu, mas custou caro).
   **[usuário, 2026-12-15; "talvez", pode mudar no brainstorming]**
-- **Premissa**: o personagem teve partes do corpo tomadas. Matando
-  demônios ele recupera partes importantes, que passam a servir na batalha.
+- **Premissa**: faltam partes do corpo do personagem, que estão com
+  demônios. Matando-os ele recupera partes importantes, que passam a servir na batalha.
   Inspiração de clima: o anime *Dororo*, misturado com dark fantasy e
   souls. **[usuário, 2026-12-15]** Só a ideia geral serve de inspiração:
   personagens, trama e demônios são nossos.
@@ -406,13 +407,13 @@ responsável pelo projeto arrastar no editor, sem configuração especial (ver 8
   - Contado por pistas em itens e falas, sem cenas longas. **[proposta]**
 - **Por quem** **[usuário]**: ele fez o pacto para salvar um grande amor,
   que estava morrendo. Funcionou pela metade: essa pessoa está no HUB,
-  viva, mas presa ou adormecida. A cada altar ela melhora um pouco, enquanto ele fica menos
-  humano.
+  viva, mas presa ou adormecida. A cada altar ela melhora um pouco, enquanto
+  ele fica menos humano.
+  - Os inimigos comuns são pessoas que pagaram o preço do pacto.
+    **[proposta, ainda não confirmada]**
 - **Final com escolha** **[usuário]**: a pessoa acorda e o jogador decide:
   **ficar**, arriscando que o mundo escureça de novo, ou **partir** e deixar
   a luz. São dois finais.
-  - Os inimigos comuns são pessoas que pagaram o preço do pacto.
-    **[proposta, ainda não confirmada]**
 - **Em aberto [a definir]**: se o protagonista é homem,
   mulher ou escolha do jogador, e qual parte cada demônio guarda.
 - A história vira uma fase própria do plano.
