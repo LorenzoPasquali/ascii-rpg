@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://lab/lab.gd" id="1"]
 [ext_resource type="PackedScene" path="res://lab/lab_content.tscn" id="2"]
-[ext_resource type="Script" path="res://lab/lab_camera.gd" id="3"]
+[ext_resource type="Script" path="res://camera/game_camera.gd" id="3"]
 [ext_resource type="Resource" path="res://ascii/ascii_style.tres" id="4"]
 [ext_resource type="FontFile" path="res://ascii/fonts/JetBrainsMono-Bold.ttf" id="5"]
 [ext_resource type="Script" path="res://ascii/object/ascii_object_technique.gd" id="7"]

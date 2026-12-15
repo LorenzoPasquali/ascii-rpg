@@ -527,7 +527,7 @@ func test_building_twice_does_not_duplicate():
 A roda do mouse sai da câmera e passa para `lab.gd`. `follow` usa
 `1 - exp(-FOLLOW_PER_S * delta)`, para dar o mesmo resultado em 30 e 144 FPS.
 
-- [ ] **Step 1: Escrever os testes**
+- [x] **Step 1: Escrever os testes**
 
 ```gdscript
 # test_game_camera.gd: os dois testes de zoom de test_lab_camera.gd, com GameCamera, e:
@@ -555,13 +555,13 @@ func test_ray_that_never_reaches_the_ground_keeps_the_direction():
 	assert_eq(Aim.facing(Vector3(0, 10, 0), Vector3.UP, Vector3.ZERO, Vector3.BACK), Vector3.BACK)
 ```
 
-- [ ] **Step 2: Rodar** `tools/test.sh`. Esperado: falha, as classes não existem.
-- [ ] **Step 3: Implementar.** Ligar `physics/common/physics_interpolation`
+- [x] **Step 2: Rodar** `tools/test.sh`. Esperado: falha, as classes não existem.
+- [x] **Step 3: Implementar.** Ligar `physics/common/physics_interpolation`
   no `project.godot`, para o movimento ficar liso em monitores acima de
   60 Hz, e desligar a interpolação na própria câmera
   (`physics_interpolation_mode = OFF`), que anda no `_process`.
-- [ ] **Step 4: Rodar** `tools/test.sh`. Esperado: tudo passa.
-- [ ] **Step 5: Commit** `feat: câmera do jogo e mira pelo cursor`
+- [x] **Step 4: Rodar** `tools/test.sh`. Esperado: tudo passa.
+- [x] **Step 5: Commit** `feat: câmera do jogo e mira pelo cursor`
 
 ---
 

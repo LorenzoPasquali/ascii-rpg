@@ -6,7 +6,7 @@ const CELL_LIMITS := Vector2(4, 24)
 
 @export var style: AsciiStyle
 @export var content: Node3D
-@export var camera: LabCamera
+@export var camera: GameCamera
 @export var legend: Label
 @export var walker: LabWalker
 @export var rain: Rain
@@ -61,6 +61,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		rain.set_enabled(_rain_on)
 	elif event.is_action_pressed("lab_dungeon"):
 		_set_dungeon(not _dungeon_on)
+	elif event.is_action_pressed("lab_zoom_in"):
+		camera.zoom *= GameCamera.ZOOM_STEP
+	elif event.is_action_pressed("lab_zoom_out"):
+		camera.zoom /= GameCamera.ZOOM_STEP
 	elif event.is_action_pressed("lab_cell_smaller"):
 		_resize_cells(-1.0)
 	elif event.is_action_pressed("lab_cell_bigger"):

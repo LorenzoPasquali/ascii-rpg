@@ -144,6 +144,10 @@ ascii_moon="A luz do luar (DirectionalLight3D)"
 solid="Peças que ganham colisão sozinhas (vale para os filhos)"
 water_area="Área de água, percebida por quem anda"
 
+[physics]
+
+common/physics_interpolation=true
+
 [rendering]
 
 renderer/rendering_method="gl_compatibility"
