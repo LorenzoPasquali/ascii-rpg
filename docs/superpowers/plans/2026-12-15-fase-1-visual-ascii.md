@@ -143,13 +143,13 @@ docs/estilo/guia-de-estilo.md                        guia de estilo
     `cell_px.y` de altura, glifo branco sobre transparente.
     `cell_px = Vector2i(32, 48)`.
 
-- [ ] **Step 1: Baixar a fonte**
+- [x] **Step 1: Baixar a fonte**
 
 JetBrains Mono **Bold** (OFL-1.1) do repositório oficial
 `JetBrains/JetBrainsMono` (pasta `fonts/ttf/`), com o `OFL.txt`.
 Registrar em `CREDITS.md`.
 
-- [ ] **Step 2: Escrever o teste que falha**
+- [x] **Step 2: Escrever o teste que falha**
 
 `game/tests/unit/test_glyph_ramp.gd` carrega
 `res://ascii/glyphs/glyph_ramp.tres` em `var ramp: GlyphRamp` no
@@ -177,12 +177,12 @@ func test_atlas_size_matches_cells():
 
 E em `test_export_presets.gd`: `assert_string_contains(exclude, "dev/*")`.
 
-- [ ] **Step 3: Rodar e ver falhar**
+- [x] **Step 3: Rodar e ver falhar**
 
 Run: `tools/test.sh`
 Expected: FAIL — o `.tres` não existe e o filtro não tem `dev/*`.
 
-- [ ] **Step 4: Implementar `GlyphRamp` e o gerador**
+- [x] **Step 4: Implementar `GlyphRamp` e o gerador**
 
 `game/dev/build_glyph_atlas.gd` (`extends SceneTree`) desenha cada
 glifo do conjunto candidato
@@ -198,12 +198,12 @@ Expected: uma janela pisca e fecha; os três arquivos aparecem em
 
 Acrescentar `dev/*` ao `exclude_filter` da predefinição `Web`.
 
-- [ ] **Step 5: Rodar os testes**
+- [x] **Step 5: Rodar os testes**
 
 Run: `tools/test.sh`
 Expected: PASS em todos.
 
-- [ ] **Step 6: Commit**
+- [x] **Step 6: Commit**
 
 ```bash
 git add CREDITS.md game/ascii game/dev game/export_presets.cfg game/tests/unit

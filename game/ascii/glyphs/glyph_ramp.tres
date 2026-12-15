@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="GlyphRamp" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://ascii/glyph_ramp.gd" id="1"]
+[ext_resource type="Texture2D" path="res://ascii/glyphs/glyph_atlas.png" id="2"]
+
+[resource]
+script = ExtResource("1")
+glyphs = " .-',:;~!<>=+*|/\\)(xo#%&QM$W@"
+coverage = PackedFloat32Array(0, 0.039149307, 0.052833945, 0.053556476, 0.05714614, 0.07110141, 0.09295854, 0.103027984, 0.11309743, 0.13712214, 0.13735448, 0.14257558, 0.14300449, 0.16488716, 0.16842064, 0.17326133, 0.17329197, 0.18906505, 0.18919781, 0.20046212, 0.22086908, 0.25998774, 0.2752502, 0.3000485, 0.31482333, 0.3217984, 0.32629952, 0.33986163, 0.3478222)
+cell_px = Vector2i(32, 48)
+atlas = ExtResource("2")

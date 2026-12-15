@@ -37,3 +37,4 @@ func test_web_preset_leaves_tests_out():
 	var exclude: String = cfg.get_value(section, "exclude_filter")
 	assert_string_contains(exclude, "tests/*")
 	assert_string_contains(exclude, "addons/gut/*")
+	assert_string_contains(exclude, "dev/*")
