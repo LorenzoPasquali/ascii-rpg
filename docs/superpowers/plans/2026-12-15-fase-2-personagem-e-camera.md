@@ -36,21 +36,25 @@ física, uniformes globais de shader, GUT 9.7.1.
   dois são construídos aqui e ligados por `PlayerAbilities`.
 - Os textos nunca dizem se o personagem é homem ou mulher. Nada de lore ou
   nomes novos.
-- Sem modelos de terceiros nesta fase: o boneco é de formas simples.
+- **Visual polido** (pedido da pessoa ao aprovar o plano): a régua é
+  `examples/ExampleMAster.mp4`. Toda peça nova é fotografada no Chrome e
+  comparada com quadros do vídeo. Mesmo estilo; personagem e mapa nossos.
+- Sem modelos de terceiros nesta fase: os modelos são nossos, gerados por
+  `game/dev/build_models.gd`.
 - Um commit por tarefa; nunca commitar `build/`, `game/.godot/` nem
   `tools/godot-path.local`.
 
 ## Review Focus
 
 - **Trocar de aba ou dar Alt+Tab segurando W ou Shift**: ao voltar, o
-  personagem está parado e não esquiva sozinho (Tarefas 1 e 6).
+  personagem está parado e não esquiva sozinho (Tasks 1 e 6).
 - **Toque de Shift mais curto que um quadro, ou jogo engasgado**: a esquiva
-  sai mesmo assim (Tarefa 1).
+  sai mesmo assim (Task 1).
 - **Segurar Shift até zerar a stamina**: ele passa a andar e só volta a
-  correr com 20 de stamina, sem alternar entre correr e andar (Tarefa 3).
+  correr com 20 de stamina, sem alternar entre correr e andar (Task 3).
 - **Cursor em cima do personagem**: ele mantém a direção, sem girar feito
-  pião (Tarefa 5).
-- **Cair para fora do mundo**: volta ao último chão firme, parado (Tarefa 6).
+  pião (Task 5).
+- **Cair para fora do mundo**: volta ao último chão firme, parado (Task 6).
 
 ## Números iniciais
 
@@ -95,7 +99,7 @@ Somem: `game/lab/lab_walker.gd`, `game/lab/lab_camera.gd` e seus testes.
 
 ---
 
-### Tarefa 1: Ações de entrada e o Shift de duas funções
+### Task 1: Ações de entrada e o Shift de duas funções
 
 **Files:**
 - Create: `game/player/tap_or_hold.gd`
@@ -187,7 +191,7 @@ func test_mouse_buttons_attack():
 
 ---
 
-### Tarefa 2: Stamina
+### Task 2: Stamina
 
 **Files:**
 - Create: `game/player/stamina.gd`
@@ -254,7 +258,7 @@ func test_changed_fires_only_on_change():
 
 ---
 
-### Tarefa 3: Motor de movimento
+### Task 3: Motor de movimento
 
 **Files:**
 - Create: `game/player/player_tuning.gd`, `player_tuning.tres`,
@@ -262,7 +266,7 @@ func test_changed_fires_only_on_change():
 - Test: `game/tests/unit/test_player_motor.gd`
 
 **Interfaces:**
-- Consumes: `Stamina` (Tarefa 2).
+- Consumes: `Stamina` (Task 2).
 - Produces: `class_name PlayerTuning extends Resource`, com os valores da
   tabela "Números iniciais": `walk_mps`, `run_mps`, `accel`, `brake`,
   `air_accel`, `dodge_m`, `dodge_s`, `dodge_safe_from_s`, `dodge_safe_to_s`,
@@ -432,7 +436,7 @@ func test_stop_clears_everything():
 
 ---
 
-### Tarefa 4: Colisões do laboratório
+### Task 4: Colisões do laboratório
 
 **Files:**
 - Create: `game/world/solid_collision.gd`
@@ -499,7 +503,7 @@ func test_building_twice_does_not_duplicate():
 
 ---
 
-### Tarefa 5: Câmera do jogo e mira pelo cursor
+### Task 5: Câmera do jogo e mira pelo cursor
 
 **Files:**
 - Create: `game/camera/game_camera.gd`, `game/player/aim.gd`
@@ -561,7 +565,7 @@ func test_ray_that_never_reaches_the_ground_keeps_the_direction():
 
 ---
 
-### Tarefa 6: O personagem na cena
+### Task 6: O personagem na cena
 
 **Files:**
 - Create: `game/player/player.gd`, `player.tscn`, `water_steps.gd`,
@@ -619,8 +623,10 @@ func test_ray_that_never_reaches_the_ground_keeps_the_direction():
 
 Com `abilities.second_hand` ligado, `arm_left` passa a `arm_left_demon`:
 mais longo, quase preto, com garras claras. Desligado, volta ao
-`arm_left_stump`. Aproveitar as malhas e os materiais `hero_*` e `steel` de
-`lab_content.tscn` e apagá-los de lá junto com o `Path`.
+`arm_left_stump`. As malhas das partes saem de `game/dev/build_models.gd`, que funde volumes
+arredondados numa superfície só (`game/dev/sdf_mesher.gd`): capuz com ponta,
+manto rasgado nas costas, ombreiras, botas. Os materiais `hero_*` e `steel`
+saem de `lab_content.tscn` junto com o `Path`.
 
 - [ ] **Step 1: Escrever os testes**
 
@@ -716,7 +722,7 @@ func test_second_hand_swaps_the_arm():
 
 ---
 
-### Tarefa 7: Animação do boneco
+### Task 7: Animação do boneco
 
 **Files:**
 - Create: `game/player/rig/rig_animator.gd`
@@ -779,7 +785,7 @@ func test_no_movement_keeps_the_legs_straight():
 
 ---
 
-### Tarefa 8: Marca no chão
+### Task 8: Marca no chão
 
 **Files:**
 - Create: `game/player/ground_shadow.gd`, `game/ascii/player_shadow.gdshaderinc`
@@ -849,7 +855,7 @@ vec3 apply_player_shadow(vec3 light, vec3 pos) {
 
 ---
 
-### Tarefa 9: Barra de stamina
+### Task 9: Barra de stamina
 
 **Files:**
 - Create: `game/ui/hud.tscn`, `game/ui/stamina_bar.gd`
@@ -893,7 +899,87 @@ func test_follows_the_stamina():
 
 ---
 
-### Tarefa 10: Conferir no navegador e entregar
+### Task 10: Letras variadas
+
+**Files:**
+- Modify: `game/dev/build_glyph_atlas.gd`, `game/ascii/ascii_common.gdshaderinc`,
+  `game/ascii/object/ascii_object.gdshader`, `game/ascii/glyphs/*`
+- Test: `game/tests/unit/test_glyph_ramp.gd`
+
+No master, letras de mesmo peso se misturam (`pqdbx`, `@#WM`) e o escuro é
+quase vazio. A nossa rampa repete uma letra só por faixa de brilho.
+
+**Interfaces:**
+- Produces: rampa com pelo menos 55 glifos e
+  `float ascii_varied_index(float brightness, vec2 cell_id)` no include, que
+  sorteia entre vizinhos da rampa, com sorteio preso à célula da tela.
+
+- [ ] **Step 1: Teste** `test_has_enough_letters_to_mix`: `glyph_count() >= 55`,
+  e todas as letras de `"pqdbxzcsuvnaeowmk08QDBNH"` existem. O uniforme
+  `ascii_glyph_count` do projeto é igual a `glyph_count()`.
+- [ ] **Step 2: Rodar.** Esperado: falha.
+- [ ] **Step 3: Gerar o atlas e aplicar nos objetos.**
+- [ ] **Step 4: Rodar e fotografar.** Esperado: testes passam; nenhuma faixa
+  com a mesma letra repetida numa pedra lisa.
+- [ ] **Step 5: Commit** `feat: letras variadas por faixa de brilho`
+
+---
+
+### Task 11: Modelos do cenário
+
+**Files:**
+- Create: `game/dev/build_models.gd` (se a Task 6 ainda não criou),
+  `game/world/props/*.tscn`, `game/world/props/meshes/*.res`
+- Modify: `game/lab/lab_content.tscn`, `game/ascii/object/ascii_object.gdshader`,
+  `game/ascii/object/ascii_materializer.gd`
+- Test: `game/tests/unit/test_props.gd`, `test_ascii_materializer.gd`
+
+**Interfaces:**
+- Produces: cenas prontas para arrastar: `rock_a/b/c`, `bush_a/b`, `tree_a`,
+  `stump`, `wall_straight`, `wall_broken`, `tower`, `gate_arch`, `column`,
+  `column_broken`. As sólidas já estão no grupo `solid`.
+- Produces: o material ASCII respeita `vertex_color_use_as_albedo`.
+
+Muralha feita de blocos soltos (tamanho, recuo e tom variados, junta escura),
+com ameias e partes caídas. Pedras e copas deformadas por ruído. Base e
+frestas escurecidas na cor dos vértices.
+
+- [ ] **Step 1: Testes**: cada cena abre, tem malha com normais e cores, e
+  fica abaixo de 12 mil triângulos; `test_vertex_color_is_kept` confere o
+  parâmetro `use_vertex_color` no material convertido.
+- [ ] **Step 2: Rodar.** Esperado: falha.
+- [ ] **Step 3: Gerar e montar o laboratório de novo com as peças**, num mapa
+  nosso: lago, fogueira e o ponto de partida ficam onde estão.
+- [ ] **Step 4: Rodar, fotografar e comparar com o master.**
+- [ ] **Step 5: Commit** `feat: muralha, torre, pedras, árvores e arbustos`
+
+---
+
+### Task 12: Grama reta e flores
+
+**Files:**
+- Modify: `game/world/grass/grass.gdshader`, `grass_field.gd`, `grass_field.tscn`
+- Create: `game/world/grass/flowers.gdshader`
+- Test: `game/tests/unit/test_grass_field.gd`
+
+**Interfaces:**
+- Produces: `GrassField.flower_positions() -> PackedVector3Array`: fora das
+  clareiras, `FLOWERS_PER_M2 := 1.2`, zero com a grama desligada.
+
+Fiapos retos, inclinados cada um para um lado, mais claros na base. Flores em
+glifo (`*`, `o` e trios `o*o`) no lugar dos pontos quadrados. A densidade
+continua no nível 2, escolhido pela pessoa.
+
+- [ ] **Step 1: Testes** `test_flowers_avoid_clearings` e
+  `test_no_flowers_without_grass`.
+- [ ] **Step 2: Rodar.** Esperado: falha.
+- [ ] **Step 3: Implementar.**
+- [ ] **Step 4: Rodar, fotografar e comparar com o master.**
+- [ ] **Step 5: Commit** `feat: grama reta e flores em glifo`
+
+---
+
+### Task 13: Conferir no navegador e entregar
 
 **Files:**
 - Modify: `docs/pendencias.md`, `docs/superpowers/plans/2026-12-15-00-roteiro.md`,
