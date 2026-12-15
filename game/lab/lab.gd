@@ -38,6 +38,7 @@ func _ready() -> void:
 	rain.set_enabled(_rain_on)
 	RenderingServer.global_shader_parameter_set("ascii_glyph_atlas", style.glyph_ramp.atlas)
 	RenderingServer.global_shader_parameter_set("ascii_glyph_count", float(style.glyph_ramp.glyph_count()))
+	RenderingServer.global_shader_parameter_set("ascii_background", style.background)
 	walker.stepped_in_water.connect(func(at: Vector3): get_tree().call_group("lab_water", "add_ripple", at))
 	camera.zoom_changed.connect(func(_zoom): _refresh_cells())
 	_refresh_cells()

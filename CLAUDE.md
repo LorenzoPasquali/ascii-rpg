@@ -106,8 +106,8 @@ Claude Code usa.
 - Versão do GUT: 9.7.1 (feita para a 4.7; funciona na 4.8)
 - Python para servir: `python3` (3.12)
 - Navegador dos testes: Google Chrome (suposto: é o instalado; confirmar com a pessoa)
-- Página no itch.io: _a preencher_
-- Técnica ASCII escolhida (Fase 1): _a preencher_
+- Página no itch.io: ainda não criada (precisa da conta da pessoa)
+- Técnica ASCII escolhida (Fase 1): em aberto; (a) e (b) prontas no laboratório, Claude recomenda a (b) (`docs/decisoes/0001-tecnica-ascii.md`)
 
 ## Git
 

@@ -9,7 +9,6 @@ uniform sampler2D scene_cells : source_color, filter_linear, repeat_disable;
 uniform vec2 cell_px = vec2(8.0, 12.0);
 // Quantos pixels da janela a miniatura cobre.
 uniform vec2 covered_px = vec2(1920.0, 1080.0);
-uniform vec3 background : source_color = vec3(0.02, 0.027, 0.043);
 
 void vertex() {
 	// Profundidade quase no infinito: no Compatibility o Z vai de 1 (perto)
@@ -20,5 +19,5 @@ void vertex() {
 void fragment() {
 	vec3 color = texture(scene_cells, ascii_cell_center(FRAGCOORD.xy, cell_px) / covered_px).rgb;
 	float glyph = ascii_glyph(FRAGCOORD.xy, cell_px, ascii_ramp_index(ascii_brightness(color)));
-	ALBEDO = mix(background, ascii_ink(color), glyph);
+	ALBEDO = mix(ascii_background.rgb, ascii_ink(color), glyph);
 }

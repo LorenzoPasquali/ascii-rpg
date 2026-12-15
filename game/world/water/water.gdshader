@@ -12,7 +12,6 @@ const float RIPPLE_SPEED = 1.3;
 uniform sampler2D reflection_texture : source_color, filter_linear, repeat_disable;
 uniform vec2 cell_px = vec2(8.0, 12.0);
 uniform vec4 water_color : source_color = vec4(0.11, 0.208, 0.314, 1.0);
-uniform vec3 background : source_color = vec3(0.02, 0.027, 0.043);
 // Posição na rampa de: - ~ = / \ ( )
 uniform float wave_glyphs[7];
 uniform vec3 ripples[MAX_RIPPLES];
@@ -93,6 +92,6 @@ void fragment() {
 	}
 	float glyph = ascii_glyph(FRAGCOORD.xy, cell_px, index);
 	// Fundo levemente azul, que some junto com a luz (masmorra).
-	vec3 deep = background + water_color.rgb * min(light, vec3(1.0)) * 0.15;
+	vec3 deep = ascii_background.rgb + water_color.rgb * min(light, vec3(1.0)) * 0.15;
 	ALBEDO = mix(deep, ascii_ink(color), glyph);
 }

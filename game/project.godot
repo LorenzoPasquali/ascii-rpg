@@ -154,3 +154,7 @@ ascii_light_color_3={
 "type": "vec4",
 "value": Vector4(0, 0, 0, 0)
 }
+ascii_background={
+"type": "color",
+"value": Color(0.0196, 0.0275, 0.0431, 1)
+}

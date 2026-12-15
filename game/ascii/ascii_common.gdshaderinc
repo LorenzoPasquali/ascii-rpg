@@ -2,6 +2,8 @@
 
 global uniform sampler2D ascii_glyph_atlas : filter_linear_mipmap, repeat_disable;
 global uniform float ascii_glyph_count;
+// Cor do vazio entre os traços: a mesma do fundo do mundo.
+global uniform vec4 ascii_background : source_color;
 
 const vec2 ASCII_ATLAS_CELL_PX = vec2(32.0, 48.0);
 
@@ -35,5 +37,5 @@ float ascii_ramp_index(float brightness) {
 // Cor do traço: o glifo cobre só parte da célula, então a tinta é mais
 // clara que a superfície para o conjunto manter o brilho.
 vec3 ascii_ink(vec3 linear_color) {
-	return linear_color * 2.2;
+	return linear_color * 3.0;
 }

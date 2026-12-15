@@ -29,7 +29,7 @@ func _ready() -> void:
 	process_priority = 20
 
 
-func activate(_content: Node3D, camera: Camera3D, style: AsciiStyle) -> void:
+func activate(_content: Node3D, camera: Camera3D, _style: AsciiStyle) -> void:
 	_main_camera = camera
 	_main_mask = camera.cull_mask
 	camera.cull_mask = LAYER_FX
@@ -45,7 +45,6 @@ func activate(_content: Node3D, camera: Camera3D, style: AsciiStyle) -> void:
 	_material = ShaderMaterial.new()
 	_material.shader = SHADER
 	_material.set_shader_parameter("scene_cells", _viewport.get_texture())
-	_material.set_shader_parameter("background", style.background)
 	var quad := QuadMesh.new()
 	quad.size = Vector2(2, 2)
 	_screen = MeshInstance3D.new()

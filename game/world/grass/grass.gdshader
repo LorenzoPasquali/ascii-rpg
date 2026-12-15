@@ -10,7 +10,7 @@ uniform vec4 grass_color : source_color = vec4(0.184, 0.365, 0.204, 1.0);
 uniform float blade_width_m = 0.028;
 uniform float wind_strength = 0.16;
 uniform float push_radius_m = 1.0;
-uniform float brightness = 3.2;
+uniform float brightness = 4.6;
 
 varying flat vec3 tint;
 varying float along;

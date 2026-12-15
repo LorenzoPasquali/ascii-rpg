@@ -15,7 +15,6 @@ uniform vec2 uv_scale = vec2(1.0);
 uniform vec4 emission : source_color = vec4(0.0, 0.0, 0.0, 1.0);
 uniform float emission_energy = 1.0;
 uniform vec2 cell_px = vec2(8.0, 12.0);
-uniform vec3 background : source_color = vec3(0.02, 0.027, 0.043);
 
 varying vec3 world_pos;
 varying vec3 world_normal;
@@ -48,6 +47,6 @@ void fragment() {
 		ALBEDO = color;
 	} else {
 		float glyph = ascii_glyph(FRAGCOORD.xy, cell_px, ascii_ramp_index(ascii_brightness(color)));
-		ALBEDO = mix(background, ascii_ink(color), glyph);
+		ALBEDO = mix(ascii_background.rgb, ascii_ink(color), glyph);
 	}
 }

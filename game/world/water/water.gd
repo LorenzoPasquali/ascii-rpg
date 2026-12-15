@@ -24,7 +24,6 @@ func _ready() -> void:
 		indices.append(float(style.glyph_ramp.index_of(ch)))
 	_material.set_shader_parameter("wave_glyphs", indices)
 	_material.set_shader_parameter("water_color", style.water)
-	_material.set_shader_parameter("background", style.background)
 	_material.set_shader_parameter("reflection_texture", reflection.get_texture())
 	_material.set_shader_parameter("ripples", _ripples.to_uniform())
 	on_screen.screen_entered.connect(reflection.set_active.bind(true))
