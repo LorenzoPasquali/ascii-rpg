@@ -30,6 +30,9 @@ uniform vec2 cell_px = vec2(8.0, 12.0);
 varying vec3 world_pos;
 varying vec3 world_normal;
 varying vec3 paint;
+// Onde a origem da peça cai na tela, em pixels inteiros. A grade de letras
+// parte daí: anda junto com a peça, e as letras ficam coladas nela.
+varying flat vec2 grid_origin;
 
 void vertex() {
 	world_pos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
@@ -41,6 +44,11 @@ void vertex() {
 		world_pos += sway;
 		VERTEX = (inverse(MODEL_MATRIX) * vec4(world_pos, 1.0)).xyz;
 	}
+	vec4 clip = PROJECTION_MATRIX * VIEW_MATRIX * vec4(MODEL_MATRIX[3].xyz, 1.0);
+	vec2 ndc = clip.xy / max(clip.w, 1.0);
+	// No navegador a imagem é desenhada de cabeça para baixo e desvirada.
+	ndc.y *= sign(PROJECTION_MATRIX[1][1]);
+	grid_origin = character > 0.0 ? vec2(0.0) : floor(vec2(ndc.x + 1.0, 1.0 - ndc.y) * 0.5 * VIEWPORT_SIZE);
 	world_normal = normalize(MODEL_NORMAL_MATRIX * NORMAL);
 	UV *= uv_scale;
 	paint = use_vertex_color ? pow(COLOR.rgb, vec3(2.2)) : vec3(1.0);
@@ -68,18 +76,19 @@ bool hides_player(vec3 camera, vec3 pos, vec2 cell_id) {
 #endif
 
 void fragment() {
+	vec2 grid_px = FRAGCOORD.xy - grid_origin;
 	bool in_reflection = (CAMERA_VISIBLE_LAYERS & LAYER_REFLECTION) != 0u;
 #ifdef PEEK
 	// A sombra do luar é desenhada sem perspectiva: nela nada some.
 	bool in_shadow = PROJECTION_MATRIX[3][3] > 0.5;
-	if (!in_reflection && !in_shadow && hides_player(CAMERA_POSITION_WORLD, world_pos, floor(FRAGCOORD.xy / cell_px))) {
+	if (!in_reflection && !in_shadow && hides_player(CAMERA_POSITION_WORLD, world_pos, floor(grid_px / cell_px))) {
 		discard;
 	}
 #endif
 
 	// Tudo é medido no centro da célula, para o glifo sair inteiro: anda do
 	// pixel até o centro pela derivada. O limite evita exageros nas quinas.
-	vec2 to_center = in_reflection ? vec2(0.0) : ascii_cell_center(FRAGCOORD.xy, cell_px) - FRAGCOORD.xy;
+	vec2 to_center = in_reflection ? vec2(0.0) : ascii_cell_center(grid_px, cell_px) - grid_px;
 	// dFdy cresce para cima na tela do OpenGL; FRAGCOORD cresce para baixo.
 	vec3 dx = dFdx(world_pos);
 	vec3 dy = dFdy(world_pos);
@@ -107,7 +116,7 @@ void fragment() {
 		// O reflexo só guarda a cor; quem põe os glifos é a água.
 		ALBEDO = color;
 	} else {
-		float glyph = ascii_glyph(FRAGCOORD.xy, cell_px, ascii_varied_index(ascii_brightness(color), floor(FRAGCOORD.xy / cell_px)));
+		float glyph = ascii_glyph(grid_px, cell_px, ascii_varied_index(ascii_brightness(color), floor(grid_px / cell_px)));
 		vec3 gap = mix(ascii_background.rgb, color * 0.45, character);
 		ALBEDO = mix(gap, ascii_ink(color), glyph);
 	}

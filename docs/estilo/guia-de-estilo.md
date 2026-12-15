@@ -33,6 +33,8 @@ devolve a escala certa.
 - **Mistura**: cada célula sorteia uma letra entre as vizinhas de mesmo
   peso (`ascii_varied_index`), para nenhuma faixa virar a mesma letra
   repetida. O quase-escuro fica quase vazio.
+- **Grade presa à peça**: no cenário, a grade de letras parte da origem de
+  cada peça e anda com ela. Presa à tela, as letras tremiam ao andar.
 - **Gerar de novo** (abre uma janela por um instante):
   `"$(cat tools/godot-path.local)" --path game -s res://dev/build_glyph_atlas.gd`
   e depois `tools/test.sh`.

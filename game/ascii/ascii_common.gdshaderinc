@@ -41,8 +41,14 @@ float ascii_varied_index(float brightness, vec2 cell_id) {
 	// O quase escuro fica quase vazio: quem desenha ali é a grama.
 	float index = ascii_ramp_index(brightness * smoothstep(0.04, 0.26, brightness));
 	float dice = fract(sin(dot(cell_id, vec2(12.9898, 78.233))) * 43758.5453);
-	float spread = min(index * 0.35, ascii_glyph_count * 0.11);
-	return clamp(floor(index + (dice - 0.5) * 2.0 * spread + 0.5), 0.0, ascii_glyph_count - 1.0);
+	// O brilho escolhe um grupo de letras de peso parecido e a célula escolhe
+	// a letra dentro dele. Assim, uma mudança pequena de luz não troca a
+	// letra, nem corta uma no meio.
+	float group = ascii_glyph_count * 0.11;
+	float edge = fract(dice * 57.31) - 0.5;
+	float chosen = floor(index / group + edge * 0.6 + 0.5);
+	float wide = chosen < 0.5 ? 0.0 : group;
+	return clamp(floor(chosen * group + (dice - 0.5) * wide + 0.5), 0.0, ascii_glyph_count - 1.0);
 }
 
 // Cor do traço: o glifo cobre só parte da célula, então a tinta é mais

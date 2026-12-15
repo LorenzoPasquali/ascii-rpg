@@ -26,6 +26,10 @@ para o **cursor do mouse**. **H** liga e desliga a segunda mão; **J**, o pulo.
 8. O visual novo (boneco, ruínas, grama reta, flores, letras misturadas)
    está perto do vídeo master? O que ainda falta?
 
+No **Ubuntu com touchpad**, o sistema trava o cursor enquanto se digita, e
+WASD conta como digitar. Desligar em Configurações, Mouse e touchpad, ou:
+`gsettings set org.gnome.desktop.peripherals.touchpad disable-while-typing false`
+
 No **Windows**, tocar Shift cinco vezes seguidas abre a janela das "Teclas
 de Aderência". Quem jogar lá precisa desligar esse atalho; se incomodar, a
 esquiva ganha uma segunda tecla.
