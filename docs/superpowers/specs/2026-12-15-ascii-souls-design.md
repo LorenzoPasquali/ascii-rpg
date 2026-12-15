@@ -1,0 +1,384 @@
+# Design: jogo souls-like em ASCII 3D (nome provisório: ascii-rpg)
+
+> Documento de design aprovado em conversa de brainstorming (2026-12-15).
+> Serve de base para o plano de implementação em fases e para qualquer
+> sessão futura do Claude neste repositório. Marcações usadas:
+> **[usuário]** = decisão do dono do projeto; **[proposta]** = escolha do
+> Claude, aceita na conversa mas aberta a mudança; **[a definir]** = ainda
+> em aberto, não inventar sem perguntar.
+
+---
+
+## 1. Intenção e porquê
+
+- É o **primeiro jogo** do dono do projeto. Ele não tem experiência com
+  desenvolvimento de jogos; o Claude vai escrever a maior parte do código
+  e explicar o que está fazendo. **[usuário]**
+- Ele quer fazer um jogo que adoraria jogar: ação **souls-like** na vibe
+  de **Dark Souls 1**, **dark fantasy**, com o mundo 3D desenhado em
+  **caracteres ASCII**. **[usuário]**
+- Quer que rode **no navegador**, para qualquer pessoa jogar mandando um
+  link. **[usuário]**
+- Sucesso, por enquanto: ter um trecho jogável e divertido no navegador
+  que dê para mandar o link para qualquer pessoa, construído em fases
+  pequenas em que ele aprende junto. **[proposta, não contestada]**
+
+## 2. O jogo em uma frase
+
+Um souls-like **single-player, modo história**, visto de uma câmera alta
+na diagonal, num mundo 3D escuro desenhado com caracteres, em que você
+parte de um HUB, escolhe caminhos, mata monstros para juntar a moeda
+que vira nível, e derruba bosses para liberar o resto do mundo.
+
+## 3. Objetivos, não-objetivos e anti-objetivos
+
+**Objetivos**
+- Visual ASCII 3D escuro no espírito dos vídeos de referência (seção 5).
+- Combate souls: vida, stamina, esquiva, travar no alvo, uma arma em cada
+  mão, bosses com padrões de ataque. **[usuário]**
+- Estrutura de mundo com HUB e caminhos (seção 7). **[usuário]**
+- Rodar liso no navegador de um PC comum, só com teclado. **[usuário]**
+- Cada fase do plano termina com algo jogável no navegador. **[proposta]**
+
+**Não-objetivos (por enquanto)**
+- **Online / MMO**: o jogo é só modo história, um jogador. **[usuário]**
+- **Celular e toque**: fora por agora; só teclado. **[usuário]**
+- **Controle (gamepad) e mouse**: fora por agora. **[proposta]** (o
+  sistema de entrada deve permitir adicionar depois sem reescrever.)
+- História e mundo detalhados: ficam para uma fase própria. **[usuário]**
+
+**Anti-objetivos (o que faria o projeto fracassar mesmo "funcionando")**
+- **Ser uma cópia do jogo de referência.** Os vídeos são de um MMORPG
+  ASCII de outra pessoa (canal "Senje"), com página na Steam a caminho.
+  Usamos o mesmo **estilo e técnica** (ASCII 3D escuro, grama viva, água
+  com reflexo, clima) e o mesmo **tipo** de conteúdo de fantasia sombria
+  (floresta, ruínas, esqueletos, pântano), mas **personagens, mapas,
+  interface, nomes e textos são nossos**. Não reproduzir layouts,
+  personagens ou telas específicas dos vídeos.
+- Ficar travado meses em tecnologia sem nada divertido para jogar.
+- Visual bonito que não roda no navegador.
+- Combate impreciso ou "flutuante": num souls, o combate é o jogo.
+
+## 4. Restrições
+
+- **Engine gratuita**: **Godot 4**, versão estável mais recente
+  (conferir a versão atual ao começar). **[usuário, após comparação]**
+- **Linguagem: GDScript.** Na exportação para web, C# ainda não é
+  suportado de forma confiável na Godot 4. Não usar C# nem extensões
+  nativas (GDExtension) que quebrem a exportação web.
+- **Renderizador: Compatibility** (WebGL 2), o único usado pela Godot na
+  web. Todo shader e efeito precisa funcionar nele. Recursos que exigem
+  Forward+/Mobile (ex.: `CompositorEffect`) estão fora.
+- **Alvo de desempenho**: 60 FPS num notebook comum (GPU integrada) em
+  navegador desktop, tela 1080p. **[proposta]**
+- **Exportação web single-threaded** (sem exigir cabeçalhos especiais de
+  servidor), para hospedar em lugares simples como itch.io ou GitHub
+  Pages. **[proposta]**
+- **Salvamento local no navegador** (o `user://` da Godot vira IndexedDB
+  na web). Salva sozinho. **[proposta]**
+- **Só teclado.** **[usuário]**
+- **Licenças**: todo asset de terceiros (modelos, animações, fontes,
+  sons) precisa ter licença que permita uso em jogo (ex.: CC0, OFL).
+  Registrar origem e licença de cada asset num arquivo `CREDITS.md`.
+
+## 5. Visual (direção de arte)
+
+### 5.1 O que os vídeos de referência mostram
+
+Análise quadro a quadro de três vídeos ("Fixing visual", "Water
+reflection test", "Destruction testing"), ~2 minutos no total:
+
+- **Câmera** alta, olhando na diagonal (3/4 de cima), seguindo o
+  personagem. Às vezes aproxima (zoom) e os caracteres crescem junto.
+- **Muito escuro**: o brilho médio da tela fica em torno de 13%. Fundo
+  quase preto azulado, tons frios (verde, azul-acinzentado) de noite de
+  lua.
+- **Sólidos são caracteres**: pedra, muralhas, troncos, arbustos e
+  personagens são desenhados com glifos de fonte monoespaçada. Partes
+  claras usam glifos "cheios" (`@ # W M & $ Q`), partes escuras usam
+  glifos ralos (`. , - ~ '`). O brilho vira **densidade** do caractere.
+- **Personagens usam caracteres menores** que o cenário, e por isso
+  continuam legíveis no meio do ambiente.
+- **Grama não é caractere**: são fiapos verdes finos de verdade (linhas),
+  muito densos, que balançam com o vento e abrem quando alguém passa, com
+  pontinhos brancos brilhando no meio.
+- **Água**: superfície com glifos de ondulação (`~ / \ ( ) = -`) em azul
+  escuro, reflexo de personagens e da lua, e anéis concêntricos em volta
+  de quem entra na água.
+- **Clima**: chuva em riscos diagonais finos, respingos `(o)` no chão,
+  relâmpago que clareia toda a cena por um instante, raio que derruba
+  árvore, e a árvore caída pega fogo com brasas laranja brilhando.
+- **Cor com parcimônia**: branco para brilhos e luz; **laranja só para
+  fogo e fontes de luz**; uma cor de destaque exclusiva do personagem
+  do jogador (no vídeo, a capa vermelha), que nunca se perde na tela.
+- **Masmorras**: só um círculo de luz em volta do jogador; o resto preto.
+
+### 5.2 Nossa direção (o que fazemos igual e o que é nosso)
+
+- Seguimos todos os princípios de 5.1: câmera alta, escuridão, glifos por
+  brilho, personagens com glifos menores, grama de fiapos, água com
+  ondulação e reflexo, chuva, fogo com brilho, luz limitada em masmorras.
+- **Cor do jogador**: vermelho-sangue, exclusivo dele. **[proposta]**
+- **Fonte e conjunto de glifos próprios** (fonte monoespaçada de licença
+  aberta, escolhida pelo construtor). **[proposta]**
+- **Interface no estilo souls**, não no estilo MMO do vídeo (seção 9).
+- **Inimigos comuns sem nome flutuante**: barra de vida aparece em cima
+  do inimigo só depois que ele leva dano (como nos souls); nome só para
+  bosses. **[proposta]**
+- O "guia de estilo" final (paleta exata, rampa de glifos, tamanhos de
+  célula) sai da Fase 1 e vira um documento próprio.
+
+### 5.3 Como esse visual é feito (técnica) — decidir no protótipo
+
+O visual é uma **mistura** de técnicas, não um filtro único:
+
+1. Caracteres para os objetos sólidos (com tamanho de célula diferente
+   para personagens e cenário).
+2. Grama como geometria fina de verdade (muitas instâncias, com vento e
+   reação ao jogador).
+3. Água com glifos de ondulação + reflexo.
+4. Partículas sem ASCII: chuva, respingos, brilhos, brasas.
+5. Brilho (glow) em fogo e luzes.
+
+Para o item 1 há três caminhos possíveis, que a **Fase 1** deve testar
+e comparar antes de qualquer outra coisa:
+
+- **(a) Pós-processamento em tela**: renderiza o 3D numa `SubViewport` e
+  um shader de tela troca cada bloco de pixels por um glifo de um atlas
+  conforme o brilho (e a direção das bordas). Simples e bem documentado
+  (há shaders ASCII prontos para Godot como ponto de partida). Riscos:
+  um único tamanho de célula para tudo, glifos "nadando" quando a
+  câmera anda, e separar grama/partículas do efeito exige camadas, com
+  cuidado para a ordem de profundidade.
+- **(b) Material ASCII por objeto**: cada material 3D escolhe seu glifo
+  pela posição na tela, quantizada em células, e pelo próprio brilho
+  (com iluminação feita no próprio shader). Profundidade fica correta
+  automaticamente e cada objeto pode ter seu tamanho de célula
+  (personagem menor), como no vídeo. Riscos: todo material precisa usar
+  esse shader, e a iluminação precisa ser controlada à mão.
+- **(c) Híbrido**: (a) para o cenário e (b) para personagens.
+
+**Critérios para escolher**: parecer com 5.1/5.2; 60 FPS no navegador
+(seção 4); oclusão correta (personagem atrás de árvore some atrás dela);
+ser simples o bastante para o resto do projeto conviver com a técnica.
+**[proposta: decidir por protótipo, não por opinião]**
+
+## 6. Câmera e controles
+
+- **Câmera alta na diagonal**, seguindo o jogador. **[usuário]** O
+  jogador não controla a câmera (não há mouse). Aproximação (zoom) fica
+  reservada para momentos especiais, como a entrada de um boss.
+  **[proposta]**
+- **Só teclado.** **[usuário]** Mapeamento inicial **[proposta]**,
+  ajustável na fase de combate:
+
+| Tecla | Ação |
+|---|---|
+| W A S D | mover |
+| Shift (segurar) | correr (gasta stamina) |
+| Espaço | rolar / esquivar (gasta stamina, instante de invencibilidade) |
+| J | ataque leve (mão direita) |
+| K | ataque forte (mão direita) |
+| L (segurar) | mão esquerda: bloquear com escudo, ou atacar se for arma |
+| O | ação especial da mão esquerda (ex.: aparo) |
+| Q | travar / soltar o alvo |
+| Tab | trocar de alvo travado |
+| R | usar frasco de cura |
+| E | interagir / pegar item / descansar |
+| Esc | menu (inventário, equipamento, opções) |
+
+- Todas as ações passam pelo `InputMap` da Godot, com nomes de ação
+  (`attack_light`, `dodge`…), para dar para remapear e adicionar
+  controle/celular no futuro sem mexer na lógica do jogo.
+
+## 7. Jogabilidade
+
+### 7.1 Ciclo principal
+1. Partir do HUB e explorar uma área. **[usuário]**
+2. Matar mobs e juntar a **moeda** (almas, sangue ou outro nome:
+   **[a definir]**). **[usuário]**
+3. Achar um **ponto de descanso** (equivalente à fogueira; nome
+   **[a definir]**). Descansar recupera a vida, reabastece o frasco de
+   cura e faz os inimigos comuns voltarem. É lá que se sobe de nível.
+   **[proposta]**
+4. Gastar a moeda para subir de nível e aumentar atributos. **[usuário]**
+5. Derrotar o boss do caminho principal para liberar a próxima região.
+   **[usuário]**
+
+### 7.2 Morte **[proposta, estilo DS1]**
+- Ao morrer, o jogador volta no último ponto de descanso usado.
+- Toda a moeda que ele carregava fica caída onde ele morreu, marcada no
+  mundo. Voltando lá, recupera tudo.
+- Se morrer de novo antes de recuperar, a moeda caída some para sempre.
+- Bosses derrotados não voltam; inimigos comuns voltam ao descansar.
+
+### 7.3 Combate
+- **Vida e stamina** **[usuário]**. Atacar, rolar, bloquear e correr
+  gastam stamina; ela recupera sozinha quando você para. **[proposta]**
+- **Uma arma em cada mão** **[usuário]**: mão direita ataca (leve e
+  forte); mão esquerda bloqueia (escudo), apara, ou ataca se for arma.
+- **Rolamento** com um instante de invencibilidade. **[proposta]**
+- **Travar no alvo**: o personagem passa a encarar o inimigo travado; um
+  círculo marca o alvo no chão. **[proposta]**
+- **Frasco de cura** com poucas doses, reabastecido ao descansar.
+  **[proposta]**
+- Ataques de inimigos e bosses sempre têm um **aviso visual** antes do
+  golpe (pose, brilho), para dar para reagir: o jogo é difícil, mas
+  justo. **[proposta]**
+
+### 7.4 Níveis e atributos
+- Nível sobe gastando a moeda no ponto de descanso; o custo cresce a cada
+  nível. Moeda vem de mobs e bosses. **[usuário]**
+- Atributos iniciais **[proposta]**: **Vigor** (vida), **Fôlego**
+  (stamina), **Força** e **Destreza** (dano e requisitos de armas).
+  Atributos de magia (ex.: Fé, Intelecto) entram na fase de poderes.
+
+### 7.5 Itens e equipamento
+- Armas (por mão), escudos e peças de armadura (cabeça, peito, mãos,
+  pernas). **[proposta]**
+- Itens caídos aparecem no chão com o nome; pegar com E. **[proposta]**
+- Armas escalam com atributos. Peso, durabilidade e troca rápida de
+  armas: **[a definir]** na fase de itens.
+
+## 8. Mundo e estrutura
+
+- **HUB** central com ponto de descanso, de onde saem os caminhos.
+  **[usuário]**
+- Caminhos abertos logo de cara **[usuário]**:
+  - **Caminho principal (oficial)** → leva ao **primeiro boss**, que
+    libera a próxima região da história. Tem itens bons, porém mais
+    fracos e mais fáceis de conseguir.
+  - **Pântano** → opcional.
+  - **Mais um lugar opcional** → **[a definir]** (ex.: ruínas).
+  - **Catacumbas** → opcional, o caminho **mais difícil**, com os
+    **melhores itens**.
+- **Atalhos** que voltam para o HUB, como no DS1 (abrir uma porta ou
+  descer um elevador que conecta a área de volta). **[proposta]**
+- Regiões depois do primeiro boss: **[a definir]**.
+
+```
+                    [ Região 2 ]  ← liberada pelo Boss 1
+                         ▲
+                     ☠ BOSS 1
+                         │ caminho principal (itens bons, fáceis)
+ [ Opcional 3 ] ──── ◊ HUB ◊ ──── [ Pântano ]
+   (a definir)      (descanso)     (opcional)
+                         │
+                  [ Catacumbas ]  (mais difícil, melhores itens)
+          ···· atalhos voltam para o HUB ····
+```
+
+## 9. Interface (HUD) — estilo souls **[usuário: "bem parecido de souls like"]**
+
+- **Canto superior esquerdo**: barra de vida e barra de stamina.
+- **Canto inferior esquerdo**: equipamento atual (mão esquerda, mão
+  direita, item de uso, e depois magia).
+- **Canto inferior direito**: quantidade de moeda.
+- **Embaixo, no centro**: barra grande do boss com o nome, só durante a
+  luta.
+- Inimigos comuns: barrinha de vida em cima depois de levarem dano.
+- Fonte monoespaçada e barras com cara de ASCII, combinando com o mundo.
+  **[proposta]**
+
+```
+┌──────────────────────────────────────────────┐
+│ ▓▓▓▓▓▓▓▓▓▓▓▓░░░░  vida                         │
+│ ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓░  stamina                      │
+│                                              │
+│            ////|||\\\     @@##WM             │
+│                  ▬▬▬                         │
+│                ( ◎ )   ← alvo travado        │
+│                                              │
+│ ┌─┐                                          │
+│ │⚔│ ┌─┐ ┌─┐         NOME DO BOSS             │
+│ └─┘ │▣│ │✚│  ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓░░░░      ☼ 4298│
+└──────────────────────────────────────────────┘
+```
+
+## 10. História e mundo **[a definir]**
+
+- Ainda não há história. **Não inventar lore, nomes de lugares,
+  personagens ou textos definitivos** sem perguntar ao dono do projeto;
+  usar nomes provisórios claramente marcados (ex.: `Boss1`, `Opcional3`).
+- Tom: dark fantasy, melancólico, mundo decadente (DS1 como referência
+  de clima, não de conteúdo).
+- A história vira uma fase própria do plano.
+
+## 11. Abordagens consideradas
+
+| Decisão | Opções | Escolha | Por quê |
+|---|---|---|---|
+| Engine | Godot 4, Unity, Unreal 5, código web puro (Three.js) | **Godot 4** **[usuário]** | Gratuita de verdade, leve, roda na web, mais fácil para iniciante, e cenas/scripts/shaders são texto simples que o Claude lê e edita. Unreal não exporta para web e mira realismo (que o ASCII descarta). Unity funciona mas não ganha em nada relevante e é mais pesada. Web puro seria o mais leve, mas sem editor visual de mapas. |
+| Online | MMO real, online leve (mensagens/fantasmas), solo | **Solo, modo história** **[usuário]** | MMO exigiria servidor 24h, contas, banco de dados e combate decidido pelo servidor (ruim para timing souls). |
+| Câmera | Alta na diagonal, atrás do ombro | **Alta na diagonal** **[usuário]** | ASCII fica legível, é o visual da referência, bem mais simples e cabe num primeiro jogo. Perde a escala de "olhar para cima" para bosses gigantes. |
+| Técnica ASCII | Pós-processo, material por objeto, híbrido | **Decidir no protótipo da Fase 1** **[proposta]** | Ver 5.3. |
+| Plataforma | Navegador desktop, celular, download | **Navegador desktop, só teclado** **[usuário]** | Plano B se a web não aguentar: exportar para download (Windows/Linux/Mac) sem trocar de engine. |
+
+## 12. Fases (visão geral)
+
+O plano detalhado fica no documento de plano. A ordem de alto nível
+abaixo respeita o pedido do dono: núcleo do jogo, depois **design de
+boss**, depois **itens**, depois **poderes/armas**. **[usuário + proposta]**
+
+0. **Preparação**: Godot instalada, projeto criado, cena vazia exportada
+   e aberta no navegador, publicação simples funcionando.
+1. **Protótipo do visual ASCII** (decisivo): cena de teste com pedra,
+   árvore, grama, água, chuva e um boneco andando; escolher a técnica
+   (5.3), medir FPS no navegador, escrever o guia de estilo.
+2. **Personagem e câmera**: andar, correr, rolar, stamina, câmera alta,
+   colisões.
+3. **Combate base**: ataques leve e forte, uma arma em cada mão (armas
+   fixas de teste), bloqueio, dano, vida, morte, travar no alvo, boneco
+   de treino.
+4. **Inimigos comuns**: IA simples (patrulhar, perseguir, atacar com
+   aviso), 2–3 tipos.
+5. **Ciclo souls**: ponto de descanso, frasco de cura, moeda dos mobs,
+   moeda caída na morte, inimigos voltando, salvar no navegador.
+6. **Níveis e atributos**: subir de nível no descanso, Vigor, Fôlego,
+   Força, Destreza.
+7. **HUB e caminho principal** (fatia jogável): o HUB e a primeira área
+   do caminho principal, com atalho.
+8. **Design do primeiro boss**: arena, padrões de ataque com fases,
+   barra de boss, recompensa, liberar a próxima região.
+9. **Itens e equipamento**: armas, escudos, armaduras, itens no chão,
+   inventário, escala com atributos, itens espalhados pelos caminhos.
+10. **Poderes e armas especiais**: magias/habilidades e seus atributos.
+11. **Regiões opcionais**: Pântano, terceiro lugar e Catacumbas.
+12. **Clima e destruição**: relâmpago, árvore que cai e queima (a chuva
+    básica já entra na Fase 1).
+13. **História e mundo**: lore, textos de itens, NPCs.
+14. **Som e música**.
+15. **Polimento e lançamento** na web.
+
+Depois (fora do escopo atual): controle (gamepad), celular.
+
+Cada fase termina com algo **jogável no navegador** e com o que mudou
+explicado em linguagem simples para o dono do projeto.
+
+## 13. Riscos técnicos
+
+1. **Desempenho na web** (o maior): grama densa + efeito ASCII + brilho
+   em WebGL 2. Mitigação: a Fase 1 mede antes de tudo; o próprio ASCII
+   permite renderizar o 3D em baixa resolução; densidade de grama
+   ajustável.
+2. **Limites do renderizador Compatibility**: alguns efeitos podem não
+   existir ou funcionar diferente. Mitigação: testar cada efeito no
+   navegador logo que ele nasce, não só no editor.
+3. **Combate só no teclado**: travar no alvo e esquiva precisam ser bons
+   sem mouse. Mitigação: testar o "sentir" cedo (Fase 2–3).
+4. **Escopo**: um souls inteiro é grande. Mitigação: fases pequenas,
+   cada uma jogável; regiões e conteúdo depois do núcleo.
+
+## 14. O que fica a critério de quem constrói
+
+- Estrutura de pastas e arquitetura dos scripts (sugestão: projeto Godot
+  numa pasta `game/`, separado de `docs/`).
+- Escolha da técnica ASCII dentro dos critérios de 5.3.
+- Fonte monoespaçada (licença aberta) e rampa de glifos.
+- Origem dos modelos 3D e animações (pacotes CC0, formas simples, ou
+  Blender), desde que com licença registrada em `CREDITS.md`.
+- Números de balanceamento (dano, custos de stamina, curva de nível).
+- Ferramenta de testes automatizados para a lógica (ex.: GUT ou
+  gdUnit4) e como rodar a Godot pela linha de comando para testes e
+  exportação.
+- Onde hospedar a versão web (itch.io ou GitHub Pages).
