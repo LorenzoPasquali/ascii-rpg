@@ -1,0 +1,56 @@
+[gd_resource type="Resource" script_class="WeaponData" format=3]
+
+[ext_resource type="Script" path="res://combat/weapon_data.gd" id="weapon"]
+[ext_resource type="Script" path="res://combat/attack_data.gd" id="attack"]
+[ext_resource type="PackedScene" path="res://player/rig/parts/blade_test.tscn" id="part"]
+
+[sub_resource type="Resource" id="l1"]
+script = ExtResource("attack")
+pose = &"slash_in"
+windup_s = 0.2
+active_s = 0.12
+recover_s = 0.3
+damage = 20.0
+stamina_cost = 18.0
+reach_m = 2.0
+arc_deg = 130.0
+step_m = 0.5
+freeze_s = 0.05
+from_right = true
+
+[sub_resource type="Resource" id="l2"]
+script = ExtResource("attack")
+pose = &"slash_out"
+windup_s = 0.16
+active_s = 0.12
+recover_s = 0.36
+damage = 22.0
+stamina_cost = 18.0
+reach_m = 2.0
+arc_deg = 130.0
+step_m = 0.5
+freeze_s = 0.05
+from_right = false
+
+[sub_resource type="Resource" id="h"]
+script = ExtResource("attack")
+pose = &"overhead"
+windup_s = 0.2
+active_s = 0.14
+recover_s = 0.55
+damage = 45.0
+stamina_cost = 32.0
+reach_m = 2.2
+arc_deg = 70.0
+step_m = 0.9
+freeze_s = 0.1
+from_right = true
+charge_min_s = 0.35
+charge_max_s = 0.9
+damage_full = 60.0
+
+[resource]
+script = ExtResource("weapon")
+part = ExtResource("part")
+light = Array[ExtResource("attack")]([SubResource("l1"), SubResource("l2")])
+heavy = SubResource("h")

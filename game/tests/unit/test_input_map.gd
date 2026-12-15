@@ -5,7 +5,7 @@ const KEYS := {
 	"move_forward": KEY_W, "move_back": KEY_S, "move_left": KEY_A, "move_right": KEY_D,
 	"dodge": KEY_SHIFT, "jump": KEY_SPACE, "use_slot_1": KEY_C, "use_slot_2": KEY_V,
 	"lock_target": KEY_Q, "switch_target": KEY_TAB, "interact": KEY_E, "menu": KEY_ESCAPE,
-	"lab_second_hand": KEY_H, "lab_jump": KEY_J,
+	"lab_second_hand": KEY_H, "lab_jump": KEY_J, "lab_left_hand": KEY_K,
 }
 
 

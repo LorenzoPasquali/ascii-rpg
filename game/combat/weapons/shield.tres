@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="WeaponData" format=3]
+
+[ext_resource type="Script" path="res://combat/weapon_data.gd" id="weapon"]
+[ext_resource type="Script" path="res://combat/attack_data.gd" id="attack"]
+[ext_resource type="PackedScene" path="res://player/rig/parts/shield_test.tscn" id="part"]
+
+
+[resource]
+script = ExtResource("weapon")
+part = ExtResource("part")
+blocks = true

@@ -1,0 +1,256 @@
+class_name Fighter
+extends RefCounted
+## O relógio do combate: em que momento do golpe, do bloqueio ou do tombo o
+## personagem está. Sem cena: quem move é o motor, e quem desenha, o boneco.
+##
+## O preparo começa no instante do clique. No fim dele, com o botão solto sai
+## o leve; ainda apertado, o mesmo gesto segue carregando e vira o pesado.
+
+signal attack_started
+signal swung
+signal blocked(hit: Hit)
+signal hurt(hit: Hit)
+signal guard_broken
+
+enum State { FREE, WINDUP, CHARGE, ACTIVE, RECOVER, BLOCK, STAGGER, DEAD }
+enum Hand { LEFT, RIGHT }
+
+## Parte da volta a partir da qual o próximo golpe pode emendar.
+const CHAIN_FROM := 0.6
+const COMBO_PAUSE_S := 0.6
+const STAGGER_S := 0.35
+const GUARD_BREAK_S := 0.9
+## Depois de cambalear, este tempo sem cambalear de novo.
+const POISE_S := 0.3
+const DEATH_S := 1.2
+const ATTACK_WALK := 0.25
+const BLOCK_WALK := 0.45
+const STAGGER_MPS := 3.0
+
+var state := State.FREE
+var hand := Hand.RIGHT
+var attack: AttackData
+## 0 a 1 dentro do estado atual.
+var progress := 0.0
+## 0 a 1: quanto o pesado carregou.
+var charge := 0.0
+## Quanto do arco a lâmina percorreu neste quadro; -1 fora do golpe.
+var swing_progress := -1.0
+## Para onde o golpe vai, ou para onde o tombo empurra.
+var direction := Vector3.BACK
+
+var _stamina: Stamina
+var _health: Health
+var _weapons := {}
+var _time := 0.0
+var _length := 0.0
+var _advanced := 0.0
+var _combo := 0
+var _combo_wait := 0.0
+var _poise_wait := 0.0
+
+
+func _init(stamina: Stamina, health: Health) -> void:
+	_stamina = stamina
+	_health = health
+
+
+## `null` esvazia a mão.
+func set_weapon(which: Hand, weapon: WeaponData) -> void:
+	_weapons[which] = weapon
+	if hand == which and state not in [State.STAGGER, State.DEAD]:
+		cancel()
+
+
+func weapon(which: Hand) -> WeaponData:
+	return _weapons.get(which)
+
+
+func step(input: PlayerInput, grounded: bool, delta: float) -> void:
+	_time += delta
+	_poise_wait = maxf(_poise_wait - delta, 0.0)
+	var before := maxf(swing_progress, 0.0)
+	swing_progress = -1.0
+	progress = clampf(_time / _length, 0.0, 1.0) if _length > 0.0 else 0.0
+	var button := input.left if hand == Hand.LEFT else input.right
+	match state:
+		State.FREE, State.BLOCK:
+			_combo_wait = maxf(_combo_wait - delta, 0.0)
+			_step_free(input, grounded)
+		State.WINDUP:
+			direction = input.facing
+			if not grounded:
+				cancel()
+			elif _done():
+				if button.held and weapon(hand).heavy != null:
+					attack = weapon(hand).heavy
+					_enter(State.CHARGE, attack.charge_max_s)
+				else:
+					_swing()
+		State.CHARGE:
+			direction = input.facing
+			charge = clampf((_time - attack.charge_min_s) / (attack.charge_max_s - attack.charge_min_s), 0.0, 1.0)
+			if not grounded:
+				cancel()
+			elif _done() or (not button.held and _time >= attack.charge_min_s):
+				_swing()
+		State.ACTIVE:
+			_advanced = progress - before
+			swing_progress = progress
+			if _done():
+				_enter(State.RECOVER, attack.recover_s)
+		State.RECOVER:
+			# Clique adiantado emenda o próximo antes de voltar à guarda.
+			if _done() or (progress >= CHAIN_FROM and _wants_attack(input)):
+				_enter(State.FREE, 0.0)
+				_combo_wait = COMBO_PAUSE_S
+				_step_free(input, grounded)
+		State.STAGGER:
+			if _done():
+				_enter(State.FREE, 0.0)
+				_step_free(input, grounded)
+
+
+## Um golpe chegou. Devolve se contou (a esquiva e a morte ignoram).
+func receive(hit: Hit, facing: Vector3, invulnerable: bool) -> bool:
+	if invulnerable or state == State.DEAD:
+		return false
+	if state == State.BLOCK and _covers(hit, facing):
+		_stamina.drain(hit.damage * weapon(hand).block_cost_per_damage)
+		blocked.emit(hit)
+		if _stamina.current <= 0.0:
+			_stagger(hit, GUARD_BREAK_S)
+			guard_broken.emit()
+		return true
+	_health.take(hit.damage)
+	if _health.is_dead():
+		swing_progress = -1.0
+		direction = hit.direction
+		_enter(State.DEAD, DEATH_S)
+	elif state != State.ACTIVE and _poise_wait <= 0.0:
+		_stagger(hit, STAGGER_S)
+	hurt.emit(hit)
+	return true
+
+
+func damage() -> float:
+	return lerpf(attack.damage, attack.damage_full, charge) if attack.charge_max_s > 0.0 else attack.damage
+
+
+func is_heavy() -> bool:
+	return attack != null and attack.charge_max_s > 0.0
+
+
+## Quanto da velocidade de andar sobra.
+func move_scale() -> float:
+	match state:
+		State.FREE: return 1.0
+		State.BLOCK: return BLOCK_WALK
+		State.WINDUP, State.CHARGE, State.RECOVER: return ATTACK_WALK
+	return 0.0
+
+
+## Velocidade que o golpe ou o tombo impõe; `null` quando ele anda sozinho.
+func forced_velocity(delta: float) -> Variant:
+	if swing_progress >= 0.0:
+		return direction * attack.step_m * _advanced / delta
+	match state:
+		State.STAGGER: return direction * STAGGER_MPS * pow(1.0 - progress, 2.0)
+		State.DEAD: return direction * STAGGER_MPS * pow(1.0 - progress, 4.0)
+	return null
+
+
+func can_turn() -> bool:
+	return state in [State.FREE, State.BLOCK, State.WINDUP, State.CHARGE]
+
+
+func can_dodge() -> bool:
+	return state in [State.FREE, State.BLOCK] or (state == State.RECOVER and progress >= 0.5)
+
+
+func can_jump() -> bool:
+	return can_dodge()
+
+
+## Larga o que estiver fazendo (esquiva, pulo, janela sem foco).
+func cancel() -> void:
+	if state != State.DEAD:
+		charge = 0.0
+		swing_progress = -1.0
+		_enter(State.FREE, 0.0)
+
+
+func revive() -> void:
+	_health.refill()
+	_combo = 0
+	_poise_wait = 0.0
+	charge = 0.0
+	_enter(State.FREE, 0.0)
+
+
+func _step_free(input: PlayerInput, grounded: bool) -> void:
+	if grounded:
+		for which: Hand in [Hand.RIGHT, Hand.LEFT]:
+			var button := input.left if which == Hand.LEFT else input.right
+			var held_weapon := weapon(which)
+			if held_weapon != null and not held_weapon.blocks and button.wants() and _stamina.current > 0.0:
+				button.consume()
+				_start(which, held_weapon)
+				return
+	var guard := _guarding_hand(input) if grounded else -1
+	if guard >= 0:
+		if state != State.BLOCK:
+			hand = guard as Hand
+			_enter(State.BLOCK, 0.0)
+	elif state == State.BLOCK:
+		_enter(State.FREE, 0.0)
+
+
+func _wants_attack(input: PlayerInput) -> bool:
+	return (input.right.wants() and weapon(Hand.RIGHT) != null) or (input.left.wants() and weapon(Hand.LEFT) != null)
+
+
+func _guarding_hand(input: PlayerInput) -> int:
+	for which: Hand in [Hand.LEFT, Hand.RIGHT]:
+		var button := input.left if which == Hand.LEFT else input.right
+		if button.held and weapon(which) != null and weapon(which).blocks:
+			return which
+	return -1
+
+
+func _start(which: Hand, held_weapon: WeaponData) -> void:
+	_combo = (_combo + 1) % held_weapon.light.size() if _combo_wait > 0.0 and which == hand else 0
+	hand = which
+	attack = held_weapon.light[_combo]
+	charge = 0.0
+	_enter(State.WINDUP, attack.windup_s)
+	attack_started.emit()
+
+
+func _swing() -> void:
+	_stamina.drain(attack.stamina_cost)
+	_enter(State.ACTIVE, attack.active_s)
+	swung.emit()
+
+
+func _stagger(hit: Hit, seconds: float) -> void:
+	direction = hit.direction
+	charge = 0.0
+	_poise_wait = seconds + POISE_S
+	_enter(State.STAGGER, seconds)
+
+
+func _covers(hit: Hit, facing: Vector3) -> bool:
+	return _stamina.current > 0.0 \
+			and facing.angle_to(-hit.direction) <= deg_to_rad(weapon(hand).block_arc_deg) * 0.5
+
+
+func _enter(next: State, length: float) -> void:
+	state = next
+	_time = 0.0
+	_length = length
+	progress = 0.0
+
+
+func _done() -> bool:
+	return _time >= _length - 0.0001

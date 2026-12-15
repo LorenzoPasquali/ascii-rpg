@@ -55,6 +55,7 @@ func build() -> void:
 	_save("shin", _shin(), _box(-0.15, -0.48, -0.16, 0.15, 0.14, 0.19), 0.0125, 0.5)
 	_save("foot", _foot(), _box(-0.12, -0.12, -0.14, 0.12, 0.1, 0.28), 0.0115, 0.45)
 	_save("leg_prosthetic", _prosthetic(), _box(-0.18, -0.94, -0.18, 0.18, 0.12, 0.2), 0.0135, 0.45)
+	_save("shield", _shield(), _box(-0.33, -0.33, -0.08, 0.33, 0.33, 0.12), 0.0135, 0.5)
 	_save("blade", _blade(), _box(-0.2, -0.08, -0.34, 0.2, 0.08, 1.34), 0.012, 0.2)
 
 
@@ -474,4 +475,20 @@ func _blade() -> Array:
 			var q := Vector3(absf(p.x), p.y, p.z)
 			var d := S.limb(q, Vector3(0, 0, 0.1), Vector3(0.16, 0, 0.14), 0.026, 0.016)
 			return minf(d, S.ball(p, Vector3(0, 0, -0.2), Vector3(0.036, 0.036, 0.036))), PLATE],
+	]
+
+
+## Escudo provisório: tábuas, aro de ferro e umbigo. A mão fica na origem,
+## atrás dele, e a frente é +Z.
+func _shield() -> Array:
+	# Levemente curvo, como uma tampa.
+	var front := func(p: Vector3) -> float: return p.z - 0.055 + Vector2(p.x, p.y).length_squared() * 0.45
+	return [
+		[func(p: Vector3) -> float:
+			var plank := 0.005 * smoothstep(0.012, 0.0, absf(fposmod(p.x + 0.05, 0.1) - 0.05))
+			return maxf(Vector2(p.x, p.y).length() - 0.275, absf(front.call(p)) - 0.016 + plank) * 0.9,
+			func(p: Vector3, _n: Vector3) -> Color: return WOOD.darkened(0.25 + 0.2 * sin(floorf((p.x + 0.05) / 0.1) * 2.4) + 0.08 * sin(p.y * 40.0 + p.x * 9.0))],
+		[func(p: Vector3) -> float: return Vector2(Vector2(p.x, p.y).length() - 0.28, front.call(p)).length() - 0.022, PLATE],
+		[func(p: Vector3) -> float: return S.ball(p, Vector3(0, 0, 0.055), Vector3(0.075, 0.075, 0.05)), STEEL],
+		[func(p: Vector3) -> float: return maxf(absf(p.y) - 0.022, maxf(Vector2(p.x, p.y).length() - 0.27, absf(front.call(p)) - 0.026)), PLATE_DARK],
 	]

@@ -9,3 +9,6 @@ var facing := Vector3.BACK
 var run := false
 var dodge := false
 var jump := false
+## Botões do mouse: um para cada mão.
+var left := AttackButton.new()
+var right := AttackButton.new()

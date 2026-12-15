@@ -8,6 +8,8 @@ render_mode unshaded, skip_vertex_transform, cull_disabled, fog_disabled, shadow
 uniform vec4 dust_color : source_color = vec4(0.66, 0.58, 0.47, 1.0);
 uniform float brightness = 1.7;
 uniform vec2 letter_m = vec2(0.11, 0.165);
+// 1 = brilha sozinha, sem depender da luz em volta (faíscas).
+uniform float glow : hint_range(0.0, 1.0) = 0.0;
 // Posição na rampa, da letra mais cheia à mais rala.
 uniform float glyphs[4];
 
@@ -21,7 +23,7 @@ void vertex() {
 	glyph_index = glyphs[int(min(age * 4.0, 3.0))];
 	float size = length(MODEL_MATRIX[0].xyz);
 	VERTEX = (VIEW_MATRIX * vec4(center, 1.0)).xyz + vec3(VERTEX.xy * letter_m * size, 0.0);
-	tint = dust_color.rgb * brightness * (1.0 - age * 0.6) * ascii_light_at(center, vec3(0.0, 1.0, 0.0), 0.6);
+	tint = dust_color.rgb * brightness * (1.0 - age * 0.6) * mix(ascii_light_at(center, vec3(0.0, 1.0, 0.0), 0.6), vec3(1.0), glow);
 }
 
 void fragment() {

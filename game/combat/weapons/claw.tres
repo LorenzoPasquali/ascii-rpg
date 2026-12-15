@@ -1,0 +1,57 @@
+[gd_resource type="Resource" script_class="WeaponData" format=3]
+
+[ext_resource type="Script" path="res://combat/weapon_data.gd" id="weapon"]
+[ext_resource type="Script" path="res://combat/attack_data.gd" id="attack"]
+
+[sub_resource type="Resource" id="l1"]
+script = ExtResource("attack")
+pose = &"claw_in"
+windup_s = 0.13
+active_s = 0.1
+recover_s = 0.24
+damage = 14.0
+stamina_cost = 13.0
+reach_m = 1.4
+arc_deg = 110.0
+step_m = 0.4
+freeze_s = 0.04
+from_right = false
+
+[sub_resource type="Resource" id="l2"]
+script = ExtResource("attack")
+pose = &"claw_out"
+windup_s = 0.13
+active_s = 0.1
+recover_s = 0.24
+damage = 14.0
+stamina_cost = 13.0
+reach_m = 1.4
+arc_deg = 110.0
+step_m = 0.4
+freeze_s = 0.04
+from_right = true
+
+[sub_resource type="Resource" id="h"]
+script = ExtResource("attack")
+pose = &"claw_lunge"
+windup_s = 0.16
+active_s = 0.12
+recover_s = 0.45
+damage = 34.0
+stamina_cost = 26.0
+reach_m = 1.6
+arc_deg = 90.0
+step_m = 1.1
+freeze_s = 0.09
+from_right = false
+charge_min_s = 0.3
+charge_max_s = 0.8
+damage_full = 46.0
+
+[resource]
+script = ExtResource("weapon")
+light = Array[ExtResource("attack")]([SubResource("l1"), SubResource("l2")])
+heavy = SubResource("h")
+trail_axis = Vector3(0, -1, 0)
+trail_from_m = 0.02
+trail_to_m = 0.3

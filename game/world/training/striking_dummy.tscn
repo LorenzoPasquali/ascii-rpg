@@ -1,0 +1,51 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://world/training/striking_dummy.gd" id="1"]
+[ext_resource type="Script" path="res://combat/hurtbox.gd" id="2"]
+[ext_resource type="Material" path="res://materials/painted.tres" id="painted"]
+[ext_resource type="ArrayMesh" path="res://world/training/meshes/striker_post.res" id="m_striker_post"]
+[ext_resource type="ArrayMesh" path="res://world/training/meshes/striker_arm.res" id="m_striker_arm"]
+
+[sub_resource type="CylinderShape3D" id="body"]
+radius = 0.26
+height = 1.7
+
+[node name="StrikingDummy" type="Node3D" node_paths=PackedStringArray("pivot", "hurtbox", "arm", "lamp") groups=["ascii_character"]]
+script = ExtResource("1")
+pivot = NodePath("Pivot")
+hurtbox = NodePath("Hurtbox")
+arm = NodePath("Pivot/Arm")
+lamp = NodePath("Pivot/Arm/Lamp")
+
+[node name="Pivot" type="Node3D" parent="."]
+
+[node name="Mesh" type="MeshInstance3D" parent="Pivot"]
+material_override = ExtResource("painted")
+mesh = ExtResource("m_striker_post")
+
+[node name="Arm" type="Node3D" parent="Pivot"]
+position = Vector3(0, 1.05, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="Pivot/Arm"]
+material_override = ExtResource("painted")
+mesh = ExtResource("m_striker_arm")
+
+[node name="Lamp" type="OmniLight3D" parent="Pivot/Arm" groups=["ascii_light"]]
+position = Vector3(0, 0.3, 1.5)
+light_color = Color(0.91, 0.94, 1, 1)
+light_energy = 0.0
+omni_range = 3.5
+
+[node name="Hurtbox" type="Area3D" parent="."]
+position = Vector3(0, 1, 0)
+collision_layer = 4
+script = ExtResource("2")
+radius_m = 0.32
+
+[node name="Body" type="StaticBody3D" parent="."]
+collision_layer = 4
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="Body"]
+position = Vector3(0, 0.85, 0)
+shape = SubResource("body")

@@ -99,6 +99,22 @@ detalhe miúdo. O manto e as pontas do cachecol têm ossos (`ClothChain`), e a s
 - **Buraco na frente do jogador**: peças com mais de 1,3 m que ficam entre
   a câmera e ele somem em volta dele (`ascii_object_peek.gdshader`).
 
+## Combate
+
+| Efeito | Letras | Cor |
+|---|---|---|
+| Rastro da arma | `- / \| \`, no rumo do corte; some em 0,2 s | osso claro |
+| Faíscas do acerto e do bloqueio | `* + ' .`, na direção do golpe | osso claro |
+| Anel do alvo travado | `- = ~` no chão, girando devagar | osso claro |
+| Barra de vida | blocos; o que se perdeu fica apagado por 0,5 s | osso |
+
+- Nada de vermelho nem laranja nos efeitos de golpe.
+- No acerto, só quem bate e quem apanha congelam (0,04 a 0,10 s); o mundo
+  continua. A câmera treme e volta sozinha, sem mexer na mira.
+- Todo golpe tem pose armada e pose passada, em `attack_poses.gd`. O preparo
+  precisa se ler parado, só pela silhueta.
+- Quem bate no jogador avisa antes, com movimento e luz fria.
+
 ## Camadas e grupos
 
 | Tipo | Nome | Uso |
@@ -111,6 +127,8 @@ detalhe miúdo. O manto e as pontas do cachecol têm ossos (`ClothChain`), e a s
 | Grupo | `ascii_light` | `OmniLight3D` que ilumina o mundo (até 4 por vez) |
 | Grupo | `ascii_moon` | a luz do luar |
 | Grupo | `water_area` | área de água |
+| Grupo | `player` | o jogador |
+| Grupo | `lock_target` | quem pode ser travado como alvo |
 | Grupo | `solid` | peças que ganham colisão sozinhas |
 | Física 1 | `world` | chão, paredes e peças sólidas |
 | Física 2 | `player` | o jogador |

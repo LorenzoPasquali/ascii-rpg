@@ -1,0 +1,20 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://world/fx/lock_ring.gd" id="1"]
+[ext_resource type="Shader" path="res://world/fx/letters.gdshader" id="2"]
+[ext_resource type="Resource" path="res://ascii/glyphs/glyph_ramp.tres" id="3"]
+
+[sub_resource type="ShaderMaterial" id="material"]
+shader = ExtResource("2")
+shader_parameter/brightness = 1.5
+shader_parameter/letter_m = Vector2(0.13, 0.195)
+shader_parameter/toward_camera_m = 0.5
+
+[node name="LockRing" type="MultiMeshInstance3D" groups=["ascii_skip"]]
+visible = false
+layers = 2
+cast_shadow = 0
+material_override = SubResource("material")
+custom_aabb = AABB(-3, -1, -3, 6, 3, 6)
+script = ExtResource("1")
+ramp = ExtResource("3")

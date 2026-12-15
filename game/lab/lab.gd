@@ -3,12 +3,16 @@ extends Node3D
 ## quebrou. Liga/desliga o ASCII, a grama, a chuva e a masmorra.
 
 const CELL_LIMITS := Vector2(4, 24)
+const LEFT_NAMES: Array[String] = ["garra", "escudo", "espada"]
 
 @export var style: AsciiStyle
 @export var content: Node3D
 @export var camera: GameCamera
 @export var legend: Label
-@export var stamina_bar: StaminaBar
+@export var stamina_bar: TextBar
+@export var health_bar: TextBar
+@export var fade: Fade
+@export var lock_ring: LockRing
 @export var player: Player
 @export var rain: Rain
 @export_group("Modo masmorra")
@@ -37,6 +41,10 @@ func _ready() -> void:
 	RenderingServer.global_shader_parameter_set("ascii_background", style.background)
 	stamina_bar.watch(player.stamina)
 	stamina_bar.add_theme_color_override("font_color", style.stamina)
+	health_bar.watch(player.health)
+	player.impact.connect(camera.shake)
+	player.lock.changed.connect(_on_lock_changed)
+	player.died.connect(_on_player_died)
 	player.stepped_in_water.connect(func(at: Vector3): get_tree().call_group("lab_water", "add_ripple", at))
 	camera.zoom_changed.connect(func(_zoom): _refresh_cells())
 	_refresh_cells()
@@ -69,6 +77,11 @@ func _unhandled_input(event: InputEvent) -> void:
 		_set_dungeon(not _dungeon_on)
 	elif event.is_action_pressed("lab_second_hand"):
 		player.abilities.second_hand = not player.abilities.second_hand
+	elif event.is_action_pressed("lab_left_hand"):
+		# Sem a segunda mão não há o que trocar: a primeira vez só a liga.
+		if player.abilities.second_hand:
+			player.cycle_left_weapon()
+		player.abilities.second_hand = true
 	elif event.is_action_pressed("lab_jump"):
 		player.abilities.jump = not player.abilities.jump
 	elif event.is_action_pressed("lab_zoom_in"):
@@ -108,6 +121,19 @@ func _set_dungeon(on: bool) -> void:
 	get_tree().call_group("lab_flowers", "set_visible", not on and _grass_level > 0)
 
 
+func _on_lock_changed(target: Node3D) -> void:
+	camera.focus = target
+	lock_ring.target = target
+
+
+## Cai, a tela escurece, e ele volta ao começo com tudo cheio.
+func _on_player_died() -> void:
+	await get_tree().create_timer(Fighter.DEATH_S).timeout
+	fade.cross(func() -> void:
+		player.revive()
+		camera.snap_to_target())
+
+
 func _resize_cells(delta_px: float) -> void:
 	var width := clampf(_scenery_base.x + delta_px, CELL_LIMITS.x, CELL_LIMITS.y)
 	_scenery_base = style.scenery_cell_px * (width / style.scenery_cell_px.x)
@@ -140,6 +166,8 @@ func _update_legend() -> void:
 		"[G] grama: nível %d" % _grass_level,
 		"[R] chuva: %s   [L] masmorra: %s" % [_on_off(_rain_on), _on_off(_dungeon_on)],
 		"[H] segunda mão: %s   [J] pulo: %s" % [_on_off(player.abilities.second_hand), _on_off(player.abilities.jump)],
+		"[K] mão esquerda: %s" % (LEFT_NAMES[player.left_choice] if player.abilities.second_hand else "nada"),
+		"[clique] golpe de cada mão   [Q] travar   [Tab] trocar alvo",
 		"[ [ ] ou - = ] célula: %dx%d  personagem: %dx%d" % [_scenery_px.x, _scenery_px.y, _character_px.x, _character_px.y],
 		"[roda do mouse] zoom: %.2f" % camera.zoom,
 	])

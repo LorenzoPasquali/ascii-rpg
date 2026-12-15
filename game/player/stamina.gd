@@ -43,6 +43,11 @@ func tick(delta: float) -> void:
 	_set_current(current + _regen_per_s * delta)
 
 
+func refill() -> void:
+	current = maximum
+	changed.emit(current, maximum)
+
+
 func ratio() -> float:
 	return current / maximum
 

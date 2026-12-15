@@ -8,6 +8,15 @@
 [ext_resource type="Script" path="res://player/ground_shadow.gd" id="6"]
 [ext_resource type="PackedScene" path="res://player/player_dust.tscn" id="7"]
 
+[ext_resource type="Script" path="res://combat/hurtbox.gd" id="8"]
+[ext_resource type="PackedScene" path="res://world/fx/hit_sparks.tscn" id="9"]
+[ext_resource type="PackedScene" path="res://world/fx/blade_trail.tscn" id="10"]
+[ext_resource type="Resource" path="res://combat/weapons/sword.tres" id="11"]
+[ext_resource type="Resource" path="res://combat/weapons/claw.tres" id="12"]
+[ext_resource type="Resource" path="res://combat/weapons/shield.tres" id="13"]
+[ext_resource type="Resource" path="res://combat/weapons/sword_left.tres" id="14"]
+[ext_resource type="Script" path="res://combat/weapon_data.gd" id="15"]
+
 [sub_resource type="Resource" id="abilities"]
 script = ExtResource("3")
 
@@ -18,8 +27,9 @@ height = 1.8
 [sub_resource type="SphereShape3D" id="feet"]
 radius = 0.2
 
-[node name="Player" type="CharacterBody3D" node_paths=PackedStringArray("rig", "animator", "lantern", "water_steps", "dust") groups=["ascii_character"]]
+[node name="Player" type="CharacterBody3D" node_paths=PackedStringArray("rig", "animator", "lantern", "water_steps", "dust", "hurtbox", "sparks", "trail") groups=["ascii_character", "player"]]
 collision_layer = 2
+collision_mask = 5
 floor_snap_length = 0.25
 script = ExtResource("1")
 tuning = ExtResource("2")
@@ -29,12 +39,27 @@ animator = NodePath("Rig/Animator")
 lantern = NodePath("Lantern")
 water_steps = NodePath("WaterSteps")
 dust = NodePath("Dust")
+hurtbox = NodePath("Hurtbox")
+sparks = NodePath("HitSparks")
+trail = NodePath("BladeTrail")
+right_weapon = ExtResource("11")
+left_options = Array[ExtResource("15")]([ExtResource("12"), ExtResource("13"), ExtResource("14")])
 
 [node name="Shape" type="CollisionShape3D" parent="."]
 position = Vector3(0, 0.9, 0)
 shape = SubResource("capsule")
 
 [node name="Rig" parent="." instance=ExtResource("4")]
+
+[node name="Hurtbox" type="Area3D" parent="."]
+position = Vector3(0, 0.95, 0)
+collision_layer = 2
+script = ExtResource("8")
+radius_m = 0.3
+
+[node name="HitSparks" parent="." instance=ExtResource("9")]
+
+[node name="BladeTrail" parent="." instance=ExtResource("10")]
 
 [node name="Dust" parent="." instance=ExtResource("7")]
 

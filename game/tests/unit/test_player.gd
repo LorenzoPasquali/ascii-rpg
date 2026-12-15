@@ -1,13 +1,14 @@
 extends GutTest
 # Com física de verdade: chão plano e uma parede a 2 m em +X.
 
-const ACTIONS := ["move_forward", "move_back", "move_left", "move_right", "dodge", "jump"]
+const ACTIONS := ["move_forward", "move_back", "move_left", "move_right", "dodge", "jump", "attack_left", "attack_right", "lock_target", "switch_target"]
 
 var player: Player
+var world: Node3D
 
 
 func before_each():
-	var world: Node3D = add_child_autofree(Node3D.new())
+	world = add_child_autofree(Node3D.new())
 	_add_box(world, Vector3(20, 1, 20), Vector3(0, -0.5, 0))
 	_add_box(world, Vector3(1, 4, 20), Vector3(2.5, 2, 0))
 	player = load("res://player/player.tscn").instantiate()
@@ -114,3 +115,164 @@ func test_only_running_leaves_a_trail():
 	await wait_physics_frames(25)
 	assert_true(player.motor.running)
 	assert_true(player.dust.trail.emitting)
+
+
+func _dummy(at: Vector3) -> TrainingDummy:
+	var dummy: TrainingDummy = load("res://world/training/dummy.tscn").instantiate()
+	dummy.position = at
+	world.add_child(dummy)
+	return dummy
+
+
+func _tap(action: String, frames := 2) -> void:
+	Input.action_press(action)
+	await wait_physics_frames(frames)
+	Input.action_release(action)
+
+
+func _struck(damage: float, direction := Vector3.FORWARD) -> void:
+	player.hurtbox.strike(Hit.new(damage, direction, false, null))
+
+
+func test_the_player_hits_the_dummy_in_front():
+	var dummy := _dummy(Vector3(0, 0, 1.5))
+	await wait_physics_frames(10)
+	player.facing = Vector3.BACK
+	watch_signals(player)
+	await _tap("attack_right")
+	await wait_physics_frames(40)
+	assert_eq(dummy.health.current, 100.0)
+	assert_signal_emit_count(player, "hit_landed", 1)
+	assert_signal_emit_count(player, "impact", 1)
+
+
+func test_the_player_does_not_hit_behind():
+	var dummy := _dummy(Vector3(0, 0, -1.5))
+	await wait_physics_frames(10)
+	await _tap("attack_right")
+	await wait_physics_frames(40)
+	assert_eq(dummy.health.current, TrainingDummy.LIFE)
+
+
+func test_the_left_click_needs_the_second_hand():
+	await wait_physics_frames(10)
+	await _tap("attack_left")
+	assert_eq(player.fighter.state, Fighter.State.FREE)
+	player.abilities.second_hand = true
+	await _tap("attack_left")
+	assert_eq(player.fighter.state, Fighter.State.WINDUP)
+
+
+func test_freeze_pauses_the_swing_and_keeps_requests():
+	await wait_physics_frames(10)
+	await _tap("attack_right")
+	var before := player.fighter.progress
+	player.freeze(0.1)
+	player.freeze(0.1)
+	await wait_physics_frames(1)
+	await _tap("dodge", 1)
+	await wait_physics_frames(2)
+	assert_eq(player.fighter.progress, before)
+	await wait_physics_frames(6)
+	assert_gt(player.fighter.progress, before)
+
+
+func test_a_dodge_asked_while_frozen_still_happens():
+	await wait_physics_frames(10)
+	player.freeze(0.1)
+	await _tap("dodge", 1)
+	await wait_physics_frames(8)
+	assert_eq(player.motor.state, PlayerMotor.State.DODGE)
+
+
+func test_losing_focus_releases_charge_and_block():
+	await wait_physics_frames(10)
+	await _press_and_lose_focus("attack_right", Fighter.State.CHARGE)
+	player.abilities.second_hand = true
+	player.cycle_left_weapon()
+	await _press_and_lose_focus("attack_left", Fighter.State.BLOCK)
+
+
+func _press_and_lose_focus(action: String, expected: Fighter.State) -> void:
+	Input.action_press(action)
+	await wait_physics_frames(20)
+	assert_eq(player.fighter.state, expected)
+	player.notification(Node.NOTIFICATION_APPLICATION_FOCUS_OUT)
+	await wait_physics_frames(30)
+	assert_eq(player.fighter.state, Fighter.State.FREE)
+	assert_eq(player.stamina.current, 100.0)
+
+
+func test_a_dodge_goes_through_the_blow():
+	await wait_physics_frames(10)
+	await _tap("dodge")
+	await wait_physics_frames(7)
+	assert_true(player.motor.is_invulnerable())
+	_struck(25.0)
+	assert_eq(player.health.current, 100.0)
+
+
+func test_the_shield_in_front_saves_the_life():
+	await wait_physics_frames(10)
+	player.abilities.second_hand = true
+	player.cycle_left_weapon()
+	Input.action_press("attack_left")
+	await wait_physics_frames(15)
+	_struck(25.0, -player.facing)
+	assert_eq(player.health.current, 100.0)
+	# O escudo está à frente do peito.
+	var shield := player.rig.get_part(&"hand_left").global_position - player.global_position
+	assert_gt(shield.dot(player.facing), 0.3)
+	assert_between(shield.y, 0.8, 1.45)
+
+
+func test_he_cannot_act_while_dead_and_revives_whole():
+	await wait_physics_frames(10)
+	watch_signals(player)
+	_struck(500.0)
+	_struck(500.0)
+	assert_signal_emit_count(player, "died", 1)
+	await _tap("dodge")
+	await _tap("attack_right")
+	await wait_physics_frames(80)
+	assert_eq(player.fighter.state, Fighter.State.DEAD)
+	assert_lt(player.rig.get_node("Body").basis.y.y, 0.3)
+	player.revive()
+	await wait_physics_frames(3)
+	assert_eq(player.fighter.state, Fighter.State.FREE)
+	assert_eq(player.health.current, 100.0)
+	assert_almost_eq(player.rig.get_node("Body").basis.y, Vector3.UP, Vector3.ONE * 0.01)
+
+
+func test_he_faces_the_locked_target_wherever_the_mouse_is():
+	var camera: GameCamera = GameCamera.new()
+	camera.target = player
+	world.add_child(camera)
+	camera.make_current()
+	var dummy := _dummy(Vector3(-4, 0, 1))
+	await wait_physics_frames(10)
+	await _tap("lock_target")
+	assert_eq(player.lock.target, dummy)
+	for mouse: Vector2 in [Vector2(10, 10), Vector2(900, 500)]:
+		get_viewport().warp_mouse(mouse)
+		await wait_physics_frames(5)
+		assert_gt(player.facing.dot((dummy.global_position - player.global_position).normalized()), 0.99)
+
+
+func test_the_blade_stays_above_the_ground():
+	await wait_physics_frames(30)
+	var lowest := 1.0
+	var where := ""
+	for held: int in [2, 70]:
+		for swing in 2:
+			Input.action_press("attack_right")
+			for i in 90:
+				await get_tree().physics_frame
+				if i == held:
+					Input.action_release("attack_right")
+				var hand := player.rig.joint(&"hand_right").global_transform
+				var tip := (hand * Vector3(0, 0, 1.3)).y
+				if tip < lowest:
+					lowest = tip
+					where = "%s %s %.2f" % [player.fighter.attack.pose if player.fighter.attack else &"", Fighter.State.keys()[player.fighter.state], player.fighter.progress]
+	assert_gt(lowest, -0.02, where)

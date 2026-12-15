@@ -1,0 +1,18 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://world/fx/blade_trail.gd" id="1"]
+[ext_resource type="Shader" path="res://world/fx/letters.gdshader" id="2"]
+[ext_resource type="Resource" path="res://ascii/glyphs/glyph_ramp.tres" id="3"]
+
+[sub_resource type="ShaderMaterial" id="material"]
+shader = ExtResource("2")
+shader_parameter/brightness = 1.7
+shader_parameter/letter_m = Vector2(0.11, 0.165)
+
+[node name="BladeTrail" type="MultiMeshInstance3D" groups=["ascii_skip"]]
+layers = 2
+cast_shadow = 0
+material_override = SubResource("material")
+custom_aabb = AABB(-100, -20, -100, 200, 60, 200)
+script = ExtResource("1")
+ramp = ExtResource("3")

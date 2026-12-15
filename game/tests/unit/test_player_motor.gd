@@ -144,3 +144,61 @@ func test_stop_clears_everything():
 	assert_eq(motor.velocity, Vector3.ZERO)
 	assert_eq(motor.state, PlayerMotor.State.GROUND)
 	assert_eq(motor.dodge_progress, 0.0)
+
+
+func _armed() -> Fighter:
+	var fighter := Fighter.new(stamina, Health.new(100.0))
+	fighter.set_weapon(Fighter.Hand.RIGHT, load("res://combat/weapons/sword.tres"))
+	motor.fighter = fighter
+	return fighter
+
+
+func test_attacking_slows_the_walk():
+	var fighter := _armed()
+	input.move = Vector3.RIGHT
+	_run(0.5)
+	input.right.update(true, true, DT)
+	for i in 30:
+		fighter.step(input, true, DT)
+		motor.step(input, true, DT)
+	assert_almost_eq(motor.velocity.x, 1.0, 0.01)
+
+
+func test_the_swing_steps_forward():
+	var fighter := _armed()
+	input.right.update(true, false, DT)
+	input.right.held = false
+	var moved := Vector3.ZERO
+	for i in 60:
+		fighter.step(input, true, DT)
+		var velocity := motor.step(input, true, DT)
+		if fighter.state == Fighter.State.ACTIVE or fighter.state == Fighter.State.RECOVER:
+			moved += velocity * DT
+	assert_almost_eq(moved.z, 0.5, 0.025)
+
+
+func test_a_dodge_asked_too_early_waits_for_the_recovery():
+	var fighter := _armed()
+	input.right.update(true, false, DT)
+	for i in 32:
+		fighter.step(input, true, DT)
+	input.dodge = true
+	for i in 8:
+		fighter.step(input, true, DT)
+		motor.step(input, true, DT)
+		input.dodge = false
+	assert_eq(motor.state, PlayerMotor.State.DODGE)
+	assert_eq(fighter.state, Fighter.State.FREE)
+
+
+func test_shift_held_does_not_run_while_blocking():
+	var fighter := _armed()
+	fighter.set_weapon(Fighter.Hand.LEFT, load("res://combat/weapons/shield.tres"))
+	input.left.update(true, true, DT)
+	input.move = Vector3.RIGHT
+	input.run = true
+	for i in 30:
+		fighter.step(input, true, DT)
+		motor.step(input, true, DT)
+	assert_false(motor.running)
+	assert_almost_eq(motor.velocity.x, 4.0 * 0.45, 0.01)

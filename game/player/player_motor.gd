@@ -14,6 +14,8 @@ const DODGE_END := 0.3
 var state := State.GROUND
 var velocity := Vector3.ZERO
 var running := false
+## Quem está atacando ou cambaleando não anda livre. Vazio: só anda.
+var fighter: Fighter
 var dodge_direction := Vector3.ZERO
 ## 0 a 1 durante a esquiva; 0 fora dela.
 var dodge_progress := 0.0
@@ -55,7 +57,10 @@ func step(input: PlayerInput, on_floor: bool, delta: float) -> Vector3:
 	if _try_jump() or _try_dodge(input, on_floor, delta):
 		return velocity
 
-	if state == State.GROUND:
+	var forced: Variant = fighter.forced_velocity(delta) if fighter != null else null
+	if forced != null:
+		_be_pushed(forced, delta)
+	elif state == State.GROUND:
 		_step_ground(input, delta)
 	else:
 		_step_air(input, delta)
@@ -88,12 +93,21 @@ func _step_ground(input: PlayerInput, delta: float) -> void:
 	elif _stamina.current >= _tuning.run_again_at:
 		_exhausted = false
 	var moving := input.move.length_squared() > 0.0001
-	running = input.run and moving and not _exhausted
+	var pace := fighter.move_scale() if fighter != null else 1.0
+	running = input.run and moving and not _exhausted and pace >= 1.0
 	if running:
 		_stamina.drain(_tuning.run_cost_per_s * delta)
 	var speed := _tuning.run_mps if running else _tuning.walk_mps
-	_approach(input.move * speed, (_tuning.accel if moving else _tuning.brake) * delta)
+	_approach(input.move * speed * pace, (_tuning.accel if moving else _tuning.brake) * delta)
 	velocity.y = 0.0
+
+
+## O golpe leva o corpo à frente; o tombo, para trás.
+func _be_pushed(push: Vector3, delta: float) -> void:
+	running = false
+	velocity.x = push.x
+	velocity.z = push.z
+	velocity.y = 0.0 if state == State.GROUND else velocity.y - _tuning.gravity * delta
 
 
 func _step_air(input: PlayerInput, delta: float) -> void:
@@ -114,11 +128,13 @@ func _leave_floor() -> void:
 
 
 func _try_jump() -> bool:
-	if _jump_wait <= 0.0 or not _can_jump():
+	if _jump_wait <= 0.0 or not _can_jump() or (fighter != null and not fighter.can_jump()):
 		return false
 	_jump_wait = 0.0
 	if not _stamina.try_spend(_tuning.jump_cost):
 		return false
+	if fighter != null:
+		fighter.cancel()
 	_leave_floor()
 	_off_floor_s = _tuning.coyote_s + 1.0
 	velocity.y = sqrt(2.0 * _tuning.gravity * _tuning.jump_m)
@@ -132,11 +148,13 @@ func _can_jump() -> bool:
 
 
 func _try_dodge(input: PlayerInput, on_floor: bool, delta: float) -> bool:
-	if _dodge_wait <= 0.0 or state != State.GROUND:
+	if _dodge_wait <= 0.0 or state != State.GROUND or (fighter != null and not fighter.can_dodge()):
 		return false
 	_dodge_wait = 0.0
 	if not _stamina.try_spend(_tuning.dodge_cost):
 		return false
+	if fighter != null:
+		fighter.cancel()
 	state = State.DODGE
 	running = false
 	dodge_direction = input.move.normalized() if input.move.length_squared() > 0.0001 else input.facing

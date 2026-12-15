@@ -1,0 +1,49 @@
+class_name TextBar
+extends Label
+## Barra feita de caracteres. Serve para vida e stamina.
+
+const WIDTH := 20
+const FULL := "▓"
+const LOST := "▒"
+const EMPTY := "░"
+
+## Segundos em que o pedaço recém-perdido ainda aparece, apagado.
+@export var lost_s := 0.0
+
+var _ratio := 1.0
+var _shown := 1.0
+var _wait := 0.0
+
+
+## Com qualquer resto sobra um bloco aceso: ainda dá para agir. `before` é
+## quanto havia antes da perda.
+static func format_bar(ratio: float, width: int, before := 0.0) -> String:
+	var filled := ceili(clampf(ratio, 0.0, 1.0) * width - 0.0001)
+	var lost := maxi(ceili(clampf(before, 0.0, 1.0) * width - 0.0001) - filled, 0)
+	return FULL.repeat(filled) + LOST.repeat(lost) + EMPTY.repeat(width - filled - lost)
+
+
+## `source` tem `current`, `maximum` e o sinal `changed`.
+func watch(source: RefCounted) -> void:
+	source.changed.connect(show_value)
+	_shown = source.current / source.maximum
+	show_value(source.current, source.maximum)
+
+
+func show_value(current: float, maximum: float) -> void:
+	var ratio := current / maximum
+	if ratio < _ratio and lost_s > 0.0:
+		_wait = lost_s
+	elif ratio > _shown or lost_s <= 0.0:
+		_shown = ratio
+	_ratio = ratio
+	text = format_bar(_ratio, WIDTH, _shown)
+
+
+func _process(delta: float) -> void:
+	if _shown <= _ratio:
+		return
+	_wait -= delta
+	if _wait <= 0.0:
+		_shown = move_toward(_shown, _ratio, delta * 1.2)
+		text = format_bar(_ratio, WIDTH, _shown)

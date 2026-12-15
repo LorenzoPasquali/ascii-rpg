@@ -14,9 +14,24 @@ Para abrir o laboratório: `tools/export_web.sh`, `tools/serve_web.sh` e
 
 **Controles**: **WASD** anda; **Shift** segurado corre; **Shift** tocado
 esquiva; **Espaço** pula; o personagem olha para o **cursor do mouse**.
-**H** liga e desliga a segunda mão; **J**, o pulo.
+**H** liga e desliga a segunda mão; **J**, o pulo; **K** troca o que está
+na mão esquerda (garra, escudo, espada).
 
-A Fase 2 foi aprovada em 2026-12-15. Nada dela espera teste.
+### Fase 3: combate (esperando teste)
+
+**Clique direito** ataca com a mão direita e **esquerdo**, com a esquerda.
+Clique curto = leve; segurar = pesado, ou bloquear, com o escudo. **Q** trava
+no alvo, **Tab** troca.
+
+1. Dar dois cliques direitos seguidos num espantalho: os golpes emendam? O
+   acerto tem peso, ou a parada é curta ou longa demais?
+2. Segurar o clique direito até soltar sozinho: o pesado parece mais forte?
+3. Apertar K, travar um boneco com Q e andar em volta dele com o mouse longe:
+   ele continua encarando o alvo?
+4. Chegar perto do **poste giratório**: dá para ver o aviso antes do golpe?
+   Testar a esquiva, e o escudo (K até "escudo", segurar o clique esquerdo).
+5. Deixar o poste matar o personagem: a queda e a volta ao começo estão boas?
+6. A câmera treme demais, de menos ou no ponto?
 
 No **Ubuntu com touchpad**, o sistema trava o cursor enquanto se digita, e
 WASD conta como digitar. Desligar em Configurações, Mouse e touchpad, ou:
