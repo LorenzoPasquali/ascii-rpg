@@ -277,7 +277,7 @@ git commit -m "feat: criar projeto Godot com GUT e testes de configuração"
   - Ação do `InputMap` **`toggle_fps`** = tecla **F3**: mostra/esconde o
     contador. Começa visível.
 
-- [ ] **Step 1: Escrever o teste que falha**
+- [x] **Step 1: Escrever o teste que falha**
 
 `game/tests/unit/test_fps_counter.gd`:
 
@@ -301,12 +301,12 @@ func test_main_scene_exists():
 	assert_true(ResourceLoader.exists(path))
 ```
 
-- [ ] **Step 2: Rodar e ver falhar**
+- [x] **Step 2: Rodar e ver falhar**
 
 Run: `tools/test.sh`
 Expected: FAIL — `FpsCounter` não existe e não há cena principal.
 
-- [ ] **Step 3: Implementar `FpsCounter`**
+- [x] **Step 3: Implementar `FpsCounter`**
 
 Duas linhas de texto: `format_text` com `Engine.get_frames_per_second()`
 e o tempo do último quadro em ms; `format_info` com
@@ -315,18 +315,18 @@ e o tempo do último quadro em ms; `format_info` com
 não a cada quadro. Fonte monoespaçada padrão da Godot por enquanto.
 Registrar o autoload e a ação `toggle_fps` (F3) no `project.godot`.
 
-- [ ] **Step 4: Criar `game/main/main.tscn`**
+- [x] **Step 4: Criar `game/main/main.tscn`**
 
 Fundo quase preto azulado, um cubo cinza girando devagar, uma
 `DirectionalLight3D` fria (luar), câmera **alta na diagonal** (olhando
 de cima a ~55° com o cubo no centro). Definir como cena principal.
 
-- [ ] **Step 5: Rodar os testes**
+- [x] **Step 5: Rodar os testes**
 
 Run: `tools/test.sh`
 Expected: PASS em todos.
 
-- [ ] **Step 6: Commit**
+- [x] **Step 6: Commit**
 
 ```bash
 git add game/debug game/main game/project.godot game/tests/unit
