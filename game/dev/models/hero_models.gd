@@ -112,7 +112,7 @@ func _cloak(p: Vector3) -> float:
 	var down := clampf(-p.y / 1.15, 0.0, 1.0)
 	var angle := atan2(p.x, -p.z)
 	var radius := lerpf(0.22, 0.42, down) + 0.03 * down * sin(angle * 8.0) + 0.012 * sin(angle * 17.0 + p.y * 4.0)
-	var shell := absf(Vector2(p.x * 0.92, p.z).length() - radius) - lerpf(0.026, 0.018, down)
+	var shell := absf(Vector2(p.x * 0.92, p.z).length() - radius) - 0.034
 	var opening := absf(angle) - lerpf(2.0, 1.25, down)
 	var hem := -1.16 + 0.09 * sin(angle * 4.0 + 0.6) + 0.06 * absf(sin(angle * 9.0))
 	var d := maxf(shell, maxf(opening * 0.2, maxf(p.y - 0.06, hem - p.y)))
@@ -129,7 +129,7 @@ func _scarf(p: Vector3) -> float:
 		var t := clampf(-p.y / length, 0.0, 1.0)
 		var center := Vector3(side + 0.05 * sin(t * 5.0 + tail), p.y, -0.2 - 0.2 * t)
 		var strip := Vector2((p.x - center.x) / lerpf(1.0, 1.7, t), p.z - center.z - 0.02 * sin(p.x * 30.0))
-		var flat := maxf(absf(strip.x) - 0.05, absf(strip.y) - 0.016)
+		var flat := maxf(absf(strip.x) - 0.05, absf(strip.y) - 0.024)
 		d = minf(d, maxf(flat, maxf(p.y, -length - p.y + 0.05 * sin(p.x * 40.0))) * 0.7)
 	return d + _folds(p, 0.006)
 

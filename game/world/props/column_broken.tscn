@@ -1,0 +1,10 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Material" path="res://materials/painted.tres" id="painted"]
+[ext_resource type="ArrayMesh" path="res://world/props/meshes/column_broken.res" id="column_broken"]
+
+[node name="ColumnBroken" type="Node3D" groups=["solid"]]
+
+[node name="Mesh" type="MeshInstance3D" parent="."]
+material_override = ExtResource("painted")
+mesh = ExtResource("column_broken")

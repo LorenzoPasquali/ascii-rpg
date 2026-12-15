@@ -944,14 +944,14 @@ Muralha feita de blocos soltos (tamanho, recuo e tom variados, junta escura),
 com ameias e partes caídas. Pedras e copas deformadas por ruído. Base e
 frestas escurecidas na cor dos vértices.
 
-- [ ] **Step 1: Testes**: cada cena abre, tem malha com normais e cores, e
+- [x] **Step 1: Testes**: cada cena abre, tem malha com normais e cores, e
   fica abaixo de 12 mil triângulos; `test_vertex_color_is_kept` confere o
   parâmetro `use_vertex_color` no material convertido.
-- [ ] **Step 2: Rodar.** Esperado: falha.
-- [ ] **Step 3: Gerar e montar o laboratório de novo com as peças**, num mapa
+- [x] **Step 2: Rodar.** Esperado: falha.
+- [x] **Step 3: Gerar e montar o laboratório de novo com as peças**, num mapa
   nosso: lago, fogueira e o ponto de partida ficam onde estão.
-- [ ] **Step 4: Rodar, fotografar e comparar com o master.**
-- [ ] **Step 5: Commit** `feat: muralha, torre, pedras, árvores e arbustos`
+- [x] **Step 4: Rodar, fotografar e comparar com o master.**
+- [x] **Step 5: Commit** `feat: muralha, torre, pedras, árvores e arbustos`
 
 ---
 

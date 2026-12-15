@@ -1,7 +1,7 @@
 [gd_scene load_steps=7 format=3]
 
-[ext_resource type="Material" path="res://player/rig/parts/blood_red.tres" id="blood_red"]
-[ext_resource type="Material" path="res://player/rig/parts/painted.tres" id="painted"]
+[ext_resource type="Material" path="res://materials/blood_red.tres" id="blood_red"]
+[ext_resource type="Material" path="res://materials/painted.tres" id="painted"]
 [ext_resource type="ArrayMesh" path="res://player/rig/parts/meshes/torso.res" id="m_torso"]
 [ext_resource type="ArrayMesh" path="res://player/rig/parts/meshes/cloak.res" id="m_cloak"]
 [ext_resource type="ArrayMesh" path="res://player/rig/parts/meshes/scarf.res" id="m_scarf"]

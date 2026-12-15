@@ -1,0 +1,20 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Material" path="res://materials/painted.tres" id="painted"]
+[ext_resource type="ArrayMesh" path="res://world/props/meshes/wall_straight.res" id="wall_straight"]
+
+[sub_resource type="BoxShape3D" id="s0"]
+size = Vector3(4, 4, 0.9)
+
+[node name="WallStraight" type="Node3D"]
+
+[node name="Mesh" type="MeshInstance3D" parent="."]
+material_override = ExtResource("painted")
+mesh = ExtResource("wall_straight")
+
+[node name="Body" type="StaticBody3D" parent="."]
+collision_mask = 0
+
+[node name="Shape0" type="CollisionShape3D" parent="Body"]
+position = Vector3(0, 2, 0)
+shape = SubResource("s0")

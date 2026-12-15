@@ -1,6 +1,6 @@
 [gd_scene load_steps=3 format=3]
 
-[ext_resource type="Material" path="res://player/rig/parts/painted.tres" id="painted"]
+[ext_resource type="Material" path="res://materials/painted.tres" id="painted"]
 [ext_resource type="ArrayMesh" path="res://player/rig/parts/meshes/arm_stump.res" id="m_arm_stump"]
 
 [node name="ArmLeftStump" type="Node3D" groups=["ascii_character"]]
