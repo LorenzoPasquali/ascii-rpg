@@ -6,8 +6,8 @@
 ## Perguntas para a pessoa
 
 1. Quer criar a conta no itch.io agora (Fase 0, Tarefa 5) ou mais tarde?
-2. Brainstorming da história, em andamento: quem é a pessoa adormecida no
-   HUB para o personagem?
+2. Brainstorming da história, em andamento: o que acontece quando a pessoa
+   amada acorda, no final?
 
 ## Para testar no navegador
 
