@@ -1,4 +1,4 @@
-// Funções comuns a tudo que desenha glifos (técnicas, água).
+// Funções comuns a tudo que desenha glifos (objetos e água).
 
 global uniform sampler2D ascii_glyph_atlas : filter_linear_mipmap, repeat_disable;
 global uniform float ascii_glyph_count;

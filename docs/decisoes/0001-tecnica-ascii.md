@@ -1,13 +1,12 @@
-# 0001 — Técnica ASCII (rascunho)
+# 0001 — Técnica ASCII
 
-> **Situação: aguardando a pessoa responsável pelo projeto.** A decisão sai
-> na Tarefa 9 da Fase 1, depois que ela olhar no navegador.
+> **Situação: decidida em 2026-12-15: técnica (b), material por objeto.**
 
 ## Contexto
 
 O mundo 3D precisa virar caracteres. O design (seção 5.3) pede para testar
-as técnicas num protótipo antes de escolher. As duas estão prontas no
-laboratório: tecla **1** = (a), tecla **2** = (b).
+as técnicas num protótipo antes de escolher. As duas foram
+construídas e comparadas no laboratório.
 
 - **(a) Pós-processamento**: a cena é desenhada numa imagem minúscula (um
   pixel por caractere) e cada pixel vira um caractere na tela.
@@ -35,8 +34,7 @@ números variam com o trecho do caminho, então servem só de ordem de grandeza)
 | Pesada (grama 3, chuva) | 92 | 83 |
 | Masmorra | 100 | 198 |
 
-Nas duas, sobra folga sobre os 60 FPS nesta máquina. A medição que vale é
-a da Tarefa 9, feita pela pessoa no navegador dela.
+Nas duas, sobra folga sobre os 60 FPS nesta máquina.
 
 **Recomendação do Claude: (b)**, porque os erros da (a) com grama e água
 aparecem o tempo todo num jogo com grama em toda parte.
@@ -44,10 +42,40 @@ aparecem o tempo todo num jogo com grama em toda parte.
 Também testado: o brilho automático da Godot (`glow`) quase não mudou a
 imagem; ficou o halo próprio da fogueira, que é mais barato.
 
-## Perguntas do ponto de controle 1
+## O que a pessoa respondeu
 
-Estão em [`docs/pendencias.md`](../pendencias.md).
+- A técnica 2 (b) ficou "absurdamente melhor".
+- Grama: nível 3.
+- Chuva: boa com e sem.
+- Masmorra: ok, com um pouco mais de iluminação.
+- Encaixe da câmera (K): não.
+- Tamanho das letras: 3 toques acima do menor, ou seja, 7x11 pixels no
+  cenário (leitura do Claude; confirmar).
 
 ## Decisão
 
-_A preencher com a pessoa._
+**Técnica (b), material por objeto.** A (a) e o encaixe da câmera foram
+apagados (estão no histórico do git, commit `239472b`). A (c), híbrida, não
+foi construída: a (b) já atendeu.
+
+## Velocidade com os valores escolhidos
+
+Mesmo método da tabela acima, no computador da pessoa (Intel integrada,
+1920x1080, limite de 60 desligado, teste automático, duas medidas):
+
+| Normal | Com chuva | Masmorra |
+|---|---|---|
+| 74 a 77 | 67 | 80 a 81 |
+
+Passa dos 60, mas a folga é pequena e ainda não há inimigos nem combate. Se
+faltar velocidade, a primeira coisa a baixar é a grama, do nível 3 para o 2.
+
+## Consequências
+
+- Toda peça usa o material comum da Godot (`StandardMaterial3D`), com cor e,
+  se quiser, textura. O `AsciiMaterializer` converte ao carregar.
+- As luzes chegam aos shaders pelo nó `AsciiLighting`: no máximo 4 luzes de
+  ponto ao mesmo tempo, as mais próximas da câmera.
+- Não há sombras projetadas. A sombra embaixo do personagem, necessária para
+  ler o pulo, é feita na Fase 2.
+- Materiais transparentes não são suportados: viram sólidos.

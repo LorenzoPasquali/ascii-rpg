@@ -1,0 +1,84 @@
+# Guia de estilo visual
+
+Valores escolhidos na Fase 1. Os números moram em
+`game/ascii/ascii_style.tres` (letras e paleta, com os padrões em
+`ascii_style.gd`); este guia explica como usá-los.
+
+## Como fazer uma peça nova ficar certa
+
+Monte a peça com formas 3D e dê a ela um `StandardMaterial3D` (o material
+comum da Godot) com uma cor. Só isso: ao carregar, o jogo troca o material
+pelo que desenha letras. Peças claras viram letras cheias, peças escuras
+viram pontinhos. Se a peça faz parte de um personagem, ponha o nó principal
+no grupo `ascii_character`, e as letras ficam menores.
+
+## Letras
+
+| | Pixels a 1080p |
+|---|---|
+| Cenário | 7 x 10,5 (na tela, 7x11) |
+| Personagens | 5,25 x 7,875 (na tela, 5x8) |
+
+Esses tamanhos são multiplicados pela escala da tela (125%, 150%…) e pela
+aproximação da câmera. No navegador, `DisplayServer.screen_get_scale()`
+devolve a escala certa.
+
+- **Fonte**: JetBrains Mono Bold, licença OFL-1.1.
+- **Rampa**, do mais ralo ao mais cheio (começa com espaço):
+
+```
+ .-',:;~!<>=+*|/\)(xo#%&QM$W@
+```
+
+- **Gerar de novo** (abre uma janela por um instante):
+  `"$(cat tools/godot-path.local)" --path game -s res://dev/build_glyph_atlas.gd`
+  e depois `tools/test.sh`.
+
+## Cores
+
+| Nome | Cor | Uso |
+|---|---|---|
+| `background` | `#05070b` | fundo e vazio entre as letras |
+| `moon` | `#8fa3b8` | luar |
+| `ambient` | `#10161c` | luz geral, bem fraca |
+| `player` | `#8a0b0b` | vermelho-sangue, **só no jogador** |
+| `fire` | `#ff7a1a` | laranja, **só em fogo e fontes de luz** |
+| `highlight` | `#e8f0ff` | brilhos |
+| `water` | `#1c3550` | água |
+| `grass` | `#2f5d34` | grama |
+
+- A luz que o fogo joga nas coisas é mais amarelada (1; 0,62; 0,3): com o
+  laranja puro, as pedras ficavam vermelhas.
+- Brilho médio da tela: perto de 10 a 15%.
+
+## Grama, chuva e masmorra
+
+- **Grama**: nível 3 (150 fiapos por metro quadrado). O nível 2 é a reserva
+  se faltar velocidade.
+- **Chuva**: boa com e sem; varia conforme a área ou o momento.
+- **Masmorra**: sem luar nem luz ambiente. O jogador carrega uma luz de 9 m,
+  energia 2,8, cor `#ffdcb0`; tochas e fogueiras continuam acesas.
+- **Câmera**: anda solta, sem encaixar nas letras.
+
+## Camadas e grupos
+
+| Tipo | Nome | Uso |
+|---|---|---|
+| Camada 1 | `solids` | tudo que vira letra |
+| Camada 2 | `fx` | grama, água, partículas, halos |
+| Camada 3 | `reflection_only` | só o reflexo da água vê (a lua) |
+| Grupo | `ascii_character` | personagens: letras menores |
+| Grupo | `ascii_skip` | nunca converter |
+| Grupo | `ascii_light` | `OmniLight3D` que ilumina o mundo (até 4 por vez) |
+| Grupo | `ascii_moon` | a luz do luar |
+| Grupo | `water_area` | área de água |
+
+A câmera do jogo **não pode** enxergar a camada 3 (`cull_mask = 0b011`): é
+por ela que o material sabe que está sendo desenhado num reflexo.
+
+## Uniformes globais
+
+Valores que todos os shaders leem: `player_position`, `ascii_glyph_atlas`,
+`ascii_glyph_count`, `ascii_background`, `ascii_moon_dir`,
+`ascii_moon_color`, `ascii_ambient`, `ascii_light_0..3` e
+`ascii_light_color_0..3`.

@@ -5,49 +5,20 @@
 
 ## Perguntas para a pessoa
 
-Ponto de controle 1 da Fase 1 (responder depois do teste abaixo):
-
-1. Qual parece mais com o que você quer: tecla **1** ou tecla **2**?
-2. O boneco some direito atrás da árvore nas duas?
-3. Quando a câmera anda, as letras "nadam" ou piscam? Melhora com **K**?
-4. A letra combina? Está grande ou pequena demais (teclas `-` e `=`)?
-5. A cena está escura demais, clara demais ou no ponto?
-6. A grama, a água, a chuva e o fogo convencem? O que mudaria primeiro?
-7. Qual navegador você usa, e a escala da tela é 100%, 125%, 150%?
-8. Quer criar a conta no itch.io agora (Fase 0, Tarefa 5) ou mais tarde?
+1. O tamanho das letras que abre agora (7x11) é o que você escolheu?
+2. A masmorra ficou clara o bastante?
+3. Quer criar a conta no itch.io agora (Fase 0, Tarefa 5) ou mais tarde?
+4. Brainstorming: que sentimento você quer que a pessoa tenha ao terminar o
+   jogo?
 
 ## Para testar no navegador
 
 1. No terminal, na pasta do projeto: `tools/serve_web.sh`
-2. Abrir **http://localhost:8000** no Chrome. Abrir o arquivo direto pela
-   pasta não funciona.
-3. Apertar **F11** (tela cheia) e clicar uma vez na imagem.
-4. O boneco anda sozinho: uma volta leva uns 16 segundos e passa atrás da
-   árvore, pela grama, perto da fogueira e dentro do lago.
+2. Abrir **http://localhost:8000** e recarregar com **Ctrl+Shift+R**.
+3. Conferir o tamanho das letras e apertar **L** para ver a masmorra.
 
-| Tecla | O que faz |
-|---|---|
-| 1 / 2 | técnica (a) / técnica (b) |
-| 0 | 3D puro, sem letras, para comparar |
-| G | quantidade de grama (4 níveis) |
-| R | chuva |
-| L | masmorra (só a luz do boneco e a fogueira) |
-| K | câmera anda "encaixada" nas letras |
-| `-` e `=` (ou `[` e `]`) | letras menores / maiores |
-| roda do mouse | aproximar / afastar (só no laboratório) |
-| F3 | mostra / esconde o contador de FPS |
-
-5. Anotar o FPS (canto de cima à direita) depois de 10 segundos em cada
-   caso, com a tecla 1 e com a tecla 2: normal; pesado (grama nível 3 +
-   chuva); masmorra.
-6. Sair da tela cheia e mudar o tamanho da janela: a imagem deve se
-   ajustar sem esticar.
-
-Na primeira vez que a chuva liga pode haver um engasgo curto: o navegador
-está preparando o efeito.
-
-Opcional: abrir a Godot, importar a pasta `game/` e conferir que o projeto
-abre (o programa está em `~/godot/4.8/`).
+Teclas do laboratório: 0 (com/sem letras), G (grama), R (chuva), L
+(masmorra), `-` e `=` (tamanho das letras), roda do mouse (zoom), F3 (FPS).
 
 ## Decisões que tomei sozinho
 
@@ -61,8 +32,6 @@ Todas dão para desfazer.
 - **Vídeos de referência fora do git** (`examples/` no `.gitignore`): são
   conteúdo de outra pessoa, e o design (seção 5.1) diz para não guardá-los
   no repositório. Continuam na pasta do computador.
-- **O laboratório abre na técnica (b)**: é a minha recomendação; ver
-  [`decisoes/0001-tecnica-ascii.md`](decisoes/0001-tecnica-ascii.md).
 - **Teclas `-` e `=` além de `[` e `]`**: no teclado brasileiro os
   colchetes ficam em outro lugar.
 - **A fogueira continua acesa na masmorra**: é uma fonte de luz, como uma

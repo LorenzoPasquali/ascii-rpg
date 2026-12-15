@@ -1,5 +1,6 @@
 extends Node3D
-## Laboratório do visual ASCII: troca de técnica e liga/desliga efeitos.
+## Laboratório do visual ASCII: vitrine dos efeitos, para conferir que nada
+## quebrou. Liga/desliga o ASCII, a grama, a chuva e a masmorra.
 
 const CELL_LIMITS := Vector2(4, 24)
 
@@ -15,15 +16,10 @@ const CELL_LIMITS := Vector2(4, 24)
 ## Luz presa ao boneco, só na masmorra.
 @export var lantern: OmniLight3D
 @export_group("")
-## Técnicas na ordem das teclas 1, 2 e 3 (a tecla 0 é o 3D puro).
-@export var techniques: Array[AsciiTechnique] = []
+@export var ascii: AsciiObjectTechnique
 
-## Técnica ligada ao abrir.
-@export var initial_technique := 2
-
-var _technique: AsciiTechnique = null
-var _technique_index := 0
-var _grass_level := 2
+var _ascii_on := false
+var _grass_level := 3
 var _rain_on := false
 var _dungeon_on := false
 var _ambient_energy := 1.0
@@ -42,7 +38,7 @@ func _ready() -> void:
 	walker.stepped_in_water.connect(func(at: Vector3): get_tree().call_group("lab_water", "add_ripple", at))
 	camera.zoom_changed.connect(func(_zoom): _refresh_cells())
 	_refresh_cells()
-	select_technique(initial_technique)
+	set_ascii(true)
 
 
 func _process(_delta: float) -> void:
@@ -54,15 +50,7 @@ func _process(_delta: float) -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("lab_raw"):
-		select_technique(0)
-	elif event.is_action_pressed("lab_technique_a"):
-		select_technique(1)
-	elif event.is_action_pressed("lab_technique_b"):
-		select_technique(2)
-	elif event.is_action_pressed("lab_technique_c"):
-		select_technique(3)
-	elif event.is_action_pressed("lab_snap"):
-		camera.snap_to_cells = not camera.snap_to_cells
+		set_ascii(not _ascii_on)
 	elif event.is_action_pressed("lab_grass_density"):
 		_grass_level = (_grass_level + 1) % GrassField.DENSITY_PER_M2.size()
 		get_tree().call_group("lab_grass", "set_level", _grass_level)
@@ -81,17 +69,16 @@ func _unhandled_input(event: InputEvent) -> void:
 	_update_legend()
 
 
-## 0 = 3D puro; 1, 2, 3 = técnicas. Ignora números sem técnica.
-func select_technique(index: int) -> void:
-	if index < 0 or index > techniques.size():
+## Desligado, mostra o 3D puro.
+func set_ascii(on: bool) -> void:
+	if on == _ascii_on:
 		return
-	if _technique != null:
-		_technique.deactivate()
-	_technique_index = index
-	_technique = null if index == 0 else techniques[index - 1]
-	if _technique != null:
-		_technique.activate(content, camera, style)
-		_technique.update_cells(_scenery_px, _character_px)
+	_ascii_on = on
+	if on:
+		ascii.activate(content, style)
+		ascii.update_cells(_scenery_px, _character_px)
+	else:
+		ascii.deactivate()
 	_update_legend()
 
 
@@ -121,10 +108,8 @@ func _refresh_cells() -> void:
 	var proportion := _scenery_base.x / style.scenery_cell_px.x
 	_scenery_px = AsciiStyle.cell_px_for(_scenery_base, screen_scale, camera.zoom)
 	_character_px = AsciiStyle.cell_px_for(style.character_cell_px * proportion, screen_scale, camera.zoom)
-	camera.cell_px = _scenery_px
 	get_tree().call_group("lab_water", "set_cell_px", _scenery_px)
-	if _technique != null:
-		_technique.update_cells(_scenery_px, _character_px)
+	ascii.update_cells(_scenery_px, _character_px)
 	_update_legend()
 
 
@@ -133,12 +118,10 @@ func _on_off(value: bool) -> String:
 
 
 func _update_legend() -> void:
-	var names: PackedStringArray = ["3D puro", "(a) pós-processamento", "(b) material por objeto", "(c) híbrido"]
 	legend.text = "\n".join([
-		"[0-2] técnica: %s" % names[_technique_index],
+		"[0] letras: %s" % _on_off(_ascii_on),
 		"[G] grama: nível %d" % _grass_level,
 		"[R] chuva: %s   [L] masmorra: %s" % [_on_off(_rain_on), _on_off(_dungeon_on)],
-		"[K] encaixar câmera: %s" % _on_off(camera.snap_to_cells),
 		"[ [ ] ou - = ] célula: %dx%d  personagem: %dx%d" % [_scenery_px.x, _scenery_px.y, _character_px.x, _character_px.y],
 		"[roda do mouse] zoom: %.2f" % camera.zoom,
 	])

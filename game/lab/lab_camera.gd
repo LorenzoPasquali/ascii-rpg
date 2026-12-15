@@ -25,20 +25,6 @@ var zoom := 1.0:
 		zoom = clamped
 		zoom_changed.emit(zoom)
 
-## Experimento: a câmera anda em passos de uma célula, para os glifos não
-## "nadarem" sobre os objetos.
-var snap_to_cells := false
-## Célula atual em pixels reais (quem atualiza é o laboratório).
-var cell_px := Vector2(8, 12)
-
-
-## Arredonda a posição no plano da tela; a profundidade não muda.
-static func snap_to_grid(pos: Vector3, view_basis: Basis, step: Vector2) -> Vector3:
-	var local := pos * view_basis  # produto pela transposta = componentes na câmera
-	local.x = snappedf(local.x, step.x)
-	local.y = snappedf(local.y, step.y)
-	return view_basis * local
-
 
 func _ready() -> void:
 	fov = FOV_DEG
@@ -55,13 +41,7 @@ func _ready() -> void:
 func _process(_delta: float) -> void:
 	if target == null:
 		return
-	var distance := DISTANCE_M / zoom
-	var pos := target.global_position + Vector3.UP + global_basis.z * distance
-	if snap_to_cells:
-		var screen_h := float(get_viewport().get_visible_rect().size.y) * get_window().content_scale_factor
-		var meters_per_px := 2.0 * distance * tan(deg_to_rad(fov) * 0.5) / screen_h
-		pos = snap_to_grid(pos, global_basis, cell_px * meters_per_px)
-	global_position = pos
+	global_position = target.global_position + Vector3.UP + global_basis.z * (DISTANCE_M / zoom)
 
 
 func _unhandled_input(event: InputEvent) -> void:

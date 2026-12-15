@@ -14,7 +14,7 @@ const BLADE_SEGMENTS := 3
 ## Clareiras sem grama: (x, z, raio), em relação ao centro do campo.
 @export var clearings := PackedVector3Array()
 @export var random_seed := 1
-@export_range(0, 3) var level := 2
+@export_range(0, 3) var level := 3
 ## Brilhos que acompanham a grama; somem quando ela é desligada.
 @export var sparkles: GeometryInstance3D
 

@@ -107,7 +107,7 @@ Claude Code usa.
 - Python para servir: `python3` (3.12)
 - Navegador dos testes: Google Chrome (suposto: é o instalado; confirmar com a pessoa)
 - Página no itch.io: ainda não criada (precisa da conta da pessoa)
-- Técnica ASCII escolhida (Fase 1): em aberto; (a) e (b) prontas no laboratório, Claude recomenda a (b) (`docs/decisoes/0001-tecnica-ascii.md`)
+- Técnica ASCII escolhida (Fase 1): (b) material por objeto; ver `docs/decisoes/0001-tecnica-ascii.md` e `docs/estilo/guia-de-estilo.md`
 
 ## Git
 

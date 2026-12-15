@@ -523,6 +523,8 @@ git commit -m "feat: técnica ASCII (b) por material e primeiras impressões"
 
 ### Task 5: Técnica (c) — híbrido (só se o ponto de controle 1 pedir)
 
+**Pulada em 2026-12-15: a técnica (b) atendeu.**
+
 Pular se uma técnica já atendeu. Fazer se, por exemplo, (a) ganhou no
 visual do cenário mas falhou nos personagens (célula única).
 
@@ -716,7 +718,7 @@ git commit -m "feat: chuva, fogueira com brilho e modo masmorra"
   `docs/superpowers/plans/2026-12-15-00-roteiro.md`
 - Delete: as pastas das técnicas que perderam (ficam no histórico do git)
 
-- [ ] **Step 1: Medição com a pessoa no navegador**
+- [x] **Step 1: Medição com a pessoa no navegador**
 
 Exportar, servir, tela cheia, 1080p. Para cada técnica que sobreviveu,
 esperar 10 s parado em cada situação e anotar o FPS:
@@ -733,14 +735,14 @@ mais: a grama parece grama? a água parece água, com reflexo e anéis? a
 chuva e o fogo ficaram bons? o brilho geral está escuro como nos
 vídeos?
 
-- [ ] **Step 2: Escrever `docs/decisoes/0001-tecnica-ascii.md`**
+- [x] **Step 2: Escrever `docs/decisoes/0001-tecnica-ascii.md`**
 
 Contexto (seção 5.3 do design), opções testadas, tabela de FPS,
 respostas da pessoa, **decisão**, e consequências para o resto do
 projeto (ex.: "toda peça usa `StandardMaterial3D` com cor; o
 `AsciiMaterializer` converte ao carregar a área").
 
-- [ ] **Step 3: Escrever `docs/estilo/guia-de-estilo.md`**
+- [x] **Step 3: Escrever `docs/estilo/guia-de-estilo.md`**
 
 Paleta final (hex de cada cor), rampa de glifos (a string), tamanhos de
 célula (cenário e personagem, em px lógicos a 1080p), fonte e licença,
@@ -749,7 +751,7 @@ de cor (vermelho só jogador, laranja só fogo/luz, branco para brilho), o
 nível de grama padrão, e um parágrafo simples de **"como fazer uma peça
 nova ficar certa"** (para a montagem de mapas da Fase 7).
 
-- [ ] **Step 4: Limpar**
+- [x] **Step 4: Limpar**
 
 Apagar o código das técnicas descartadas e suas teclas no laboratório.
 O laboratório fica como "vitrine" do visual, útil para conferir que nada
@@ -759,13 +761,13 @@ Run: `tools/test.sh && tools/export_web.sh`
 Expected: PASS; exportação sem erro; o laboratório abre na técnica
 escolhida.
 
-- [ ] **Step 5: Fechar a fase**
+- [x] **Step 5: Fechar a fase**
 
 Atualizar `CLAUDE.md` (técnica escolhida em uma linha + link para o guia
 de estilo) e marcar a Fase 1 como concluída no roteiro, com os números
 de FPS. Contar à pessoa o que foi decidido e o que vem na Fase 2.
 
-- [ ] **Step 6: Commit**
+- [x] **Step 6: Commit**
 
 ```bash
 git add -A docs game CLAUDE.md

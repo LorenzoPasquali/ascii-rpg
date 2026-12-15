@@ -664,8 +664,8 @@ random_seed = 4
 visible = false
 position = Vector3(0, 2.6, 0)
 light_color = Color(1, 0.8627, 0.6902, 1)
-light_energy = 1.8
-omni_range = 6.0
+light_energy = 2.8
+omni_range = 9.0
 
 [node name="Rain" parent="." node_paths=PackedStringArray("target") instance=ExtResource("5")]
 visible = false

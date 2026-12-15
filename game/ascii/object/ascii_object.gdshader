@@ -1,5 +1,5 @@
 shader_type spatial;
-// Técnica (b): o próprio objeto se desenha com glifos. A profundidade fica
+// O próprio objeto se desenha com glifos. A profundidade fica
 // certa sozinha e cada objeto tem o seu tamanho de célula.
 render_mode unshaded, fog_disabled, shadows_disabled;
 
