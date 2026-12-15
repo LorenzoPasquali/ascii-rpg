@@ -89,6 +89,8 @@ func set_ascii(on: bool) -> void:
 	if on == _ascii_on:
 		return
 	_ascii_on = on
+	# As letras não usam a sombra da Godot, e desenhar o mapa dela é caro.
+	moon.shadow_enabled = not on
 	if on:
 		ascii.activate(content, style)
 		ascii.update_cells(_scenery_px, _character_px)

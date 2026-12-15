@@ -3,7 +3,7 @@
 global uniform vec3 player_position;
 
 uniform float wind_strength = 0.16;
-uniform float push_radius_m = 1.0;
+uniform float push_radius_m = 0.55;
 
 float hash(vec2 p) {
 	return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
@@ -24,11 +24,16 @@ vec2 wind_lean(vec2 root, float seed) {
 }
 
 // Abre caminho: xy = para onde deita, z = quanto (0 a 1).
-vec3 player_push(vec3 root) {
+vec3 player_push(vec3 root, float seed) {
 	vec2 away = root.xz - player_position.xz;
 	float dist = length(away);
-	float push = 1.0 - smoothstep(push_radius_m * 0.35, push_radius_m, dist);
+	float push = 1.0 - smoothstep(push_radius_m * 0.3, push_radius_m, dist);
+	// Cada planta cede de um jeito: sem isso, a grama se penteia em círculo
+	// e parece haver uma bola em volta dele.
+	push *= mix(0.25, 1.0, fract(seed * 7.3));
+	float turn = (fract(seed * 13.7) - 0.5) * 2.4;
+	away = mat2(vec2(cos(turn), sin(turn)), vec2(-sin(turn), cos(turn))) * away;
 	// No pulo, a grama se fecha embaixo dele.
 	push *= 1.0 - smoothstep(0.1, 0.8, player_position.y - root.y);
-	return vec3(away / max(dist, 0.001) * push * 0.42, push);
+	return vec3(away / max(dist, 0.001) * push * 0.22, push);
 }

@@ -21,9 +21,9 @@ void vertex() {
 
 	// Riscos retos: cada fiapo pende inteiro para um lado, sem curva.
 	float angle = seed * TAU;
-	vec3 push = player_push(root);
+	vec3 push = player_push(root, seed);
 	vec2 lean = vec2(cos(angle), sin(angle)) * 0.13 + wind_lean(root.xz, seed) + push.xy;
-	height *= 1.0 - 0.55 * push.z;
+	height *= 1.0 - 0.4 * push.z;
 
 	// A tira sempre mostra a largura para a câmera: nunca some de perfil.
 	vec3 side = normalize(INV_VIEW_MATRIX[0].xyz);

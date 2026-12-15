@@ -5,9 +5,9 @@ extends Camera3D
 
 signal zoom_changed(zoom: float)
 
-const PITCH_DEG := 55.0
+const PITCH_DEG := 40.0
 const YAW_DEG := 45.0
-const DISTANCE_M := 14.0
+const DISTANCE_M := 12.0
 const FOV_DEG := 40.0
 const ZOOM_MIN := 0.75
 const ZOOM_MAX := 2.0

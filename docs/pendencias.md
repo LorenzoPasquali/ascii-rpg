@@ -21,7 +21,7 @@ para o **cursor do mouse**. **H** liga e desliga a segunda mão; **J**, o pulo.
 3. No pulo, dá para saber onde ele vai cair? (Há uma sombra e um anel.)
 4. Andar de costas olhando para o cursor fica bom? E correr assim?
 5. A câmera acompanha bem ou enjoa?
-6. Quando ele passa atrás de uma árvore ou do muro e some, atrapalha?
+6. A árvore e o muro agora abrem um buraco para ele aparecer. Ficou bom?
 7. Ao pousar, o corpo amortece e sobe poeira. Dá peso, ou é demais?
 8. O visual novo (boneco, ruínas, grama reta, flores, letras misturadas)
    está perto do vídeo master? O que ainda falta?

@@ -19,9 +19,9 @@ void vertex() {
 	// INSTANCE_CUSTOM: x = letra na rampa; y e z = lugar dela no cacho,
 	// em letras, visto da tela.
 	glyph_index = INSTANCE_CUSTOM.x;
-	vec3 push = player_push(root);
+	vec3 push = player_push(root, hash(root.xz));
 	vec2 lean = wind_lean(root.xz, hash(root.xz)) + push.xy;
-	vec3 tip = root + vec3(lean.x, height_m * (1.0 - 0.55 * push.z), lean.y);
+	vec3 tip = root + vec3(lean.x, height_m * (1.0 - 0.4 * push.z), lean.y);
 	VERTEX = (VIEW_MATRIX * vec4(tip, 1.0)).xyz + vec3((VERTEX.xy + INSTANCE_CUSTOM.yz) * letter_m, 0.0);
 	tint = flower_color.rgb * brightness * mix(0.45, 1.1, hash(root.zx)) * ascii_light_at(tip, vec3(0.0, 1.0, 0.0), 0.6);
 }

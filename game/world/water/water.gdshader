@@ -7,8 +7,8 @@ render_mode unshaded, fog_disabled, shadows_disabled;
 #include "res://ascii/player_shadow.gdshaderinc"
 
 const int MAX_RIPPLES = 8;
-const float RIPPLE_LIFE_S = 2.2;
-const float RIPPLE_SPEED = 1.3;
+const float RIPPLE_LIFE_S = 1.5;
+const float RIPPLE_SPEED = 1.0;
 
 uniform sampler2D reflection_texture : source_color, filter_linear, repeat_disable;
 uniform vec2 cell_px = vec2(8.0, 12.0);
@@ -36,7 +36,9 @@ void fragment() {
 	vec2 center = ascii_cell_center(FRAGCOORD.xy, cell_px);
 	vec2 center_uv = center / VIEWPORT_SIZE;
 	vec2 ndc = vec2(center_uv.x, 1.0 - center_uv.y) * 2.0 - 1.0;
-	vec3 view_dir = vec3(ndc.x / PROJECTION_MATRIX[0][0], ndc.y / PROJECTION_MATRIX[1][1], -1.0);
+	// abs: no navegador a Godot desenha de cabeça para baixo e desvira no
+	// fim, e esse sinal trocado espelharia os anéis para longe dos pés.
+	vec3 view_dir = vec3(ndc.x / PROJECTION_MATRIX[0][0], ndc.y / abs(PROJECTION_MATRIX[1][1]), -1.0);
 	vec3 ray = (INV_VIEW_MATRIX * vec4(view_dir, 0.0)).xyz;
 	vec3 pos = CAMERA_POSITION_WORLD + ray * ((world_pos.y - CAMERA_POSITION_WORLD.y) / ray.y);
 
@@ -52,7 +54,7 @@ void fragment() {
 		}
 		vec2 from = pos.xz - ripples[i].xy;
 		float dist = length(from);
-		float band = 1.0 - smoothstep(0.0, 0.16, abs(dist - age * RIPPLE_SPEED));
+		float band = 1.0 - smoothstep(0.0, 0.12, abs(dist - age * RIPPLE_SPEED));
 		float strength = band * (1.0 - age / RIPPLE_LIFE_S);
 		if (strength > ring) {
 			ring = strength;
@@ -91,8 +93,8 @@ void fragment() {
 	// Onde o reflexo é claro, ele manda no glifo (a lua vira letras cheias).
 	vec3 color = surface + mirrored * 0.85;
 	float bright = ascii_brightness(mirrored);
-	if (bright > 0.2) {
-		index = max(index, ascii_ramp_index(bright * 0.95));
+	if (bright > 0.26) {
+		index = max(index, ascii_varied_index(bright, floor(FRAGCOORD.xy / cell_px)));
 	}
 	float glyph = ascii_glyph(FRAGCOORD.xy, cell_px, index);
 	// Fundo levemente azul, que some junto com a luz (masmorra).

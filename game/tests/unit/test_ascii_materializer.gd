@@ -125,3 +125,18 @@ func test_only_characters_get_the_solid_look():
 	AsciiMaterializer.apply(root, Vector2(8, 12), Vector2(8, 12))
 	assert_eq(root.get_child(0).material_override.get_shader_parameter("character"), 1.0)
 	assert_eq(root.get_child(1).material_override.get_shader_parameter("character"), 0.0)
+
+
+func test_only_tall_scenery_opens_to_show_the_player():
+	var tall := _mesh_with_color(Color.GRAY)
+	tall.mesh.size = Vector3(1, 3, 1)
+	var low := _mesh_with_color(Color.GRAY)
+	low.mesh.size = Vector3(30, 0.5, 30)
+	var hero := _mesh_with_color(Color.GRAY)
+	hero.mesh.size = Vector3(1, 3, 1)
+	hero.add_to_group("ascii_character")
+	for piece: MeshInstance3D in [tall, low, hero]:
+		AsciiMaterializer.apply(piece, SCENERY, CHARACTER)
+	assert_eq(tall.material_override.shader, AsciiMaterializer.SHADER_PEEK)
+	assert_eq(low.material_override.shader, AsciiMaterializer.SHADER)
+	assert_eq(hero.material_override.shader, AsciiMaterializer.SHADER)

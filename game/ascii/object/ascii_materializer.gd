@@ -4,6 +4,9 @@ extends RefCounted
 ## Assim qualquer peça com um `StandardMaterial3D` funciona sem configuração.
 
 const SHADER := preload("res://ascii/object/ascii_object.gdshader")
+const SHADER_PEEK := preload("res://ascii/object/ascii_object_peek.gdshader")
+## Cenário mais alto que isto pode tampar o jogador.
+const TALL_M := 1.3
 const META := "ascii_original_material"
 const GROUP_SKIP := "ascii_skip"
 const GROUP_CHARACTER := "ascii_character"
@@ -59,28 +62,29 @@ static func _visit(node: Node, is_character: bool, action: Callable) -> void:
 static func _convert(node: GeometryInstance3D, cell_px: Vector2, is_character: bool, cache: Dictionary) -> int:
 	if node.has_meta(META):
 		return 0
+	var peek := not is_character and node.get_aabb().size.y > TALL_M
 	var originals := {}
 	if node.material_override != null:
 		if node.material_override is BaseMaterial3D:
 			originals[OVERRIDE] = node.material_override
-			node.material_override = _ascii_version(node.material_override, cell_px, is_character, cache)
+			node.material_override = _ascii_version(node.material_override, cell_px, is_character, peek, cache)
 	elif node is MeshInstance3D and node.mesh != null:
 		for i in node.get_surface_override_material_count():
 			var active: Material = node.get_active_material(i)
 			if active == null or active is BaseMaterial3D:
 				originals[i] = node.get_surface_override_material(i)
-				node.set_surface_override_material(i, _ascii_version(active, cell_px, is_character, cache))
+				node.set_surface_override_material(i, _ascii_version(active, cell_px, is_character, peek, cache))
 	if not originals.is_empty():
 		node.set_meta(META, originals)
 	return originals.size()
 
 
-static func _ascii_version(original: BaseMaterial3D, cell_px: Vector2, is_character: bool, cache: Dictionary) -> ShaderMaterial:
-	var key := [original, cell_px, is_character]
+static func _ascii_version(original: BaseMaterial3D, cell_px: Vector2, is_character: bool, peek: bool, cache: Dictionary) -> ShaderMaterial:
+	var key := [original, cell_px, is_character, peek]
 	if cache.has(key):
 		return cache[key]
 	var material := ShaderMaterial.new()
-	material.shader = SHADER
+	material.shader = SHADER_PEEK if peek else SHADER
 	material.set_shader_parameter("cell_px", cell_px)
 	material.set_shader_parameter("character", 1.0 if is_character else 0.0)
 	if original != null:

@@ -82,7 +82,10 @@ vértices: `game/dev/models/hero_models.gd` (boneco) e `prop_models.gd`
 - **Chuva**: boa com e sem; varia conforme a área ou o momento.
 - **Masmorra**: sem luar nem luz ambiente. O jogador carrega uma luz de 9 m,
   energia 2,8, cor `#ffdcb0`; tochas e fogueiras continuam acesas.
-- **Câmera**: anda solta, sem encaixar nas letras.
+- **Câmera**: 40° de inclinação, a 12 m, a pedido da pessoa (era 55° a
+  14 m, "muito de cima"). Anda solta, sem encaixar nas letras.
+- **Buraco na frente do jogador**: peças com mais de 1,3 m que ficam entre
+  a câmera e ele somem em volta dele (`ascii_object_peek.gdshader`).
 
 ## Camadas e grupos
 
