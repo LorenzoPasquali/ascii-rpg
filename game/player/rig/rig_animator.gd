@@ -1,24 +1,29 @@
 class_name RigAnimator
 extends Node
-## Anima o boneco por conta, sem arquivos de animação: a passada anda com a
-## distância (o pé não escorrega) e o resto segue a velocidade e o estado.
+## Anima o boneco por conta, sem arquivos de animação. A passada (`Gait`)
+## anda com a distância e as pernas são dobradas até o pé, que assim fica
+## parado no chão enquanto pisa. O resto segue a velocidade e o estado.
 
-## Metros por passada completa (um passo de cada perna).
-const STRIDE_M := 1.7
 ## Acima deste giro entre olhar e andar, ele anda de costas.
 const MAX_LEG_TWIST := deg_to_rad(100.0)
 const SMOOTH_PER_S := 12.0
 ## Panos demoram mais para acompanhar o corpo.
-const CLOTH_PER_S := 5.0
-const WALK_MPS := 4.0
-const RUN_MPS := 6.5
-const WALK_SWING := deg_to_rad(28.0)
-const RUN_SWING := deg_to_rad(42.0)
-const RUN_LEAN := deg_to_rad(14.0)
-const AIR_LEGS := deg_to_rad(20.0)
-const AIR_ARMS := deg_to_rad(35.0)
-const ROLL_CENTER := Vector3(0, 0.6, 0)
-const HIP_HEIGHT_M := 0.85
+const CLOTH_PER_S := 7.0
+const RUN_MPS := Gait.RUN_MPS
+const WALK_LEAN := deg_to_rad(6.0)
+const RUN_LEAN := deg_to_rad(15.0)
+const ROLL_CENTER := Vector3(0, 0.55, 0)
+## Altura do quadril parado.
+const HIP_HEIGHT_M := 0.89
+const HIP_SIDE_M := 0.11
+const THIGH_M := 0.45
+const SHIN_M := 0.4
+const ANKLE_M := 0.07
+## Do tornozelo ao meio do pé.
+const BALL_M := 0.12
+## A perna de pau é um pouco mais curta que a boa: daí o mancar.
+const PEG_M := 0.885
+const PEG_SIDE_MAX := 0.16
 ## Mola que amortece a queda: o corpo desce, as pernas dobram e ele volta.
 const SQUAT_STIFFNESS := 220.0
 const SQUAT_DAMPING := 20.0
@@ -28,7 +33,9 @@ const MAX_SQUAT_M := 0.28
 const ROLL_SQUAT := 2.2
 const JUMP_STRETCH := 1.6
 ## Quanto o tronco fica para trás ao arrancar e frear, por m/s de mudança.
-const INERTIA_LEAN := deg_to_rad(3.2)
+const INERTIA_LEAN := deg_to_rad(5.0)
+## Quanto o corpo deita na curva, por rad/s de giro correndo.
+const BANK := 0.03
 ## Quanto a mão da espada atrasa quando ele gira, por rad/s.
 const SWORD_LAG := 0.045
 
@@ -37,12 +44,16 @@ const SWORD_LAG := 0.045
 @export var hips: Node3D
 @export var torso: Node3D
 
-## Onde está na passada, de 0 a 1.
+## Onde está na passada, de 0 a 1. Em 0 o pé bom pisa; em 0,5, a madeira.
 var phase := 0.0
 
 var _time := 0.0
-var _swing := 0.0
+var _pace := 0.0
+## 0 parado, 1 andando; e 0 andando, 1 correndo.
+var _going := 0.0
+var _run := 0.0
 var _air := 0.0
+var _fall_pose := 0.0
 var _tuck := 0.0
 var _hip_yaw := 0.0
 ## Inclinação do tronco no espaço do boneco: x = lado, y = frente.
@@ -86,13 +97,17 @@ func advance(motor: PlayerMotor, facing: Vector3, delta: float) -> void:
 	var airborne := motor.state == PlayerMotor.State.AIR
 	var rolling := motor.state == PlayerMotor.State.DODGE
 
+	_pace = lerpf(_pace, speed, k)
 	if not airborne and not rolling:
-		phase = wrapf(phase + speed * delta / STRIDE_M * (-1.0 if is_backward(facing, move) else 1.0), 0.0, 1.0)
-	_swing = lerpf(_swing, 0.0 if airborne or rolling else _swing_for(speed), k)
+		phase = wrapf(phase + speed * delta / Gait.stride_m(_pace) * (-1.0 if is_backward(facing, move) else 1.0), 0.0, 1.0)
+	_going = lerpf(_going, clampf(speed / 1.5, 0.0, 1.0), k)
+	_run = clampf((_pace - Gait.WALK_MPS) / (Gait.RUN_MPS - Gait.WALK_MPS), 0.0, 1.0)
 	_air = lerpf(_air, 1.0 if airborne else 0.0, k)
-	_tuck = lerpf(_tuck, 1.0 if rolling and motor.dodge_progress < 0.75 else 0.0, 1.0 - exp(-SMOOTH_PER_S * 2.0 * delta))
+	_fall_pose = lerpf(_fall_pose, smoothstep(1.0, -4.0, motor.velocity.y) if airborne else 0.0, k)
+	_tuck = lerpf(_tuck, 1.0 if rolling and motor.dodge_progress < 0.72 else 0.0, 1.0 - exp(-SMOOTH_PER_S * 2.0 * delta))
 	_hip_yaw = lerp_angle(_hip_yaw, legs_yaw(facing, move), k)
-	_lean = _lean.lerp(Vector2(local.x, local.z) / RUN_MPS * RUN_LEAN * clampf(speed / RUN_MPS, 0.3, 1.0), k)
+	var direction := Vector2(local.x, local.z) / maxf(speed, 0.01)
+	_lean = _lean.lerp(direction * lerpf(WALK_LEAN * _going, RUN_LEAN, _run), k)
 	_wind = _wind.lerp(Vector2(local.x, local.z), 1.0 - exp(-CLOTH_PER_S * delta))
 	_real_move = Vector2(local.x, local.z)
 	_slow_move = _slow_move.lerp(_real_move, k)
@@ -100,10 +115,12 @@ func advance(motor: PlayerMotor, facing: Vector3, delta: float) -> void:
 	_last_yaw = rig.rotation.y
 	_step_squat(motor, delta)
 
-	_pose_legs()
-	_pose_torso()
+	_pose_body()
+	_pose_good_leg()
+	_pose_peg_leg()
 	_pose_arms()
-	_pose_cloth(motor.velocity.y if airborne else 0.0)
+	_pose_skirt()
+	_pose_cloth(motor.velocity.y if airborne else 0.0, delta)
 	_pose_roll(motor)
 
 
@@ -121,76 +138,173 @@ func _step_squat(motor: PlayerMotor, delta: float) -> void:
 	_squat = clampf(_squat + _squat_speed * delta, -0.05, MAX_SQUAT_M)
 
 
-func _swing_for(speed: float) -> float:
-	if speed <= WALK_MPS:
-		return WALK_SWING * speed / WALK_MPS
-	return lerpf(WALK_SWING, RUN_SWING, clampf((speed - WALK_MPS) / (RUN_MPS - WALK_MPS), 0.0, 1.0))
+## +1 com o pé bom todo à frente, -1 com a madeira à frente.
+func _swing() -> float:
+	return cos((phase - 0.02) * TAU) * _going * (1.0 - _air) * (1.0 - _tuck)
 
 
-func _pose_legs() -> void:
-	var cycle := sin(phase * TAU)
-	hips.rotation.y = _hip_yaw
-	var left := rig.joint(&"leg_left")
-	var right := rig.joint(&"leg_right")
-	left.rotation.x = cycle * _swing - AIR_LEGS * _air - deg_to_rad(95.0) * _tuck
-	right.rotation.x = -cycle * _swing + AIR_LEGS * _air - deg_to_rad(80.0) * _tuck
-	# Abaixado, os pés continuam no chão: a perna boa dobra para a frente e a
-	# de pau, que não dobra, escorrega para trás.
-	var bend := acos(clampf(1.0 - maxf(_squat, 0.0) / HIP_HEIGHT_M, 0.0, 1.0))
-	left.rotation.x -= bend
-	right.rotation.x += bend
-	# O joelho bom dobra quando a perna vem para a frente; a prótese, nunca.
+func _pose_body() -> void:
+	var breath := sin(_time * TAU * 0.25)
+	var swing := _swing()
+	# Meio do apoio da perna de pau: o corpo passa por cima dela, que não
+	# dobra, e afunda no joelho bom na outra metade.
+	var peg := phase - 0.5 - Gait.duty(_pace) * 0.5
+	var bob := lerpf(0.02, -0.022, _run) * cos(peg * 2.0 * TAU) + lerpf(0.012, 0.026, _run) * cos(peg * TAU)
+	var height := HIP_HEIGHT_M + (bob - 0.025) * _going * (1.0 - _air) - _squat - 0.12 * _tuck
+	var sway := cos(peg * TAU) * _going * (1.0 - _air)
+	hips.position = Vector3(-0.02 * sway, height, 0.0)
+	# O quadril ergue o lado da madeira enquanto ela passa no ar.
+	hips.rotation = Vector3(0.0, _hip_yaw - swing * 0.14, 0.07 * sway + 0.02 * (1.0 - _going))
+
+	var jolt := (_real_move - _slow_move) * INERTIA_LEAN
+	var bank := clampf(_turn * BANK * _pace / RUN_MPS, -0.22, 0.22)
+	torso.position = Vector3(-0.03 * sway, height + breath * 0.005, 0.0)
+	torso.rotation = Vector3(
+		_lean.y + jolt.y + maxf(_squat, 0.0) * 1.9 + breath * 0.014 + 0.04 + deg_to_rad(52.0) * _tuck
+			+ absf(swing) * 0.05 * _run - 0.1 * _air * (1.0 - _fall_pose) + 0.16 * _fall_pose,
+		swing * lerpf(0.14, 0.26, _run) + _hip_yaw * 0.15 - 0.1 * (1.0 - _going),
+		-_lean.x - jolt.x - bank - 0.06 * sway)
+	# A cabeça fica firme no rumo, sem acompanhar o balanço dos ombros.
+	rig.joint(&"head").rotation = Vector3(
+		-torso.rotation.x * 0.65 + deg_to_rad(60.0) * _tuck + breath * 0.01,
+		-torso.rotation.y * 0.9 + sin(_time * 0.6) * 0.05 * (1.0 - _going),
+		-torso.rotation.z * 0.6)
+
+
+## Leva um ponto do chão (no rumo das pernas) para a junta da perna.
+func _to_hip(target: Vector3, side: float) -> Vector3:
+	var ground := target.rotated(Vector3.UP, _hip_yaw)
+	return hips.basis.inverse() * (ground - hips.position) - Vector3(side, 0.0, 0.0)
+
+
+func _pose_good_leg() -> void:
+	var step := Gait.step(phase, _pace)
+	var ball := Vector3(0.13, 0.0, 0.17).lerp(Vector3(lerpf(0.1, 0.05, _run), step.y, step.z), _going)
+	var pitch := step.x * _going
+	# No ar o joelho sobe; caindo, a perna procura o chão.
+	ball = ball.lerp(Vector3(0.12, lerpf(0.42, 0.1, _fall_pose), lerpf(0.36, 0.26, _fall_pose)), _air)
+	pitch = lerpf(pitch, lerpf(0.6, 0.25, _fall_pose), _air)
+	ball = ball.lerp(Vector3(0.1, 0.46, 0.42), _tuck)
+	pitch = lerpf(pitch, 0.5, _tuck)
+	var ankle := ball + Vector3(0.0, ANKLE_M, -BALL_M).rotated(Vector3.RIGHT, pitch)
+	var reach := _to_hip(ankle, HIP_SIDE_M)
+	var open := atan2(reach.x, -reach.y)
+	var angles := Gait.bend(Vector2(reach.z, -Vector2(reach.x, reach.y).length()), THIGH_M, SHIN_M)
+	rig.joint(&"leg_left").basis = Basis(Vector3.BACK, open) * Basis(Vector3.RIGHT, -angles.x)
 	var shin := _child(&"leg_left", ^"Shin")
 	if shin != null:
-		var lift := maxf(-cos(phase * TAU), 0.0)
-		shin.rotation.x = deg_to_rad(6.0) + lift * _swing * 1.5 + deg_to_rad(45.0) * _air + deg_to_rad(95.0) * _tuck + bend * 2.0
+		shin.rotation.x = angles.y
+	var foot := _child(&"leg_left", ^"Shin/Foot")
+	if foot != null:
+		foot.rotation.x = clampf(pitch + angles.x - angles.y, -0.6, 0.9)
 
 
-func _pose_torso() -> void:
-	var breath := sin(_time * TAU * 0.25)
-	# A perna de pau é dura: o corpo sobe mais quando passa por cima dela.
-	var limp := maxf(sin(phase * TAU), 0.0) * 0.6
-	var bob := (absf(cos(phase * TAU)) + limp) * _swing * 0.07
-	torso.position.y = HIP_HEIGHT_M + bob + breath * 0.006 - _squat
-	hips.position.y = HIP_HEIGHT_M + bob * 0.5 - _squat
-	var jolt := (_real_move - _slow_move) * INERTIA_LEAN
-	torso.rotation = Vector3(
-		_lean.y + jolt.y + maxf(_squat, 0.0) * 1.6 + breath * 0.012 + deg_to_rad(40.0) * _tuck,
-		sin(phase * TAU) * _swing * 0.22 + _hip_yaw * 0.15,
-		-_lean.x - jolt.x + sin(phase * TAU) * _swing * 0.08)
-	rig.joint(&"head").rotation = Vector3(-_lean.y * 0.6 + deg_to_rad(25.0) * _tuck, -torso.rotation.y, 0.0)
+## A perna de pau não dobra: o que sobra de comprimento abre para o lado,
+## e o que ainda sobrar vai para trás.
+func _pose_peg_leg() -> void:
+	var step := Gait.step(fposmod(phase + 0.5, 1.0), _pace)
+	var tip := Vector3(-0.15, 0.0, -0.13).lerp(Vector3(-0.1, minf(step.y * 0.4, 0.1), step.z * 0.85), _going)
+	tip = tip.lerp(Vector3(-0.17, lerpf(0.16, 0.06, _fall_pose), lerpf(-0.42, -0.2, _fall_pose)), _air)
+	tip = tip.lerp(Vector3(-0.14, 0.5, 0.72), _tuck)
+	var reach := _to_hip(tip, -HIP_SIDE_M)
+	var spare := PEG_M * PEG_M - reach.y * reach.y - reach.z * reach.z
+	var side := clampf(sqrt(maxf(spare, 0.0)), 0.0, PEG_SIDE_MAX)
+	reach.x = -side
+	var rest := PEG_M * PEG_M - reach.y * reach.y - side * side
+	if spare > side * side:
+		reach.z = sqrt(maxf(rest, 0.0)) * (-1.0 if reach.z <= 0.0 else 1.0)
+	rig.joint(&"leg_right").quaternion = Quaternion(Vector3.DOWN, reach.normalized())
 
 
 func _pose_arms() -> void:
-	var cycle := sin(phase * TAU)
+	var swing := _swing()
 	var breath := sin(_time * TAU * 0.25 + 0.6) * 0.03
-	var left := rig.joint(&"arm_left")
-	var right := rig.joint(&"arm_right")
-	left.rotation = Vector3(
-		-cycle * _swing * 0.65 + breath - AIR_ARMS * _air - deg_to_rad(70.0) * _tuck,
-		0.0, deg_to_rad(9.0) + AIR_ARMS * _air)
-	# A mão da espada balança menos: a arma pesa.
-	right.rotation = Vector3(
-		deg_to_rad(-14.0) + cycle * _swing * 0.3 - breath - AIR_ARMS * 0.6 * _air - deg_to_rad(40.0) * _tuck,
-		0.0, deg_to_rad(-10.0) - AIR_ARMS * _air)
-	rig.joint(&"hand_right").rotation = Vector3(
-		deg_to_rad(34.0) + _swing * 0.35 + cycle * _swing * 0.15, deg_to_rad(-12.0) - clampf(_turn * SWORD_LAG, -0.6, 0.6), 0.0)
+	var still := 1.0 - _going
+	# O braço livre bombeia do cotovelo; parado, pende um pouco à frente.
+	var shoulder := Vector3(swing * lerpf(0.5, 0.85, _run) + breath + 0.15 * _run - 0.1 * still, 0.0, 0.14)
+	var elbow := -lerpf(0.3, 1.45, _run) - swing * -0.25 * _run - 0.15 * still
+	shoulder = shoulder.lerp(Vector3(lerpf(-0.9, -0.3, _fall_pose), 0.0, lerpf(0.5, 1.05, _fall_pose)), _air)
+	elbow = lerpf(elbow, -0.7, _air)
+	shoulder = shoulder.lerp(Vector3(-1.0, 0.0, 0.1), _tuck)
+	elbow = lerpf(elbow, -1.7, _tuck)
+	_set_arm(&"arm_left", &"hand_left", shoulder, elbow)
+
+	# O da espada balança menos: a arma pesa. Correndo, fica atrás do corpo.
+	shoulder = Vector3(-swing * lerpf(0.22, 0.16, _run) - breath + lerpf(-0.12, 0.5, _run), 0.0, -lerpf(0.16, 0.34, _run))
+	elbow = -lerpf(0.55, 0.35, _run)
+	shoulder = shoulder.lerp(Vector3(lerpf(-0.2, 0.3, _fall_pose), 0.0, lerpf(-0.6, -0.95, _fall_pose)), _air)
+	elbow = lerpf(elbow, -0.6, _air)
+	shoulder = shoulder.lerp(Vector3(-0.6, 0.0, -0.25), _tuck)
+	elbow = lerpf(elbow, -1.2, _tuck)
+	_set_arm(&"arm_right", &"hand_right", shoulder, elbow)
+
+	# A lâmina é mirada no espaço do corpo: guarda baixa à frente; correndo,
+	# vai arrastada para trás, pelo lado de fora.
+	var pitch := lerpf(0.5 - swing * 0.05 + breath, 0.3 + swing * 0.06, _run)
+	var yaw := lerpf(-0.22 - 0.2 * _going, -2.35, smoothstep(0.0, 1.0, _run)) - clampf(_turn * SWORD_LAG, -0.6, 0.6)
+	pitch = lerpf(pitch, lerpf(0.1, 0.45, _fall_pose), _air)
+	yaw = lerpf(lerpf(yaw, -1.2, _air * (1.0 - _run)), -1.5, _tuck)
+	var hand := rig.joint(&"hand_right")
+	var holder := torso.basis * rig.joint(&"arm_right").basis * (hand.get_parent() as Node3D).basis
+	hand.basis = holder.inverse() * Basis.from_euler(Vector3(pitch, yaw, 0.0))
+
+
+## Ombro e cotovelo; a junta da mão acompanha o antebraço da parte.
+func _set_arm(arm: StringName, hand: StringName, shoulder: Vector3, elbow: float) -> void:
+	rig.joint(arm).rotation = shoulder
+	var joint := rig.joint(hand).get_parent() as Node3D
+	var forearm := _child(arm, ^"Forearm")
+	if forearm != null:
+		forearm.rotation.x = elbow
+		joint.position = forearm.position
+	joint.rotation.x = elbow
+
+
+## A saia é presa no quadril em quatro painéis, e as coxas empurram cada um.
+func _pose_skirt() -> void:
+	var skirt := _child(&"chest", ^"Skirt")
+	if skirt == null:
+		return
+	# Pendurada no tronco, mas não deita com ele.
+	skirt.basis = torso.basis.inverse() * Basis(Vector3.UP, _hip_yaw)
+	var forward := 0.0
+	var backward := 0.0
+	for leg: StringName in [&"leg_left", &"leg_right"]:
+		var down := rig.joint(leg).basis * Vector3.DOWN
+		var angle := atan2(down.z, -down.y)
+		forward = maxf(forward, angle)
+		backward = maxf(backward, -angle)
+	var drag := clampf(_wind.length() / RUN_MPS, 0.0, 1.0)
+	var flutter := sin(_time * 10.0) * 0.04 * drag
+	_skirt_panel(skirt, ^"Front", Vector3(-minf(forward * 0.85, 1.4) + drag * 0.1 + flutter, 0.0, 0.0))
+	_skirt_panel(skirt, ^"Back", Vector3(minf(backward * 0.85, 1.2) + drag * 0.22 - flutter, 0.0, 0.0))
+	var spread := 0.05 + (forward + backward) * 0.1
+	_skirt_panel(skirt, ^"Left", Vector3((backward - forward) * 0.35 + flutter, 0.0, spread))
+	_skirt_panel(skirt, ^"Right", Vector3((backward - forward) * 0.35 - flutter, 0.0, -spread))
+
+
+func _skirt_panel(skirt: Node3D, path: NodePath, angles: Vector3) -> void:
+	var panel := skirt.get_node_or_null(path) as Node3D
+	if panel != null:
+		panel.rotation = angles
 
 
 ## Manto e cachecol ficam para trás de quem anda e sobem na queda.
-func _pose_cloth(fall: float) -> void:
-	var strength := _wind.length() / RUN_MPS
-	var flutter := sin(_time * 9.0) * 0.07 * strength + sin(_time * 1.3) * 0.015
-	var back := clampf(_wind.y / RUN_MPS, -0.15, 1.2)
+func _pose_cloth(fall: float, delta: float) -> void:
+	var strength := clampf(_wind.length() / RUN_MPS, 0.0, 1.0)
+	var lift := clampf(-fall * 0.09, -0.1, 0.8)
+	# O pano pende para o chão, e não no rumo do tronco inclinado.
+	var back := clampf(_wind.y / RUN_MPS, 0.0, 1.3) * 0.75 - torso.rotation.x * (1.0 - _tuck) * 0.6 + lift
+	# Na cambalhota o pano enrola junto com o corpo.
+	back = lerpf(back, 0.05, _tuck)
 	# Ao girar, o pano demora a acompanhar e abre para o lado.
-	var side := clampf(_wind.x / RUN_MPS + _turn * 0.06, -1.2, 1.2)
-	var lift := clampf(-fall * 0.07, -0.1, 0.6)
-	var cloak := _child(&"chest", ^"Cloak")
+	var side := -clampf(_wind.x / RUN_MPS * 0.5 + _turn * 0.05, -0.7, 0.7)
+	var cloak := _child(&"chest", ^"Cloak") as ClothChain
 	if cloak != null:
-		cloak.rotation = Vector3(back * 0.42 + flutter + lift, 0.0, -side * 0.22 + flutter * 0.4)
-	var scarf := _child(&"chest", ^"Scarf")
-	if scarf != null:
-		scarf.rotation = Vector3(back * 0.3 + flutter * 1.5 + lift * 0.7, 0.0, -side * 0.18 - flutter)
+		cloak.blow(Vector2(maxf(back, 0.02), side), strength + 0.12, delta)
+	var tails := _child(&"chest", ^"ScarfTails") as ClothChain
+	if tails != null:
+		tails.blow(Vector2(maxf(back * 1.25 + 0.12 * strength, 0.04), side * 1.2), strength * 1.4 + 0.15, delta)
 
 
 ## Cambalhota inteira na direção da esquiva, girando pelo meio do corpo.
@@ -201,7 +315,9 @@ func _pose_roll(motor: PlayerMotor) -> void:
 	# Pelo giro do boneco, e não pela mira: ele ainda está virando para ela.
 	var direction := motor.dodge_direction.rotated(Vector3.UP, -rig.rotation.y)
 	var turn := Basis(Vector3.UP.cross(direction).normalized(), TAU * smoothstep(0.0, 1.0, motor.dodge_progress))
-	body.transform = Transform3D(turn, ROLL_CENTER - turn * ROLL_CENTER)
+	# Encolhido ele é menor: desce para as costas tocarem o chão.
+	var dip := Vector3.DOWN * 0.12 * sin(PI * motor.dodge_progress)
+	body.transform = Transform3D(turn, ROLL_CENTER - turn * ROLL_CENTER + dip)
 
 
 func _child(slot: StringName, path: NodePath) -> Node3D:

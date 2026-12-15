@@ -12,7 +12,7 @@ const SLOTS: Array[StringName] = [
 const JOINT_OF := {
 	&"head": ^"Body/Torso/Head", &"chest": ^"Body/Torso",
 	&"arm_left": ^"Body/Torso/ArmLeft", &"arm_right": ^"Body/Torso/ArmRight",
-	&"hand_left": ^"Body/Torso/ArmLeft/HandLeft", &"hand_right": ^"Body/Torso/ArmRight/HandRight",
+	&"hand_left": ^"Body/Torso/ArmLeft/Elbow/HandLeft", &"hand_right": ^"Body/Torso/ArmRight/Elbow/HandRight",
 	&"leg_left": ^"Body/Hips/LegLeft", &"leg_right": ^"Body/Hips/LegRight",
 }
 

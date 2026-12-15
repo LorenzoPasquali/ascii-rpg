@@ -31,10 +31,13 @@ func test_no_movement_keeps_the_legs_straight():
 
 
 func test_phase_advances_with_distance():
-	motor.velocity = Vector3(0, 0, 1.7)
-	for i in 30:
+	motor.velocity = Vector3(0, 0, 4.0)
+	for i in 60:
 		animator.advance(motor, Vector3.BACK, DT)
-	assert_almost_eq(animator.phase, 0.5, 0.02)
+	var before := animator.phase
+	for i in 6:
+		animator.advance(motor, Vector3.BACK, DT)
+	assert_almost_eq(fposmod(animator.phase - before, 1.0), 0.4 / Gait.stride_m(4.0), 0.01)
 
 
 func test_phase_is_still_when_blocked_by_a_wall():
@@ -75,7 +78,7 @@ func test_landing_bends_the_body_and_recovers():
 	for i in 20:
 		animator.advance(motor, Vector3.BACK, DT)
 		lowest = minf(lowest, torso.position.y)
-	assert_between(lowest, 0.62, 0.78)
+	assert_between(lowest, 0.6, 0.82)
 	for i in 60:
 		animator.advance(motor, Vector3.BACK, DT)
 	assert_almost_eq(torso.position.y, RigAnimator.HIP_HEIGHT_M, 0.015)
@@ -114,3 +117,47 @@ func test_roll_follows_the_dodge_even_if_the_aim_flips():
 	# O boneco ainda não girou, mas a mira já virou para trás.
 	animator.advance(motor, Vector3.FORWARD, DT)
 	assert_gt((body.basis * Vector3.UP).z, 0.2)
+
+
+func _run(frames: int, speed: float) -> void:
+	motor.velocity = Vector3(0, 0, speed)
+	for i in frames:
+		animator.advance(motor, Vector3.BACK, DT)
+
+
+func test_feet_stay_near_the_ground_and_touch_it():
+	for speed: float in [4.0, 6.5]:
+		_run(60, speed)
+		var lowest := {&"leg_left": 1.0, &"leg_right": 1.0}
+		for i in 40:
+			_run(1, speed)
+			lowest[&"leg_left"] = minf(lowest[&"leg_left"], _sole(&"leg_left", ^"Shin/Foot", 0.07))
+			lowest[&"leg_right"] = minf(lowest[&"leg_right"], _sole(&"leg_right", ^".", RigAnimator.PEG_M))
+		for slot: StringName in lowest:
+			assert_between(lowest[slot], -0.07, 0.05, "%s a %s m/s" % [slot, speed])
+
+
+func _sole(slot: StringName, path: NodePath, down: float) -> float:
+	var joint: Node3D = rig.get_part(slot).get_node(path)
+	return (joint.global_transform * Vector3(0, -down, 0)).y
+
+
+func test_running_bends_the_elbows():
+	rig.set_part(&"arm_left", load("res://player/rig/parts/arm_left_demon.tscn"))
+	_run(60, 6.5)
+	assert_lt(rig.get_part(&"arm_left").get_node("Forearm").rotation.x, deg_to_rad(-50))
+
+
+func test_the_hand_follows_the_forearm():
+	_run(60, 6.5)
+	var forearm: Node3D = rig.get_part(&"arm_right").get_node("Forearm")
+	assert_almost_eq(rig.joint(&"hand_right").get_parent().global_transform.origin, forearm.global_transform.origin, Vector3.ONE * 0.001)
+
+
+func test_the_skirt_opens_for_the_legs():
+	_run(60, 6.5)
+	var widest := 0.0
+	for i in 40:
+		_run(1, 6.5)
+		widest = minf(widest, (rig.get_part(&"chest").get_node("Skirt/Front") as Node3D).rotation.x)
+	assert_lt(widest, deg_to_rad(-15))

@@ -49,6 +49,12 @@ vértices: `game/dev/models/hero_models.gd` (boneco) e `prop_models.gd`
 "$(cat tools/godot-path.local)" --headless --path game -s res://dev/build_models.gd -- boneco
 ```
 
+No boneco, cada parte é uma lista de camadas (forma e cor): pano por baixo,
+placa por cima, correias e frisos por último. O que faz ele ser lido de longe
+é o contraste entre camadas vizinhas (metal claro, pano escuro), não o
+detalhe miúdo. Manto e pontas do cachecol têm ossos (`ClothChain`), e a saia
+é de quatro painéis que as coxas empurram. A passada é conta, em `gait.gd`.
+
 - Material das peças pintadas: `game/materials/painted.tres`.
 - Pano ou chapa fina precisa de pelo menos duas vezes o tamanho da grade
   (`cell`) de espessura, senão a malha sai furada.

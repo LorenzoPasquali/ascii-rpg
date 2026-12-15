@@ -9,7 +9,10 @@ extends RefCounted
 ## Transforma a função numa malha ("surface nets": um vértice por cubinho
 ## cortado pela superfície). `paint` recebe (posição, normal) e dá a cor; a
 ## transparência dela guarda o vento: 1 = firme, 0 = balança inteiro.
-static func build(sdf: Callable, bounds: AABB, cell: float, paint: Callable) -> ArrayMesh:
+##
+## `wear` (0 a 1) clareia as quinas, como metal gasto. `bones` e `length`
+## prendem a malha a um `ClothChain`, pela altura.
+static func build(sdf: Callable, bounds: AABB, cell: float, paint: Callable, wear := 0.0, bones := 0, length := 1.0) -> ArrayMesh:
 	var n := Vector3i((bounds.size / cell).ceil()) + Vector3i.ONE
 	var row := n.x
 	var slab := n.x * n.y
@@ -88,11 +91,15 @@ static func build(sdf: Callable, bounds: AABB, cell: float, paint: Callable) -> 
 		for reach: float in [0.04, 0.1]:
 			open -= clampf(reach - sdf.call(p + normal * reach), 0.0, reach) / reach * 0.35
 		var color: Color = paint.call(p, normal)
-		colors.append(Color(color.r * open, color.g * open, color.b * open, color.a))
-	return make_mesh(vertices, normals, colors, indices)
+		if wear > 0.0:
+			# Numa quina, andar para dentro afasta menos da superfície.
+			var depth := 0.009
+			open *= 1.0 + wear * clampf((depth + sdf.call(p - normal * depth)) / depth, 0.0, 1.0)
+		colors.append(Color(minf(color.r * open, 1.0), minf(color.g * open, 1.0), minf(color.b * open, 1.0), color.a))
+	return make_mesh(vertices, normals, colors, indices, bones, length)
 
 
-static func make_mesh(vertices: PackedVector3Array, normals: PackedVector3Array, colors: PackedColorArray, indices := PackedInt32Array()) -> ArrayMesh:
+static func make_mesh(vertices: PackedVector3Array, normals: PackedVector3Array, colors: PackedColorArray, indices := PackedInt32Array(), bones := 0, length := 1.0) -> ArrayMesh:
 	var arrays := []
 	arrays.resize(Mesh.ARRAY_MAX)
 	arrays[Mesh.ARRAY_VERTEX] = vertices
@@ -100,9 +107,24 @@ static func make_mesh(vertices: PackedVector3Array, normals: PackedVector3Array,
 	arrays[Mesh.ARRAY_COLOR] = colors
 	if not indices.is_empty():
 		arrays[Mesh.ARRAY_INDEX] = indices
+	if bones > 0:
+		_hang(arrays, vertices, bones, length)
 	var mesh := ArrayMesh.new()
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
 	return mesh
+
+
+## Cada ponto obedece aos dois ossos mais próximos na altura.
+static func _hang(arrays: Array, vertices: PackedVector3Array, bones: int, length: float) -> void:
+	var ids := PackedInt32Array()
+	var weights := PackedFloat32Array()
+	for p in vertices:
+		var at := clampf(-p.y / length * bones - 0.5, 0.0, bones - 1.0)
+		var low := int(at)
+		ids.append_array([low, mini(low + 1, bones - 1), 0, 0])
+		weights.append_array([1.0 - (at - low), at - low, 0.0, 0.0])
+	arrays[Mesh.ARRAY_BONES] = ids
+	arrays[Mesh.ARRAY_WEIGHTS] = weights
 
 
 # --- Formas ---
@@ -138,3 +160,13 @@ static func blend(a: float, b: float, k: float) -> float:
 
 static func carve(a: float, hole: float) -> float:
 	return maxf(a, -hole)
+
+
+## Casca: só a pele de uma forma, com `thick` para cada lado.
+static func shell(d: float, thick: float) -> float:
+	return absf(d) - thick
+
+
+## Só o que fica entre as alturas `low` e `high`.
+static func between(d: float, y: float, low: float, high: float) -> float:
+	return maxf(d, maxf(low - y, y - high))

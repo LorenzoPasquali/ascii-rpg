@@ -1,11 +1,17 @@
-[gd_scene load_steps=7 format=3]
+[gd_scene load_steps=13 format=3]
 
 [ext_resource type="Material" path="res://materials/blood_red.tres" id="blood_red"]
 [ext_resource type="Material" path="res://materials/painted.tres" id="painted"]
+[ext_resource type="Script" path="res://player/rig/cloth_chain.gd" id="cloth"]
 [ext_resource type="ArrayMesh" path="res://player/rig/parts/meshes/torso.res" id="m_torso"]
+[ext_resource type="ArrayMesh" path="res://player/rig/parts/meshes/sash.res" id="m_sash"]
+[ext_resource type="ArrayMesh" path="res://player/rig/parts/meshes/skirt_front.res" id="m_skirt_front"]
+[ext_resource type="ArrayMesh" path="res://player/rig/parts/meshes/skirt_back.res" id="m_skirt_back"]
+[ext_resource type="ArrayMesh" path="res://player/rig/parts/meshes/skirt_left.res" id="m_skirt_left"]
+[ext_resource type="ArrayMesh" path="res://player/rig/parts/meshes/skirt_right.res" id="m_skirt_right"]
 [ext_resource type="ArrayMesh" path="res://player/rig/parts/meshes/cloak.res" id="m_cloak"]
 [ext_resource type="ArrayMesh" path="res://player/rig/parts/meshes/scarf.res" id="m_scarf"]
-[ext_resource type="ArrayMesh" path="res://player/rig/parts/meshes/sash.res" id="m_sash"]
+[ext_resource type="ArrayMesh" path="res://player/rig/parts/meshes/scarf_tails.res" id="m_scarf_tails"]
 
 [node name="ChestBase" type="Node3D" groups=["ascii_character"]]
 
@@ -13,16 +19,49 @@
 material_override = ExtResource("painted")
 mesh = ExtResource("m_torso")
 
-[node name="Cloak" type="MeshInstance3D" parent="."]
-position = Vector3(0, 0.6, 0)
+[node name="Sash" type="MeshInstance3D" parent="."]
+material_override = ExtResource("blood_red")
+mesh = ExtResource("m_sash")
+
+[node name="Skirt" type="Node3D" parent="."]
+
+[node name="Front" type="MeshInstance3D" parent="Skirt"]
+material_override = ExtResource("painted")
+mesh = ExtResource("m_skirt_front")
+
+[node name="Back" type="MeshInstance3D" parent="Skirt"]
+material_override = ExtResource("painted")
+mesh = ExtResource("m_skirt_back")
+
+[node name="Left" type="MeshInstance3D" parent="Skirt"]
+material_override = ExtResource("painted")
+mesh = ExtResource("m_skirt_left")
+
+[node name="Right" type="MeshInstance3D" parent="Skirt"]
+material_override = ExtResource("painted")
+mesh = ExtResource("m_skirt_right")
+
+[node name="Cloak" type="Skeleton3D" parent="."]
+position = Vector3(0, 0.49, 0)
+script = ExtResource("cloth")
+bones = 5
+length_m = 1.14
+
+[node name="Mesh" type="MeshInstance3D" parent="Cloak"]
 material_override = ExtResource("painted")
 mesh = ExtResource("m_cloak")
 
 [node name="Scarf" type="MeshInstance3D" parent="."]
-position = Vector3(0, 0.64, 0)
+position = Vector3(0, 0.57, 0)
 material_override = ExtResource("blood_red")
 mesh = ExtResource("m_scarf")
 
-[node name="Sash" type="MeshInstance3D" parent="."]
+[node name="ScarfTails" type="Skeleton3D" parent="."]
+position = Vector3(0, 0.56, -0.235)
+script = ExtResource("cloth")
+bones = 4
+length_m = 0.8
+
+[node name="Mesh" type="MeshInstance3D" parent="ScarfTails"]
 material_override = ExtResource("blood_red")
-mesh = ExtResource("m_sash")
+mesh = ExtResource("m_scarf_tails")
