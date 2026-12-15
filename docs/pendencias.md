@@ -17,7 +17,7 @@ esquiva; **Espaço** pula; o personagem olha para o **cursor do mouse**.
 **H** liga e desliga a segunda mão; **J**, o pulo; **K** troca o que está
 na mão esquerda (garra, escudo, espada).
 
-### Fase 3: combate (esperando teste)
+### Fase 3: combate (aprovada; falta testar com calma)
 
 **Clique direito** ataca com a mão direita e **esquerdo**, com a esquerda.
 Clique curto = leve; segurar = pesado, ou bloquear, com o escudo. **Q** trava
