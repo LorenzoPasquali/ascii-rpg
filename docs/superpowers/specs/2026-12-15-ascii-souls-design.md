@@ -373,7 +373,8 @@ responsável pelo projeto arrastar no editor, sem configuração especial (ver 8
 
 ## 10. História e mundo (em construção)
 
-- A base abaixo foi definida no brainstorming de 2026-12-15. No que falta,
+- A base abaixo foi definida no brainstorming de 2026-12-15 e aprovada pela
+  pessoa no mesmo dia. No que falta,
   **não inventar lore, nomes de lugares,
   personagens ou textos definitivos** sem perguntar à pessoa responsável pelo projeto;
   usar nomes provisórios claramente marcados (ex.: `Boss1`, `Opcional3`).

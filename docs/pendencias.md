@@ -6,7 +6,7 @@
 ## Perguntas para a pessoa
 
 1. Quer criar a conta no itch.io agora (Fase 0, Tarefa 5) ou mais tarde?
-2. Aprovar a base da história (seção 10 do design).
+2. Revisar o [plano da Fase 2](superpowers/plans/2026-12-15-fase-2-personagem-e-camera.md).
 
 ## Para testar no navegador
 
