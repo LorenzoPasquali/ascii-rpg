@@ -15,6 +15,7 @@ const CELL_LIMITS := Vector2(4, 24)
 
 var _technique: AsciiTechnique = null
 var _technique_index := 0
+var _grass_level := 2
 var _scenery_px := Vector2.ZERO
 var _character_px := Vector2.ZERO
 var _scenery_base := Vector2.ZERO
@@ -47,6 +48,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		select_technique(3)
 	elif event.is_action_pressed("lab_snap"):
 		camera.snap_to_cells = not camera.snap_to_cells
+	elif event.is_action_pressed("lab_grass_density"):
+		_grass_level = (_grass_level + 1) % GrassField.DENSITY_PER_M2.size()
+		get_tree().call_group("lab_grass", "set_level", _grass_level)
 	elif event.is_action_pressed("lab_cell_smaller"):
 		_resize_cells(-1.0)
 	elif event.is_action_pressed("lab_cell_bigger"):
@@ -101,6 +105,7 @@ func _update_legend() -> void:
 	var names: PackedStringArray = ["3D puro", "(a) pós-processamento", "(b) material por objeto", "(c) híbrido"]
 	legend.text = "\n".join([
 		"[0-2] técnica: %s" % names[_technique_index],
+		"[G] grama: nível %d" % _grass_level,
 		"[K] encaixar câmera: %s" % _on_off(camera.snap_to_cells),
 		"[ [ ] ou - = ] célula: %dx%d  personagem: %dx%d" % [_scenery_px.x, _scenery_px.y, _character_px.x, _character_px.y],
 		"[roda do mouse] zoom: %.2f" % camera.zoom,

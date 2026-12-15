@@ -1,6 +1,7 @@
-[gd_scene load_steps=32 format=3]
+[gd_scene load_steps=33 format=3]
 
 [ext_resource type="Script" path="res://lab/lab_walker.gd" id="1"]
+[ext_resource type="PackedScene" path="res://world/grass/grass_field.tscn" id="2"]
 
 [sub_resource type="FastNoiseLite" id="noise"]
 noise_type = 3
@@ -20,7 +21,7 @@ color_ramp = SubResource("noise_ramp")
 noise = SubResource("noise")
 
 [sub_resource type="StandardMaterial3D" id="ground"]
-albedo_color = Color(0.1686, 0.1882, 0.1608, 1)
+albedo_color = Color(0.09804, 0.1137, 0.09804, 1)
 albedo_texture = SubResource("noise_tex")
 uv1_scale = Vector3(14, 14, 14)
 
@@ -35,7 +36,7 @@ albedo_texture = SubResource("noise_tex")
 uv1_scale = Vector3(2, 2, 2)
 
 [sub_resource type="StandardMaterial3D" id="bark"]
-albedo_color = Color(0.6039, 0.5608, 0.502, 1)
+albedo_color = Color(0.7216, 0.6706, 0.5961, 1)
 albedo_texture = SubResource("noise_tex")
 uv1_scale = Vector3(2, 3, 2)
 
@@ -660,3 +661,25 @@ rotation_degrees = Vector3(62, 0, 0)
 scale = Vector3(0.07, 1.15, 0.12)
 material_override = SubResource("steel")
 mesh = SubResource("box")
+
+[node name="Grass" type="Node3D" parent="."]
+
+[node name="Field1" parent="Grass" instance=ExtResource("2")]
+position = Vector3(-9, 0, -9)
+clearings = PackedVector3Array()
+random_seed = 1
+
+[node name="Field2" parent="Grass" instance=ExtResource("2")]
+position = Vector3(7, 0, -9)
+clearings = PackedVector3Array(-3.6, 5.6, 1.5, -5.4, 0.6, 0.7, -0.2, 0, 2.4)
+random_seed = 2
+
+[node name="Field3" parent="Grass" instance=ExtResource("2")]
+position = Vector3(-9, 0, 7)
+clearings = PackedVector3Array(3.8, -6.6, 0.6)
+random_seed = 3
+
+[node name="Field4" parent="Grass" instance=ExtResource("2")]
+position = Vector3(7, 0, 7)
+clearings = PackedVector3Array(-0.5, -3.5, 4.15)
+random_seed = 4

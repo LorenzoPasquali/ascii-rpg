@@ -560,7 +560,7 @@ visual do cenário mas falhou nos personagens (célula única).
     (nível fora de 0–3 é limitado a 0–3)
   - `func set_level(level: int) -> void` (refaz as instâncias)
 
-- [ ] **Step 1: Escrever o teste que falha**
+- [x] **Step 1: Escrever o teste que falha**
 
 ```gdscript
 func test_blade_count_per_level():
@@ -573,9 +573,9 @@ func test_level_is_clamped():
 	assert_eq(GrassField.blade_count(100.0, -1), 0)
 ```
 
-- [ ] **Step 2: Rodar e ver falhar** — `tools/test.sh`, Expected: FAIL (`GrassField` não existe).
+- [x] **Step 2: Rodar e ver falhar** — `tools/test.sh`, Expected: FAIL (`GrassField` não existe).
 
-- [ ] **Step 3: Implementar**
+- [x] **Step 3: Implementar**
 
 Cada fiapo é uma malha de **linhas** (2–3 segmentos, ~0,4 m, verde
 `grass` com variação); se ficar fino demais em tela com escala alta,
@@ -586,9 +586,9 @@ trocar por um triângulo bem fino e anotar. Shader: balanço de vento
 converter para `CPUParticles3D` pelo menu do editor). Tudo em
 `ascii_skip`, camada `fx`. Tecla G percorre os níveis 0→1→2→3→0.
 
-- [ ] **Step 4: Rodar os testes e exportar** — `tools/test.sh && tools/export_web.sh`, Expected: PASS.
+- [x] **Step 4: Rodar os testes e exportar** — `tools/test.sh && tools/export_web.sh`, Expected: PASS.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add game/world/grass game/lab game/tests/unit/test_grass_field.gd

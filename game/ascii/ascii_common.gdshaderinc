@@ -29,7 +29,7 @@ float ascii_brightness(vec3 linear_color) {
 
 // Brilho -> posição na rampa. O expoente empurra o escuro para os glifos ralos.
 float ascii_ramp_index(float brightness) {
-	return floor(clamp(pow(brightness, 1.15) * 1.5, 0.0, 0.999) * ascii_glyph_count);
+	return floor(clamp(pow(brightness, 1.1) * 1.75, 0.0, 0.999) * ascii_glyph_count);
 }
 
 // Cor do traço: o glifo cobre só parte da célula, então a tinta é mais
