@@ -394,8 +394,14 @@ responsável pelo projeto arrastar no editor, sem configuração especial (ver 8
     **[proposta]**
   - Os altares ainda apagados mostram quantos demônios faltam.
     **[proposta]**
-- **Em aberto [a definir]**: o que custa recuperar cada parte, quem tomou as
-  partes e por quê, e qual parte cada demônio guarda.
+- **O preço: a humanidade** **[usuário]**: o pedaço entregue no altar é do
+  demônio, então a parte que volta não é bem dele. A cada altar ele fica
+  mais forte e mais parecido com o que caça, e isso aparece no corpo.
+  - Cada parte do boneco (seção 7.5) precisa de duas versões: prótese e
+    demoníaca. A armadura cobre a parte, mas alguma marca continua visível.
+    **[proposta]**
+- **Em aberto [a definir]**: como ele perdeu as partes e por quê, qual parte
+  cada demônio guarda, e como é o final.
 - A história vira uma fase própria do plano.
 
 ## 11. Abordagens consideradas
