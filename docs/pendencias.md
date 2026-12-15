@@ -9,8 +9,25 @@
 
 ## Para testar no navegador
 
-Nada esperando. Para abrir o laboratório: `tools/serve_web.sh` e
+Para abrir o laboratório: `tools/export_web.sh`, `tools/serve_web.sh` e
 **http://localhost:8000** (recarregar com **Ctrl+Shift+R**).
+
+**Fase 2, personagem e câmera.** Controles: **WASD** anda; **Shift**
+segurado corre; **Shift** tocado esquiva; **Espaço** pula; o personagem olha
+para o **cursor do mouse**. **H** liga e desliga a segunda mão; **J**, o pulo.
+
+1. Andar e correr: rápido demais, lento demais ou bom?
+2. A esquiva sai na hora certa e vai longe o bastante?
+3. No pulo, dá para saber onde ele vai cair? (Há uma sombra e um anel.)
+4. Andar de costas olhando para o cursor fica bom? E correr assim?
+5. A câmera acompanha bem ou enjoa?
+6. Quando ele passa atrás de uma árvore ou do muro e some, atrapalha?
+7. O visual novo (boneco, ruínas, grama reta, flores, letras misturadas)
+   está perto do vídeo master? O que ainda falta?
+
+No **Windows**, tocar Shift cinco vezes seguidas abre a janela das "Teclas
+de Aderência". Quem jogar lá precisa desligar esse atalho; se incomodar, a
+esquiva ganha uma segunda tecla.
 
 Teclas: 0 (com/sem letras), G (grama), R (chuva), L (masmorra), `-` e `=`
 (tamanho das letras), roda do mouse (zoom), F3 (FPS).
@@ -33,5 +50,9 @@ Todas dão para desfazer.
   tocha seria.
 - **Luz do fogo mais amarelada que a cor `fire`**: com o laranja puro as
   pedras ficavam vermelhas, e vermelho é só do jogador.
+- **Letras do personagem em 4 x 6** (eram 6 x 9): no vídeo master elas têm
+  metade do tamanho das do cenário, e em 6 x 9 o boneco não se lia.
+- **Modelos feitos por código** (`game/dev/models/`): sem programa de
+  modelagem e sem asset de terceiros.
 - **Grama em quase todo o chão** (quatro campos): fica mais perto do clima
   pedido e testa melhor a velocidade.

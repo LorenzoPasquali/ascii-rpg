@@ -985,20 +985,20 @@ continua no nível 2, escolhido pela pessoa.
 - Modify: `docs/pendencias.md`, `docs/superpowers/plans/2026-12-15-00-roteiro.md`,
   `CLAUDE.md` (tabela de comandos, só se algo mudou)
 
-- [ ] **Step 1: Exportar** com `tools/export_web.sh`. Esperado: termina com
+- [x] **Step 1: Exportar** com `tools/export_web.sh`. Esperado: termina com
   `Pronto: build/web/index.html`.
-- [ ] **Step 2: Conferir no Chrome a 1920x1080**, com fotos: andar, correr,
+- [x] **Step 2: Conferir no Chrome a 1920x1080**, com fotos: andar, correr,
   esquivar, pular, lago, masmorra, barra vazia. Repetir a mira com escala de
   tela de 150%: o personagem encara o cursor nos quatro cantos da tela.
   Esperado: nenhum erro no console.
-- [ ] **Step 3: Medir** o FPS sem o limite de 60, duas vezes, andando em
+- [x] **Step 3: Medir** o FPS sem o limite de 60, duas vezes, andando em
   círculos: normal, com chuva e masmorra. Antes desta fase: 88 a 93, 79 a 86
   e 93 a 97. Esperado: todos acima de 60. Se a chuva ficar abaixo de 66,
   achar a causa antes de entregar.
-- [ ] **Step 4: Atualizar** as pendências com o roteiro de teste abaixo e o
+- [x] **Step 4: Atualizar** as pendências com o roteiro de teste abaixo e o
   roteiro de fases com os números. A fase só vira "concluída" com o "ok" da
   pessoa.
-- [ ] **Step 5: Commit** `docs: roteiro de teste da Fase 2`
+- [x] **Step 5: Commit** `docs: roteiro de teste da Fase 2`
 
 **O que pedir à pessoa** (uma pergunta por vez, na conversa):
 
