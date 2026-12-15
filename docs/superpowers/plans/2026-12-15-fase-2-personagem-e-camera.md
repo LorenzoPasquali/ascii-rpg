@@ -914,14 +914,14 @@ quase vazio. A nossa rampa repete uma letra só por faixa de brilho.
   `float ascii_varied_index(float brightness, vec2 cell_id)` no include, que
   sorteia entre vizinhos da rampa, com sorteio preso à célula da tela.
 
-- [ ] **Step 1: Teste** `test_has_enough_letters_to_mix`: `glyph_count() >= 55`,
+- [x] **Step 1: Teste** `test_has_enough_letters_to_mix`: `glyph_count() >= 55`,
   e todas as letras de `"pqdbxzcsuvnaeowmk08QDBNH"` existem. O uniforme
   `ascii_glyph_count` do projeto é igual a `glyph_count()`.
-- [ ] **Step 2: Rodar.** Esperado: falha.
-- [ ] **Step 3: Gerar o atlas e aplicar nos objetos.**
-- [ ] **Step 4: Rodar e fotografar.** Esperado: testes passam; nenhuma faixa
+- [x] **Step 2: Rodar.** Esperado: falha.
+- [x] **Step 3: Gerar o atlas e aplicar nos objetos.**
+- [x] **Step 4: Rodar e fotografar.** Esperado: testes passam; nenhuma faixa
   com a mesma letra repetida numa pedra lisa.
-- [ ] **Step 5: Commit** `feat: letras variadas por faixa de brilho`
+- [x] **Step 5: Commit** `feat: letras variadas por faixa de brilho`
 
 ---
 

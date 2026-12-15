@@ -31,3 +31,16 @@ func test_atlas_size_matches_cells():
 	assert_eq(ramp.glyphs.length(), ramp.coverage.size())
 	assert_eq(ramp.atlas.get_width(), ramp.glyph_count() * ramp.cell_px.x)
 	assert_eq(ramp.atlas.get_height(), ramp.cell_px.y)
+
+
+func test_has_enough_letters_to_mix():
+	assert_gt(ramp.glyph_count(), 54)
+	for ch in "pqdbxzcsuvnaeowmk08QDBNH":
+		assert_true(ramp.index_of(ch) >= 0, "falta o glifo " + ch)
+
+
+func test_project_default_matches_the_ramp():
+	# O valor do projeto vale até a cena escrever o dela.
+	var text := FileAccess.get_file_as_string("res://project.godot")
+	var at := text.find("ascii_glyph_count={")
+	assert_string_contains(text.substr(at, 60), "%.1f" % ramp.glyph_count())

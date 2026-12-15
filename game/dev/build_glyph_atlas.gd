@@ -6,7 +6,7 @@ extends SceneTree
 
 const FONT_PATH := "res://ascii/fonts/JetBrainsMono-Bold.ttf"
 const OUT_DIR := "res://ascii/glyphs/"
-const CANDIDATES := " .,'-~:;=+*!/\\|()<>oxQ&$#WM@%"
+const CANDIDATES := " .,'`-_~^:;=+*!/\\|()<>[]?ircvxzsunaeowmkpqdbhy0358Q&$#%WMNDBHRG@"
 const CELL := Vector2i(32, 48)
 const FONT_SIZE := 47
 ## Linha de base dentro da célula: centraliza as letras maiúsculas.

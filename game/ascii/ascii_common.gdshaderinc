@@ -34,6 +34,16 @@ float ascii_ramp_index(float brightness) {
 	return floor(clamp(pow(brightness, 1.1) * 1.75, 0.0, 0.999) * ascii_glyph_count);
 }
 
+// Como no papel de um escriba: letras de mesmo peso se misturam, e nenhuma
+// faixa de brilho vira a mesma letra repetida. O sorteio fica preso à
+// célula da tela, então não pisca com a câmera parada.
+float ascii_varied_index(float brightness, vec2 cell_id) {
+	float index = ascii_ramp_index(brightness);
+	float dice = fract(sin(dot(cell_id, vec2(12.9898, 78.233))) * 43758.5453);
+	float spread = min(index * 0.35, ascii_glyph_count * 0.11);
+	return clamp(floor(index + (dice - 0.5) * 2.0 * spread + 0.5), 0.0, ascii_glyph_count - 1.0);
+}
+
 // Cor do traço: o glifo cobre só parte da célula, então a tinta é mais
 // clara que a superfície para o conjunto manter o brilho.
 vec3 ascii_ink(vec3 linear_color) {

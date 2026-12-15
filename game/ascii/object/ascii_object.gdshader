@@ -66,7 +66,7 @@ void fragment() {
 		// O reflexo só guarda a cor; quem põe os glifos é a água.
 		ALBEDO = color;
 	} else {
-		float glyph = ascii_glyph(FRAGCOORD.xy, cell_px, ascii_ramp_index(ascii_brightness(color)));
+		float glyph = ascii_glyph(FRAGCOORD.xy, cell_px, ascii_varied_index(ascii_brightness(color), floor(FRAGCOORD.xy / cell_px)));
 		vec3 gap = mix(ascii_background.rgb, color * 0.45, character);
 		ALBEDO = mix(gap, ascii_ink(color), glyph);
 	}
