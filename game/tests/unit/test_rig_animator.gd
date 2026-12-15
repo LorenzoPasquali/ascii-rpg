@@ -242,3 +242,55 @@ func test_sword_stays_clear_of_the_raised_shield():
 	for i in 12:
 		var point := shield.global_transform.affine_inverse() * (sword * Vector3(0, 0, i * 0.11))
 		assert_false(absf(point.z) < 0.12 and Vector2(point.x, point.y).length() < 0.34, "lâmina a %.2f m" % (i * 0.11))
+
+
+## Roda o golpe da mão direita e devolve, por quadro, estado e lâmina.
+func _record_attack(held_s: float, dedicated: bool) -> Array:
+	_arm_left_with("res://combat/weapons/claw.tres")
+	for i in 60:
+		animator.advance(motor, Vector3.BACK, DT)
+	var frames := []
+	for i in 50:
+		var down := i * DT < held_s
+		input.right.update(i == 0 and not dedicated, down and not dedicated, DT, i == 0 and dedicated, down and dedicated)
+		animator.fighter.step(input, true, DT)
+		animator.advance(motor, Vector3.BACK, DT)
+		frames.append([animator.fighter.state, _sword_lines()[1]])
+	return frames
+
+
+func _biggest_jump(frames: Array, state: Fighter.State) -> float:
+	var biggest := 0.0
+	for i in range(1, frames.size()):
+		if frames[i][0] == state:
+			biggest = maxf(biggest, rad_to_deg(frames[i][1].angle_to(frames[i - 1][1])))
+	return biggest
+
+
+func test_charging_does_not_snap_from_the_light_windup():
+	assert_lt(_biggest_jump(_record_attack(1.0, false), Fighter.State.CHARGE), 18.0)
+
+
+func test_heavy_button_raises_the_sword_straight_away():
+	var frames := _record_attack(1.0, true)
+	assert_lt(_biggest_jump(frames, Fighter.State.CHARGE), 18.0)
+	for frame: Array in frames:
+		if frame[0] == Fighter.State.WINDUP:
+			assert_gt(frame[1].y, 0.3, "nunca deita a lâmina de lado")
+
+
+func test_holding_already_raises_the_sword_before_the_charge():
+	var last := Vector3.ZERO
+	for frame: Array in _record_attack(1.0, false):
+		if frame[0] == Fighter.State.WINDUP:
+			last = frame[1]
+	assert_gt(last.y, 0.5)
+
+
+func test_a_tap_still_winds_up_to_the_side():
+	var last := Vector3.ZERO
+	for frame: Array in _record_attack(0.08, false):
+		assert_ne(frame[0], Fighter.State.CHARGE)
+		if frame[0] == Fighter.State.WINDUP:
+			last = frame[1]
+	assert_lt(last.y, 0.35)

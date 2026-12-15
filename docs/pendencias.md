@@ -26,7 +26,14 @@ na mão esquerda (garra, escudo, espada).
 5. Correr com o mouse apontado para outro lado: agora o corpo vira para onde
    vai (decisão do Claude). Atrapalha em alguma situação?
 
-Medido no Chrome, sem limite de quadros: 64 FPS parado e 65 com três inimigos.
+6. Golpe carregado, segurando o botão e no gatilho do controle: a espada sobe
+   direto? O golpe leve, num toque, continua igual?
+
+Padrões escolhidos pela pessoa: grama no nível 1, chuva ligada e letras no
+segundo tamanho (5x8 no cenário, 3x4 no boneco).
+
+Medido no Chrome, sem limite de quadros e com chuva: 64 FPS parado e 68 com
+três inimigos.
 
 **Controle (8BitDo)**: adaptação feita com o Gemini a pedido da pessoa, em
 `game/controls/`, aprovada no teste dela. O Claude rodou os testes, mas não

@@ -15,6 +15,10 @@ if [[ ! -f game/project.godot ]]; then
 	exit 1
 fi
 
+# Um controle ligado no computador mexeria nos testes: só é aceito um modelo
+# que não existe, ou seja, nenhum.
+export SDL_GAMECONTROLLER_IGNORE_DEVICES_EXCEPT=0x0000/0x0001
+
 "$GODOT" --headless --path game --import || { echo "Erro: a importação do projeto falhou." >&2; exit 1; }
 
 # O GUT ignora arquivos de teste com erro de script e ainda devolve 0;

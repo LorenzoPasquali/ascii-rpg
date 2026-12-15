@@ -41,6 +41,8 @@ const BANK := 0.03
 const SWORD_LAG := 0.045
 ## Ritmo de erguer e baixar a guarda.
 const GUARD_PER_S := 20.0
+const CHARGE_FADE_S := 0.16
+const SWING_FADE_S := 0.05
 const KNOCK_LEAN := deg_to_rad(38.0)
 ## Do pulso ao meio do cabo, em cada mão (a do demônio é maior).
 const GRIP_M: Array[float] = [0.104, 0.085]
@@ -105,6 +107,12 @@ var _weights: Array[float] = [0.0, 0.0]
 ## De onde o preparo partiu: emendar golpes não dá salto.
 var _from_pose := {}
 var _from_weight := 0.0
+## A pose que aparecia quando a carga ou o corte começou: a nova entra por
+## cima dela aos poucos, em vez de saltar.
+var _fade_pose := {}
+var _fade_weight := 0.0
+var _fade_time := 0.0
+var _fight_state := Fighter.State.FREE
 ## Tranco do golpe levado, no espaço do boneco.
 var _knock := Vector2.ZERO
 var _last_state := PlayerMotor.State.GROUND
@@ -172,11 +180,20 @@ func advance(motor: PlayerMotor, facing: Vector3, delta: float) -> void:
 func _step_fight(facing: Vector3, delta: float) -> void:
 	if fighter == null:
 		return
+	_fade_time += delta
+	if fighter.state != _fight_state:
+		_fight_state = fighter.state
+		_fade_pose = _poses[fighter.hand]
+		_fade_weight = _weights[fighter.hand]
+		_fade_time = 0.0
 	var attacking := fighter.state in [Fighter.State.WINDUP, Fighter.State.CHARGE, Fighter.State.ACTIVE, Fighter.State.RECOVER]
 	for side in 2:
 		var mirrored := side == Fighter.Hand.LEFT
 		if side == fighter.hand and attacking:
 			var pose := AttackPoses.at(fighter.attack.pose, fighter.state, fighter.progress, fighter.charge)
+			if fighter.state == Fighter.State.WINDUP and fighter.raising > 0.0:
+				var heavy := AttackPoses.at(fighter.weapon(side).heavy.pose, Fighter.State.WINDUP, fighter.progress, 0.0)
+				pose = AttackPoses.mixed(pose, heavy, smoothstep(0.0, 0.85, fighter.raising))
 			if mirrored:
 				pose = AttackPoses.mirrored(pose)
 			_weights[side] = pose[&"weight"]
@@ -187,6 +204,11 @@ func _step_fight(facing: Vector3, delta: float) -> void:
 			elif fighter.state == Fighter.State.CHARGE:
 				# Treme de esforço, cada vez mais.
 				pose[&"blade"] += Vector2(sin(_time * 73.0), sin(_time * 61.0)) * 0.035 * fighter.charge
+			if fighter.state in [Fighter.State.CHARGE, Fighter.State.ACTIVE]:
+				var fade := smoothstep(0.0, CHARGE_FADE_S if fighter.state == Fighter.State.CHARGE else SWING_FADE_S, _fade_time)
+				if fade < 1.0:
+					pose = AttackPoses.mixed(_fade_pose, pose, fade)
+					_weights[side] = lerpf(_fade_weight, 1.0, fade)
 			_poses[side] = pose
 		elif side == fighter.hand and fighter.state == Fighter.State.BLOCK:
 			_weights[side] = lerpf(_weights[side], 1.0, 1.0 - exp(-GUARD_PER_S * delta))

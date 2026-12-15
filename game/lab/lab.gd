@@ -46,8 +46,8 @@ const ENEMY_POSTS: Array[Vector3] = [Vector3(-3.0, 0, -1.0), Vector3(-4.5, 0, 0.
 var save_path := "user://progress.json"
 
 var _ascii_on := false
-var _grass_level := 2
-var _rain_on := false
+var _grass_level := 1
+var _rain_on := true
 var _dungeon_on := false
 var _enemy_turn := 0
 var _ambient_energy := 1.0
@@ -66,6 +66,7 @@ func _ready() -> void:
 	_scenery_base = style.scenery_cell_px
 	_ambient_energy = world_environment.environment.ambient_light_energy
 	rain.set_enabled(_rain_on)
+	get_tree().call_group("lab_grass", "set_level", _grass_level)
 	SolidCollision.build(content)
 	RenderingServer.global_shader_parameter_set("ascii_glyph_atlas", style.glyph_ramp.atlas)
 	RenderingServer.global_shader_parameter_set("ascii_glyph_count", float(style.glyph_ramp.glyph_count()))

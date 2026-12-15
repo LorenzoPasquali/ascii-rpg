@@ -20,6 +20,8 @@ enum Hand { LEFT, RIGHT }
 ## Parte da volta a partir da qual o próximo golpe pode emendar.
 const CHAIN_FROM := 0.6
 const COMBO_PAUSE_S := 0.6
+## Solto o botão, a espada volta depressa para o preparo do leve.
+const LOWER_S := 0.06
 const STAGGER_S := 0.35
 const GUARD_BREAK_S := 0.9
 ## Depois de cambalear, este tempo sem cambalear de novo.
@@ -41,6 +43,9 @@ var attack: AttackData
 var progress := 0.0
 ## 0 a 1: quanto o pesado carregou.
 var charge := 0.0
+## 0 a 1: quanto o preparo já aponta para o pesado. Sobe enquanto o botão
+## segue apertado e volta se ele solta; só muda o desenho, não o golpe.
+var raising := 0.0
 ## Quanto do arco a lâmina percorreu neste quadro; -1 fora do golpe.
 var swing_progress := -1.0
 ## Para onde o golpe vai, ou para onde o tombo empurra.
@@ -94,11 +99,12 @@ func step(input: PlayerInput, grounded: bool, delta: float) -> void:
 			_step_free(input, grounded)
 		State.WINDUP:
 			direction = input.facing
+			var wants_heavy := weapon(hand).heavy != null and (_force_heavy or (button.held and not button.light_only))
+			raising = move_toward(raising, 1.0 if wants_heavy else 0.0, delta / (attack.windup_s if wants_heavy else LOWER_S))
 			if not grounded:
 				cancel()
 			elif _done():
-				var wants_heavy := _force_heavy or (button.held and not button.light_only)
-				if wants_heavy and weapon(hand).heavy != null:
+				if wants_heavy:
 					attack = weapon(hand).heavy
 					_enter(State.CHARGE, attack.charge_max_s)
 				else:
@@ -281,6 +287,8 @@ func _start(which: Hand, held_weapon: WeaponData) -> void:
 	hand = which
 	attack = held_weapon.light[_combo]
 	charge = 0.0
+	# O botão próprio do pesado não deixa dúvida: já começa erguendo.
+	raising = 1.0 if _force_heavy and held_weapon.heavy != null else 0.0
 	_enter(State.WINDUP, attack.windup_s)
 	attack_started.emit()
 
