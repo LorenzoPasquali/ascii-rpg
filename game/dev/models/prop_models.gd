@@ -10,6 +10,8 @@ const ROCK := Color("#c3cad6")
 const BARK := Color("#a3978a")
 const LEAF := Color("#8fd0a4")
 const LEAF_DEEP := Color("#4a8468")
+## Quanto do balanço do vento as folhas pegam.
+const LEAF_SWAY := 0.7
 const MORTAR := Color("#16181f")
 
 var _rng := RandomNumberGenerator.new()
@@ -82,7 +84,7 @@ func _foot(y: float) -> float:
 
 
 func _tint(color: Color, tone: float) -> Color:
-	return Color(clampf(color.r * tone, 0, 1), clampf(color.g * tone, 0, 1), clampf(color.b * tone, 0, 1))
+	return Color(clampf(color.r * tone, 0, 1), clampf(color.g * tone, 0, 1), clampf(color.b * tone, 0, 1), color.a)
 
 
 func _leaves(p: Vector3, blobs: Array[Vector4]) -> float:
@@ -95,7 +97,8 @@ func _leaves(p: Vector3, blobs: Array[Vector4]) -> float:
 
 func _paint_leaves(p: Vector3, n: Vector3) -> Color:
 	var tone := 0.75 + _grain(p, 5.0) * 0.8 + maxf(n.y, 0.0) * 0.35
-	return _tint(LEAF_DEEP.lerp(LEAF, clampf(n.y * 0.6 + 0.5 + _grain(p, 1.5) * 0.4, 0.0, 1.0)), tone)
+	var color := LEAF_DEEP.lerp(LEAF, clampf(n.y * 0.6 + 0.5 + _grain(p, 1.5) * 0.4, 0.0, 1.0))
+	return _tint(Color(color, 1.0 - LEAF_SWAY), tone)
 
 
 func _bush(name: String, bush_seed: int, radius: float) -> void:

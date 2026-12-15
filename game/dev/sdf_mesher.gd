@@ -7,7 +7,8 @@ extends RefCounted
 
 
 ## Transforma a função numa malha ("surface nets": um vértice por cubinho
-## cortado pela superfície). `paint` recebe (posição, normal) e dá a cor.
+## cortado pela superfície). `paint` recebe (posição, normal) e dá a cor; a
+## transparência dela guarda o vento: 1 = firme, 0 = balança inteiro.
 static func build(sdf: Callable, bounds: AABB, cell: float, paint: Callable) -> ArrayMesh:
 	var n := Vector3i((bounds.size / cell).ceil()) + Vector3i.ONE
 	var row := n.x
@@ -87,7 +88,7 @@ static func build(sdf: Callable, bounds: AABB, cell: float, paint: Callable) -> 
 		for reach: float in [0.04, 0.1]:
 			open -= clampf(reach - sdf.call(p + normal * reach), 0.0, reach) / reach * 0.35
 		var color: Color = paint.call(p, normal)
-		colors.append(Color(color.r * open, color.g * open, color.b * open))
+		colors.append(Color(color.r * open, color.g * open, color.b * open, color.a))
 	return make_mesh(vertices, normals, colors, indices)
 
 

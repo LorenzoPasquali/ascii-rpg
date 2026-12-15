@@ -23,8 +23,8 @@ func build() -> void:
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(OUT))
 	_save("hood", _hood, AABB(Vector3(-0.32, -0.16, -0.4), Vector3(0.64, 0.72, 0.66)), 0.02, _paint_hood)
 	_save("torso", _torso, AABB(Vector3(-0.5, -0.5, -0.36), Vector3(1.0, 1.26, 0.76)), 0.026, _paint_torso)
-	_save("cloak", _cloak, AABB(Vector3(-0.6, -1.36, -0.62), Vector3(1.2, 1.5, 0.78)), 0.028, _flat(CLOAK))
-	_save("scarf", _scarf, AABB(Vector3(-0.34, -0.85, -0.5), Vector3(0.68, 1.02, 0.78)), 0.018, _flat(RED))
+	_save("cloak", _cloak, AABB(Vector3(-0.6, -1.36, -0.62), Vector3(1.2, 1.5, 0.78)), 0.028, _cloth(CLOAK, 1.15))
+	_save("scarf", _scarf, AABB(Vector3(-0.34, -0.85, -0.5), Vector3(0.68, 1.02, 0.78)), 0.018, _cloth(RED, 0.72))
 	_save("sash", _sash, AABB(Vector3(-0.3, -0.5, -0.28), Vector3(0.62, 0.66, 0.6)), 0.018, _flat(RED))
 	_save("arm", _arm, AABB(Vector3(-0.18, -0.74, -0.18), Vector3(0.36, 0.9, 0.42)), 0.016, _paint_arm)
 	_save("arm_stump", _arm_stump, AABB(Vector3(-0.18, -0.46, -0.18), Vector3(0.36, 0.62, 0.36)), 0.016, _paint_stump)
@@ -39,6 +39,12 @@ func _save(name: String, sdf: Callable, bounds: AABB, cell: float, paint: Callab
 	var mesh := S.build(sdf, bounds, cell, paint)
 	ResourceSaver.save(mesh, OUT + name + ".res", ResourceSaver.FLAG_COMPRESS)
 	print(name, ": ", mesh.surface_get_array_index_len(0) / 3, " triângulos")
+
+
+## Pano preso em cima e solto embaixo, com `length` de comprimento.
+func _cloth(color: Color, length: float) -> Callable:
+	return func(p: Vector3, _n: Vector3) -> Color:
+		return Color(color, 1.0 - smoothstep(0.1, 1.0, -p.y / length))
 
 
 func _flat(color: Color) -> Callable:

@@ -15,11 +15,13 @@ uniform sampler2D albedo_texture : source_color, hint_default_white, filter_line
 uniform vec2 uv_scale = vec2(1.0);
 uniform vec4 emission : source_color = vec4(0.0, 0.0, 0.0, 1.0);
 uniform float emission_energy = 1.0;
-// Cor pintada nos vértices da malha, em sRGB.
+// Cor pintada nos vértices da malha, em sRGB. A transparência guarda o vento:
+// 1 = firme, 0 = balança inteiro (barra do manto, folhas).
 uniform bool use_vertex_color = false;
 // 1 = personagem: contorno iluminado e cor também entre os traços, para a
 // silhueta não se perder no escuro.
 uniform float character = 0.0;
+uniform float sway_m = 0.05;
 uniform vec2 cell_px = vec2(8.0, 12.0);
 
 varying vec3 world_pos;
@@ -28,6 +30,14 @@ varying vec3 paint;
 
 void vertex() {
 	world_pos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	if (use_vertex_color && COLOR.a < 0.99) {
+		// A onda mora no mundo: quem corre atravessa mais ondas, e o pano
+		// bate mais depressa.
+		float wave = dot(world_pos, vec3(2.1, -4.5, 1.7)) + TIME * 3.2;
+		vec3 sway = vec3(sin(wave), 0.0, cos(wave * 0.8 + 1.3)) * sway_m * (1.0 - COLOR.a);
+		world_pos += sway;
+		VERTEX = (inverse(MODEL_MATRIX) * vec4(world_pos, 1.0)).xyz;
+	}
 	world_normal = normalize(MODEL_NORMAL_MATRIX * NORMAL);
 	UV *= uv_scale;
 	paint = use_vertex_color ? pow(COLOR.rgb, vec3(2.2)) : vec3(1.0);

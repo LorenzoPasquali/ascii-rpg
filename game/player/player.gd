@@ -25,6 +25,7 @@ const SAFE_EVERY_S := 0.5
 ## Luz que ele carrega na masmorra.
 @export var lantern: OmniLight3D
 @export var water_steps: WaterSteps
+@export var dust: PlayerDust
 
 var motor: PlayerMotor
 var stamina: Stamina
@@ -43,6 +44,8 @@ func _ready() -> void:
 	abilities.changed_ability.connect(_on_ability_changed)
 	stamina = Stamina.new(tuning.stamina_max, tuning.regen_per_s, tuning.regen_delay_s)
 	motor = PlayerMotor.new(tuning, abilities, stamina)
+	motor.landed.connect(_raise_dust)
+	motor.dodged.connect(_raise_dust)
 	water_steps.stepped.connect(stepped_in_water.emit)
 	_safe_position = global_position
 	_ground_y = global_position.y
@@ -62,6 +65,7 @@ func _physics_process(delta: float) -> void:
 	motor.velocity = velocity
 	_remember_ground(delta)
 	water_steps.advance(global_position, is_on_floor())
+	dust.set_running(motor.running and is_on_floor() and not water_steps.in_water)
 	rig.rotation.y = lerp_angle(rig.rotation.y, atan2(facing.x, facing.z), 1.0 - exp(-TURN_PER_S * delta))
 	rig.position.y = move_toward(rig.position.y, -SINK_M if water_steps.in_water else 0.0, delta)
 	animator.advance(motor, facing, delta)
@@ -127,6 +131,11 @@ func _forget_input() -> void:
 	_shift.reset()
 	if motor != null:
 		motor.forget_requests()
+
+
+func _raise_dust() -> void:
+	if not water_steps.in_water:
+		dust.puff()
 
 
 func _on_ability_changed(ability: StringName) -> void:

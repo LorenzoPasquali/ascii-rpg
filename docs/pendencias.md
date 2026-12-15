@@ -22,7 +22,8 @@ para o **cursor do mouse**. **H** liga e desliga a segunda mão; **J**, o pulo.
 4. Andar de costas olhando para o cursor fica bom? E correr assim?
 5. A câmera acompanha bem ou enjoa?
 6. Quando ele passa atrás de uma árvore ou do muro e some, atrapalha?
-7. O visual novo (boneco, ruínas, grama reta, flores, letras misturadas)
+7. Ao pousar, o corpo amortece e sobe poeira. Dá peso, ou é demais?
+8. O visual novo (boneco, ruínas, grama reta, flores, letras misturadas)
    está perto do vídeo master? O que ainda falta?
 
 No **Windows**, tocar Shift cinco vezes seguidas abre a janela das "Teclas
@@ -31,6 +32,18 @@ esquiva ganha uma segunda tecla.
 
 Teclas: 0 (com/sem letras), G (grama), R (chuva), L (masmorra), `-` e `=`
 (tamanho das letras), roda do mouse (zoom), F3 (FPS).
+
+## Falhas pequenas conhecidas (revisão da Fase 2)
+
+Nenhuma atrapalha o teste; ficam para quando a pessoa quiser.
+
+- Com o cursor nos pés ou no capuz do personagem, ele ainda vira.
+- Shift no mesmo instante em que a janela perde o foco ainda esquiva.
+- `second_hand` ligada antes de a cena começar mostra o coto (vai importar
+  no salvamento, Fase 5).
+- Dá para subir na fogueira pulando.
+- A luz da masmorra pode tremer de leve em telas acima de 60 Hz.
+- O padrão de `ascii_style.gd` ainda diz 6 x 9 (o valor usado é 4 x 6).
 
 ## Decisões que tomei sozinho
 

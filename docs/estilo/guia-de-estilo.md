@@ -51,6 +51,10 @@ vértices: `game/dev/models/hero_models.gd` (boneco) e `prop_models.gd`
 - Pano ou chapa fina precisa de pelo menos duas vezes o tamanho da grade
   (`cell`) de espessura, senão a malha sai furada.
 - Peça de cenário: até 12 mil triângulos.
+- A transparência da cor do vértice guarda o **vento**: 1 = firme, 0 =
+  balança inteiro. Usada na barra do manto, no cachecol e nas folhas.
+- **Poeira** (`game/player/player_dust.tscn`): letras `%=~-`, da cheia à
+  rala. Não usar `*` nem `o`, que são das flores.
 
 ## Cores
 

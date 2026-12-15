@@ -57,3 +57,60 @@ func test_roll_turns_over_and_ends_upright():
 	assert_lt(lowest, -0.9)
 	assert_almost_eq(body.basis.y, Vector3.UP, Vector3.ONE * 0.001)
 	assert_almost_eq(body.position, Vector3.ZERO, Vector3.ONE * 0.001)
+
+
+func _land_from(fall_mps: float) -> void:
+	motor.state = PlayerMotor.State.AIR
+	motor.velocity = Vector3(0, -fall_mps, 0)
+	for i in 5:
+		animator.advance(motor, Vector3.BACK, DT)
+	motor.state = PlayerMotor.State.GROUND
+	motor.velocity = Vector3.ZERO
+
+
+func test_landing_bends_the_body_and_recovers():
+	var torso: Node3D = rig.get_node("Body/Torso")
+	_land_from(7.0)
+	var lowest := 1.0
+	for i in 20:
+		animator.advance(motor, Vector3.BACK, DT)
+		lowest = minf(lowest, torso.position.y)
+	assert_between(lowest, 0.62, 0.78)
+	for i in 60:
+		animator.advance(motor, Vector3.BACK, DT)
+	assert_almost_eq(torso.position.y, RigAnimator.HIP_HEIGHT_M, 0.015)
+
+
+func test_a_huge_fall_does_not_fold_the_body():
+	var torso: Node3D = rig.get_node("Body/Torso")
+	_land_from(60.0)
+	for i in 20:
+		animator.advance(motor, Vector3.BACK, DT)
+		assert_gt(torso.position.y, 0.5)
+
+
+func test_braking_leans_back():
+	var torso: Node3D = rig.get_node("Body/Torso")
+	motor.velocity = Vector3(0, 0, 6.5)
+	for i in 60:
+		animator.advance(motor, Vector3.BACK, DT)
+	var running := torso.rotation.x
+	motor.velocity = Vector3.ZERO
+	var most_back := running
+	for i in 20:
+		animator.advance(motor, Vector3.BACK, DT)
+		most_back = minf(most_back, torso.rotation.x)
+	assert_lt(most_back, -0.02)
+
+
+func test_roll_follows_the_dodge_even_if_the_aim_flips():
+	var body: Node3D = rig.get_node("Body")
+	input.dodge = true
+	input.facing = Vector3.BACK
+	motor.step(input, true, DT)
+	input.dodge = false
+	for i in 8:
+		motor.step(input, true, DT)
+	# O boneco ainda não girou, mas a mira já virou para trás.
+	animator.advance(motor, Vector3.FORWARD, DT)
+	assert_gt((body.basis * Vector3.UP).z, 0.2)

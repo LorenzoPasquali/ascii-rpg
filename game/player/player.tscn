@@ -1,12 +1,12 @@
-[gd_scene load_steps=10 format=3]
+[gd_scene load_steps=11 format=3]
 
 [ext_resource type="Script" path="res://player/player.gd" id="1"]
 [ext_resource type="Resource" path="res://player/player_tuning.tres" id="2"]
 [ext_resource type="Script" path="res://player/player_abilities.gd" id="3"]
 [ext_resource type="PackedScene" path="res://player/rig/player_rig.tscn" id="4"]
 [ext_resource type="Script" path="res://player/water_steps.gd" id="5"]
-
 [ext_resource type="Script" path="res://player/ground_shadow.gd" id="6"]
+[ext_resource type="PackedScene" path="res://player/player_dust.tscn" id="7"]
 
 [sub_resource type="Resource" id="abilities"]
 script = ExtResource("3")
@@ -18,7 +18,7 @@ height = 1.8
 [sub_resource type="SphereShape3D" id="feet"]
 radius = 0.2
 
-[node name="Player" type="CharacterBody3D" node_paths=PackedStringArray("rig", "animator", "lantern", "water_steps") groups=["ascii_character"]]
+[node name="Player" type="CharacterBody3D" node_paths=PackedStringArray("rig", "animator", "lantern", "water_steps", "dust") groups=["ascii_character"]]
 collision_layer = 2
 floor_snap_length = 0.25
 script = ExtResource("1")
@@ -28,12 +28,15 @@ rig = NodePath("Rig")
 animator = NodePath("Rig/Animator")
 lantern = NodePath("Lantern")
 water_steps = NodePath("WaterSteps")
+dust = NodePath("Dust")
 
 [node name="Shape" type="CollisionShape3D" parent="."]
 position = Vector3(0, 0.9, 0)
 shape = SubResource("capsule")
 
 [node name="Rig" parent="." instance=ExtResource("4")]
+
+[node name="Dust" parent="." instance=ExtResource("7")]
 
 [node name="GroundShadow" type="RayCast3D" parent="."]
 position = Vector3(0, 0.3, 0)

@@ -89,3 +89,28 @@ func test_jumping_does_not_move_the_aim_height():
 	await wait_physics_frames(15)
 	assert_gt(player.global_position.y, 0.4)
 	assert_almost_eq(player.aim_center().y, Player.AIM_HEIGHT_M, 0.05)
+
+
+func test_landing_raises_dust():
+	await wait_physics_frames(30)
+	player.abilities.jump = true
+	Input.action_press("jump")
+	await wait_physics_frames(2)
+	Input.action_release("jump")
+	assert_false(player.dust.puffing())
+	# Olha no instante do pouso: o sopro é curto.
+	var puffs: Array[bool] = []
+	player.motor.landed.connect(func() -> void: puffs.append(player.dust.puffing()))
+	await wait_physics_frames(60)
+	assert_eq(puffs, [true] as Array[bool])
+
+
+func test_only_running_leaves_a_trail():
+	await wait_physics_frames(10)
+	Input.action_press("move_forward")
+	await wait_physics_frames(5)
+	assert_false(player.dust.trail.emitting)
+	Input.action_press("dodge")
+	await wait_physics_frames(25)
+	assert_true(player.motor.running)
+	assert_true(player.dust.trail.emitting)
