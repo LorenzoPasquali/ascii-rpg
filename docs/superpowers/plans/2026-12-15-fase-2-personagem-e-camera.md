@@ -114,7 +114,7 @@ Somem: `game/lab/lab_walker.gd`, `game/lab/lab_camera.gd` e seus testes.
   `func reset() -> void`.
 - Produces: as ações da tabela abaixo.
 
-- [ ] **Step 1: Escrever os testes**
+- [x] **Step 1: Escrever os testes**
 
 ```gdscript
 # test_tap_or_hold.gd
@@ -180,14 +180,14 @@ func test_mouse_buttons_attack():
 		assert_true(InputMap.event_is_action(event, pair[0]))
 ```
 
-- [ ] **Step 2: Rodar** `tools/test.sh`. Esperado: falha, porque `TapOrHold`
+- [x] **Step 2: Rodar** `tools/test.sh`. Esperado: falha, porque `TapOrHold`
   e as ações não existem.
-- [ ] **Step 3: Implementar `TapOrHold`** e acrescentar as ações ao
+- [x] **Step 3: Implementar `TapOrHold`** e acrescentar as ações ao
   `project.godot`, com `physical_keycode` (a posição da tecla, para valer em
   qualquer teclado). Ataques, utilizáveis, alvo, interagir e menu ficam
   registrados e sem efeito até as próximas fases.
-- [ ] **Step 4: Rodar** `tools/test.sh`. Esperado: tudo passa.
-- [ ] **Step 5: Commit** `feat: ações de entrada e toque ou segurar no Shift`
+- [x] **Step 4: Rodar** `tools/test.sh`. Esperado: tudo passa.
+- [x] **Step 5: Commit** `feat: ações de entrada e toque ou segurar no Shift`
 
 ---
 
