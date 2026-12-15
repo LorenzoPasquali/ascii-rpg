@@ -1,0 +1,17 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://enemies/enemy_life_bar.gd" id="1"]
+[ext_resource type="FontFile" path="res://ascii/fonts/JetBrainsMono-Bold.ttf" id="2"]
+
+[node name="LifeBar" type="Label3D" groups=["ascii_skip"]]
+visible = false
+layers = 2
+pixel_size = 0.0075
+billboard = 1
+no_depth_test = true
+modulate = Color(0.82, 0.8, 0.74, 1)
+outline_modulate = Color(0.02, 0.03, 0.04, 1)
+font = ExtResource("2")
+font_size = 20
+outline_size = 6
+script = ExtResource("1")

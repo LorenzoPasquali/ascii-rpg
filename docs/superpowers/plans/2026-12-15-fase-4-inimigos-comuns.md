@@ -124,7 +124,7 @@ game/world/fx/dissolve_letters.gd/.tscn
   `receive(hit: Hit) -> bool`, `can_turn() -> bool`, `speed() -> float`,
   `forget() -> void`.
 
-- [ ] **Step 1: Escrever os testes**: `test_patrols_until_it_sees`,
+- [x] **Step 1: Escrever os testes**: `test_patrols_until_it_sees`,
   `test_the_alert_lasts_before_the_chase` (0,35 s parado ao perceber),
   `test_attacks_only_in_range_and_on_its_turn`,
   `test_waits_between_attacks` (entre 0,8 e 1,8 s),
@@ -135,9 +135,9 @@ game/world/fx/dissolve_letters.gd/.tscn
   `test_it_ignores_hits_while_returning`, `test_dies_once_from_any_state`;
   em `test_enemy_data.gd`, `test_every_attack_warns_for_at_least_045_s` e
   `test_types_match_the_plan` (vida 60, 36 e 130).
-- [ ] **Step 2: Rodar `tools/test.sh`.** Expected: falha, `EnemyBrain` não existe.
-- [ ] **Step 3: Implementar** as duas classes e os três `.tres`.
-- [ ] **Step 4: Rodar `tools/test.sh`.** Expected: passa.
+- [x] **Step 2: Rodar `tools/test.sh`.** Expected: falha, `EnemyBrain` não existe.
+- [x] **Step 3: Implementar** as duas classes e os três `.tres`.
+- [x] **Step 4: Rodar `tools/test.sh`.** Expected: passa.
 
 ### Task 2: Ver e ouvir
 
@@ -154,14 +154,14 @@ game/world/fx/dissolve_letters.gd/.tscn
 - Produces: `Player.noise_m() -> float` (0 parado, 2,5 andando, 6 correndo ou
   golpeando).
 
-- [ ] **Step 1: Escrever os testes**: `test_sees_in_front`,
+- [x] **Step 1: Escrever os testes**: `test_sees_in_front`,
   `test_does_not_see_behind_or_beyond_nine_meters`,
   `test_hears_running_behind_but_not_standing`, `test_walls_block_the_sight`,
   `test_the_player_makes_noise_when_running_and_swinging`.
-- [ ] **Step 2: Rodar `tools/test.sh`.** Expected: falha.
-- [ ] **Step 3: Implementar.** O raio roda 5 vezes por segundo em cada inimigo,
+- [x] **Step 2: Rodar `tools/test.sh`.** Expected: falha.
+- [x] **Step 3: Implementar.** O raio roda 5 vezes por segundo em cada inimigo,
   em quadros alternados.
-- [ ] **Step 4: Rodar `tools/test.sh`.** Expected: passa.
+- [x] **Step 4: Rodar `tools/test.sh`.** Expected: passa.
 
 ### Task 3: Os três corpos
 
@@ -178,12 +178,12 @@ Silhuetas bem diferentes a 12 m: o arrastado é um gancho, o ligeiro é baixo e
 comprido, o pesado é um bloco. Rosto coberto ou apagado em todos. Cerca de
 12 mil triângulos por inimigo.
 
-- [ ] **Step 1: Escrever os testes**: `test_every_type_has_all_the_joints`,
+- [x] **Step 1: Escrever os testes**: `test_every_type_has_all_the_joints`,
   `test_no_body_is_too_heavy` (até 15 mil triângulos),
   `test_no_red_or_orange_in_the_bodies`.
-- [ ] **Step 2: Rodar `tools/test.sh`.** Expected: falha.
-- [ ] **Step 3: Modelar** e revisar em quatro vistas.
-- [ ] **Step 4: Exportar, fotografar e medir FPS no Chrome com os três
+- [x] **Step 2: Rodar `tools/test.sh`.** Expected: falha.
+- [x] **Step 3: Modelar** e revisar em quatro vistas.
+- [x] **Step 4: Exportar, fotografar e medir FPS no Chrome com os três
   parados.** Expected: acima de 60. Abaixo disso, reduzir a malha antes de seguir.
 
 ### Task 4: Andar até ele
@@ -200,14 +200,14 @@ comprido, o pesado é um bloco. Rosto coberto ou apagado em todos. Cerca de
   `@export var patrol_points: PackedVector3Array`, `brain`, `health`,
   `hurtbox`, grupo `lock_target`, `lock_point()`, `can_be_locked()`.
 
-- [ ] **Step 1: Escrever os testes**: `test_goes_straight_when_free`,
+- [x] **Step 1: Escrever os testes**: `test_goes_straight_when_free`,
   `test_turns_to_the_free_side`, `test_pushes_away_from_neighbours`; com
   física, `test_walks_around_a_rock_to_reach_the_player`,
   `test_gives_up_when_stuck` (3 s sem avançar: volta ao posto),
   `test_patrols_between_points`, `test_two_enemies_do_not_overlap`.
-- [ ] **Step 2: Rodar `tools/test.sh`.** Expected: falha.
-- [ ] **Step 3: Implementar.**
-- [ ] **Step 4: Rodar `tools/test.sh`.** Expected: passa.
+- [x] **Step 2: Rodar `tools/test.sh`.** Expected: falha.
+- [x] **Step 3: Implementar.**
+- [x] **Step 4: Rodar `tools/test.sh`.** Expected: passa.
 
 ### Task 5: Atacar em grupo
 
@@ -222,15 +222,15 @@ comprido, o pesado é um bloco. Rosto coberto ou apagado em todos. Cerca de
   `func ask(who: Object) -> bool`, `func release(who: Object) -> void`,
   `func tick(delta: float) -> void`. Um para a cena toda.
 
-- [ ] **Step 1: Escrever os testes**: `test_only_one_attacks_at_a_time`,
+- [x] **Step 1: Escrever os testes**: `test_only_one_attacks_at_a_time`,
   `test_the_gap_between_turns`, `test_a_freed_enemy_gives_the_turn_back`; em
   `test_enemy.gd`, `test_its_blow_hurts_the_player_once`,
   `test_a_dodge_goes_through_it`, `test_the_shield_stops_it`,
   `test_dying_cancels_its_blow_and_frees_the_turn`,
   `test_it_leaves_a_dead_player_alone`, `test_enemies_do_not_hit_each_other`.
-- [ ] **Step 2: Rodar `tools/test.sh`.** Expected: falha.
-- [ ] **Step 3: Implementar.** Sem a vez, o inimigo rodeia a 3 m, de frente.
-- [ ] **Step 4: Rodar `tools/test.sh`.** Expected: passa.
+- [x] **Step 2: Rodar `tools/test.sh`.** Expected: falha.
+- [x] **Step 3: Implementar.** Sem a vez, o inimigo rodeia a 3 m, de frente.
+- [x] **Step 4: Rodar `tools/test.sh`.** Expected: passa.
 
 ### Task 6: Movimento, golpes e morte no corpo
 
@@ -249,13 +249,13 @@ quase no chão, o terceiro balança de um lado para o outro. No aviso, a arma ou
 a mão recebe um brilho frio que cresce até o golpe. Ao morrer, os joelhos
 cedem, o corpo cai para onde foi empurrado e se desfaz em letras que sobem.
 
-- [ ] **Step 1: Escrever os testes**: `test_feet_touch_the_ground`,
+- [x] **Step 1: Escrever os testes**: `test_feet_touch_the_ground`,
   `test_poses_join_without_a_jump` (menos de 0,05 rad),
   `test_the_warning_glow_grows_until_the_blow`,
   `test_the_body_disappears_after_dissolving`.
-- [ ] **Step 2: Rodar `tools/test.sh`.** Expected: falha.
-- [ ] **Step 3: Implementar** e revisar cada golpe em tira de quadros.
-- [ ] **Step 4: Rodar `tools/test.sh` e fotografar no Chrome.** Expected:
+- [x] **Step 2: Rodar `tools/test.sh`.** Expected: falha.
+- [x] **Step 3: Implementar** e revisar cada golpe em tira de quadros.
+- [x] **Step 4: Rodar `tools/test.sh` e fotografar no Chrome.** Expected:
   passa; o aviso de cada golpe se lê parado, a 12 m.
 
 ### Task 7: Barrinha de vida e laboratório
@@ -274,12 +274,12 @@ No laboratório, N alterna: nenhum, um `Lost1`, um `Lost2`, um `Lost3`, os três
 juntos. O grupo renasce 4 s depois de morrer o último, e também quando o
 jogador morre.
 
-- [ ] **Step 1: Escrever os testes**: `test_hidden_until_the_first_damage`,
+- [x] **Step 1: Escrever os testes**: `test_hidden_until_the_first_damage`,
   `test_hides_after_four_seconds`, `test_disappears_with_the_dead`,
   `test_the_key_cycles_the_groups`, `test_player_death_resets_the_group`.
-- [ ] **Step 2: Rodar `tools/test.sh`.** Expected: falha.
-- [ ] **Step 3: Implementar.**
-- [ ] **Step 4: Rodar `tools/test.sh` e fotografar no Chrome.** Expected: passa;
+- [x] **Step 2: Rodar `tools/test.sh`.** Expected: falha.
+- [x] **Step 3: Implementar.**
+- [x] **Step 4: Rodar `tools/test.sh` e fotografar no Chrome.** Expected: passa;
   a barrinha fica sobre a cabeça e some sozinha.
 
 ### Task 8: Revisão, medição e entrega
@@ -288,15 +288,15 @@ jogador morre.
 - Modify: `docs/estilo/guia-de-estilo.md`, `docs/pendencias.md`,
   `docs/superpowers/plans/2026-12-15-00-roteiro.md`
 
-- [ ] **Step 1: Medir FPS no Chrome** lutando com os três, nos três modos
+- [x] **Step 1: Medir FPS no Chrome** lutando com os três, nos três modos
   (normal, chuva, masmorra). Expected: acima de 60 em todos.
-- [ ] **Step 2: Revisar a fase inteira** contra o Review Focus e corrigir, com
+- [x] **Step 2: Revisar a fase inteira** contra o Review Focus e corrigir, com
   teste antes, o que for importante.
-- [ ] **Step 3: Atualizar os documentos**: guia de estilo, lista de teste em
+- [x] **Step 3: Atualizar os documentos**: guia de estilo, lista de teste em
   português simples, números medidos.
-- [ ] **Step 4: Rodar `tools/test.sh` e `tools/export_web.sh`.** Expected: tudo
+- [x] **Step 4: Rodar `tools/test.sh` e `tools/export_web.sh`.** Expected: tudo
   passa e `build/web/index.html` existe.
-- [ ] **Step 5: Commit único da fase** (`feat: inimigos comuns`), push, e pedir
+- [x] **Step 5: Commit único da fase** (`feat: inimigos comuns`), push, e pedir
   à pessoa que jogue. A fase só vira "concluída" com o "ok" dela.
 
 ## Fora desta fase

@@ -1,0 +1,268 @@
+class_name Enemy
+extends CharacterBody3D
+## Corpo de um inimigo comum: leva ao cérebro o que percebe, anda, bate e
+## apanha. Quem decide é o `EnemyBrain`.
+
+signal gone
+
+const WORLD_MASK := 0b0001
+const PLAYER_MASK := 0b0010
+const CHEST_M := 0.95
+const GRAVITY := 22.0
+const ACCEL := 16.0
+const SENSE_EVERY := 12
+const WHISKER_M := 1.3
+const WHISKER_ANGLE := deg_to_rad(35.0)
+const NEAR_M := 1.5
+const STUCK_S := 3.0
+const APPROACH_S := 3.0
+const ARRIVED_M := 0.4
+const TURN_IN_WINDUP := 0.6
+
+@export var data: EnemyData
+## Voltas da patrulha, a partir do posto. Vazia: fica parado.
+@export var patrol_points: PackedVector3Array = []
+@export var rig: Node3D
+@export var animator: EnemyAnimator
+@export var hurtbox: Hurtbox
+@export var life_bar: EnemyLifeBar
+
+var health: Health
+var brain: EnemyBrain
+var facing := Vector3.BACK
+## Dividida pelo grupo; sozinho, ele tem a própria.
+var turns := AttackTurns.new()
+var owns_turns := true
+
+var _rng := RandomNumberGenerator.new()
+var _senses := EnemySenses.new()
+var _swing := SwingArea.new()
+var _player: Player
+var _home := Vector3.ZERO
+var _sees := false
+var _tick := 0
+var _freeze_s := 0.0
+var _approach := 0.0
+var _point := 0
+var _pause := 0.0
+var _circle_side := 1.0
+var _stuck := 0.0
+var _stuck_from := Vector3.ZERO
+
+
+func _ready() -> void:
+	add_to_group("lock_target")
+	add_to_group("enemy")
+	_rng.randomize()
+	_tick = _rng.randi_range(0, SENSE_EVERY - 1)
+	_circle_side = 1.0 if _rng.randf() < 0.5 else -1.0
+	health = Health.new(data.life)
+	brain = EnemyBrain.new(data, health, _rng)
+	brain.swung.connect(_swing.begin)
+	brain.died.connect(_on_died)
+	hurtbox.struck.connect(_on_struck)
+	life_bar.watch(health)
+	_home = global_position
+	_stuck_from = _home
+	facing = Vector3(global_basis.z.x, 0.0, global_basis.z.z).normalized()
+
+
+func _physics_process(delta: float) -> void:
+	if _freeze_s > 0.0:
+		_freeze_s -= delta
+		return
+	if owns_turns:
+		turns.tick(delta)
+	_perceive()
+	var distance := _to_player().length() if _player != null else INF
+	brain.step(_sees, distance, _flat(_home - global_position).length(), _ask_turn(distance, delta), delta)
+	if brain.state == EnemyBrain.State.DEAD and brain.progress >= 1.0:
+		gone.emit()
+		queue_free()
+		return
+	_turn(delta)
+	_move(delta)
+	_sweep()
+	rig.rotation.y = atan2(facing.x, facing.z) - rotation.y
+	animator.advance(brain, velocity, facing, delta)
+
+
+func can_be_locked() -> bool:
+	return brain.state != EnemyBrain.State.DEAD
+
+
+func lock_point() -> Vector3:
+	return hurtbox.global_position
+
+
+func _perceive() -> void:
+	_tick += 1
+	if _player == null or not is_instance_valid(_player):
+		_player = get_tree().get_first_node_in_group("player") as Player
+	if _player == null:
+		_sees = false
+		return
+	if _player.health.is_dead():
+		# Larga o corpo caído e volta ao posto.
+		_sees = false
+		brain.forget()
+	elif _tick % SENSE_EVERY == 0:
+		_sees = _senses.sees(get_world_3d().direct_space_state, global_position + Vector3.UP * CHEST_M, facing,
+				_player.global_position + Vector3.UP * CHEST_M, _player.noise_m(), data)
+		# Já caçando, não precisa estar de frente: basta nada tapar.
+		if not _sees and brain.is_hunting() and _to_player().length() < data.sight_m:
+			_sees = _clear(global_position + Vector3.UP * CHEST_M, _player.global_position + Vector3.UP * CHEST_M)
+
+
+func _ask_turn(distance: float, delta: float) -> bool:
+	if not brain.wants_turn(distance) or not turns.ask(self):
+		_approach = 0.0
+		turns.release(self)
+		return false
+	_approach = 0.0 if brain.is_attacking() else _approach + delta
+	if _approach > APPROACH_S:
+		brain.give_up_turn()
+		turns.release(self)
+		return false
+	return true
+
+
+func _turn(delta: float) -> void:
+	if not brain.can_turn():
+		return
+	var wanted := facing
+	if brain.state in [EnemyBrain.State.PATROL, EnemyBrain.State.RETURN]:
+		if _flat(velocity).length() > 0.2:
+			wanted = _flat(velocity).normalized()
+	elif _player != null:
+		wanted = _to_player().normalized()
+	if wanted.length() < 0.5:
+		return
+	var speed := deg_to_rad(data.turn_deg_per_s) * (TURN_IN_WINDUP if brain.state == EnemyBrain.State.WINDUP else 1.0)
+	var yaw := rotate_toward(atan2(facing.x, facing.z), atan2(wanted.x, wanted.z), speed * delta)
+	facing = Vector3(sin(yaw), 0.0, cos(yaw))
+	brain.direction = facing
+
+
+func _move(delta: float) -> void:
+	var forced: Variant = brain.forced_velocity(delta)
+	var flat := _flat(velocity)
+	if forced != null:
+		flat = forced
+	else:
+		flat = flat.move_toward(_way(delta) * brain.speed(), ACCEL * delta)
+	velocity = Vector3(flat.x, 0.0 if is_on_floor() else velocity.y - GRAVITY * delta, flat.z)
+	move_and_slide()
+	_watch_progress(delta)
+
+
+## Rumo pedido pelo estado, já desviado dos obstáculos.
+func _way(delta: float) -> Vector3:
+	var wanted := Vector3.ZERO
+	match brain.state:
+		EnemyBrain.State.PATROL: wanted = _patrol(delta)
+		EnemyBrain.State.RETURN: wanted = _flat(_home - global_position)
+		EnemyBrain.State.CHASE: wanted = _to_player()
+		EnemyBrain.State.CIRCLE:
+			var to := _to_player()
+			var out := clampf(EnemyBrain.CIRCLE_M - to.length(), -1.0, 1.0)
+			wanted = to.normalized().rotated(Vector3.UP, PI * 0.5 * _circle_side) - to.normalized() * out * 1.5
+	if wanted.length() < 0.05:
+		return Vector3.ZERO
+	wanted = wanted.normalized()
+	var ahead := _blocked(wanted, 0.0)
+	if ahead and brain.state == EnemyBrain.State.CIRCLE:
+		_circle_side = -_circle_side
+		return Vector3.ZERO
+	return Steering.direction(wanted, _blocked(wanted, WHISKER_ANGLE), ahead, _blocked(wanted, -WHISKER_ANGLE), _neighbours())
+
+
+func _patrol(delta: float) -> Vector3:
+	if patrol_points.is_empty():
+		return Vector3.ZERO
+	var to := _flat(_home + patrol_points[_point] - global_position)
+	if to.length() > ARRIVED_M:
+		return to if _pause <= 0.0 else Vector3.ZERO
+	if _pause <= 0.0:
+		_pause = _rng.randf_range(1.5, 3.0)
+	_pause -= delta
+	if _pause <= 0.0:
+		_next_point()
+	return Vector3.ZERO
+
+
+func _next_point() -> void:
+	_pause = 0.0
+	if not patrol_points.is_empty():
+		_point = (_point + 1) % patrol_points.size()
+
+
+## Andando sem sair do lugar por muito tempo, não há caminho: desiste.
+func _watch_progress(delta: float) -> void:
+	var walking := brain.state in [EnemyBrain.State.CHASE, EnemyBrain.State.RETURN] \
+			or (brain.state == EnemyBrain.State.PATROL and _pause <= 0.0 and not patrol_points.is_empty())
+	if not walking or _flat(global_position - _stuck_from).length() > 0.8:
+		_stuck = 0.0
+		_stuck_from = global_position
+		return
+	_stuck += delta
+	if _stuck < STUCK_S:
+		return
+	_stuck = 0.0
+	match brain.state:
+		EnemyBrain.State.CHASE: brain.forget()
+		EnemyBrain.State.RETURN: _home = global_position
+		EnemyBrain.State.PATROL: _next_point()
+
+
+func _sweep() -> void:
+	if brain.swing_progress < 0.0:
+		return
+	var chest := global_position + Vector3.UP * CHEST_M
+	for box in _swing.sweep(get_world_3d().direct_space_state, chest, facing, brain.attack,
+			brain.swing_progress, brain.attack.from_right, PLAYER_MASK):
+		var away := _flat(box.global_position - chest)
+		var hit := Hit.new(brain.attack.damage, away.normalized() if away.length() > 0.05 else facing,
+				brain.attack.damage >= 30.0, self)
+		hit.freeze_s = brain.attack.freeze_s
+		box.strike(hit)
+		_freeze_s = hit.freeze_s
+
+
+func _on_struck(hit: Hit) -> void:
+	if brain.receive(hit):
+		_freeze_s = hit.freeze_s
+
+
+func _on_died() -> void:
+	turns.release(self)
+	hurtbox.collision_layer = 0
+	collision_layer = 0
+	collision_mask = WORLD_MASK
+
+
+func _blocked(way: Vector3, angle: float) -> bool:
+	var from := global_position + Vector3.UP * 0.45
+	return not _clear(from, from + way.rotated(Vector3.UP, angle) * (WHISKER_M + data.radius_m))
+
+
+func _clear(from: Vector3, to: Vector3) -> bool:
+	return get_world_3d().direct_space_state.intersect_ray(
+			PhysicsRayQueryParameters3D.create(from, to, WORLD_MASK)).is_empty()
+
+
+func _neighbours() -> PackedVector3Array:
+	var near := PackedVector3Array()
+	for other: Node3D in get_tree().get_nodes_in_group("enemy"):
+		var to := _flat(other.global_position - global_position)
+		if other != self and to.length() < NEAR_M:
+			near.append(to)
+	return near
+
+
+func _to_player() -> Vector3:
+	return _flat(_player.global_position - global_position)
+
+
+static func _flat(v: Vector3) -> Vector3:
+	return Vector3(v.x, 0.0, v.z)

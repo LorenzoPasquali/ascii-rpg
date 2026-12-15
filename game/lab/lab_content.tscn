@@ -7,6 +7,7 @@
 [ext_resource type="PackedScene" path="res://world/weather/rain.tscn" id="5"]
 [ext_resource type="PackedScene" path="res://world/training/dummy.tscn" id="dummy"]
 [ext_resource type="PackedScene" path="res://world/training/striking_dummy.tscn" id="striker"]
+[ext_resource type="Script" path="res://enemies/enemy_group.gd" id="enemies"]
 [ext_resource type="PackedScene" path="res://world/props/bush_a.tscn" id="p_bush_a"]
 [ext_resource type="PackedScene" path="res://world/props/bush_b.tscn" id="p_bush_b"]
 [ext_resource type="PackedScene" path="res://world/props/column.tscn" id="p_column"]
@@ -354,16 +355,19 @@ mesh = SubResource("rock")
 [node name="Player" parent="." instance=ExtResource("1")]
 position = Vector3(0, 0, 3)
 
-[node name="Dummy1" parent="." instance=ExtResource("dummy")]
+[node name="Dummy1" parent="." groups=["lab_dummies"] instance=ExtResource("dummy")]
 position = Vector3(-1.3, 0, 0.2)
 rotation_degrees = Vector3(0, 20, 0)
 
-[node name="Dummy2" parent="." instance=ExtResource("dummy")]
+[node name="Dummy2" parent="." groups=["lab_dummies"] instance=ExtResource("dummy")]
 position = Vector3(0.9, 0, -1.2)
 rotation_degrees = Vector3(0, 10, 0)
 
-[node name="Striker" parent="." instance=ExtResource("striker")]
+[node name="Striker" parent="." groups=["lab_dummies"] instance=ExtResource("striker")]
 position = Vector3(-4.4, 0, -1.0)
+
+[node name="Enemies" type="Node3D" parent="."]
+script = ExtResource("enemies")
 
 [node name="Grass" type="Node3D" parent="."]
 

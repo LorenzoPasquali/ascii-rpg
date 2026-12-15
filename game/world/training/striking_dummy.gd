@@ -44,6 +44,7 @@ func _step(delta: float) -> void:
 	if warning:
 		var t := (_clock - calm) / WARNING_S
 		arm.rotation.y = -PULL_BACK * smoothstep(0.0, 0.6, t) + sin(_clock * 70.0) * 0.02 * t
+		lamp.visible = true
 		lamp.light_energy = 2.2 * t
 	elif _clock >= EVERY_S:
 		_spin((_clock - EVERY_S) / SPIN_S)
@@ -77,6 +78,7 @@ func _rest() -> void:
 	warning = false
 	arm.rotation.y = 0.0
 	lamp.light_energy = 0.0
+	lamp.visible = false
 
 
 func _player_near() -> bool:

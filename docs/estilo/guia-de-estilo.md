@@ -115,6 +115,19 @@ detalhe miúdo. O manto e as pontas do cachecol têm ossos (`ClothChain`), e a s
   precisa se ler parado, só pela silhueta.
 - Quem bate no jogador avisa antes, com movimento e luz fria.
 
+## Inimigos
+
+- Cada tipo se reconhece pela silhueta, de longe: o arrastado é um gancho que
+  puxa uma viga, o ligeiro é baixo e comprido, o pesado é um bloco.
+- Rosto sempre coberto ou apagado. Sem vermelho nem laranja no corpo.
+- Panos e pele claros no modelo: com a luz da lua, cor escura some na grama.
+- Até 15 mil triângulos por inimigo. `enemy_models.gd` modela com detalhe e
+  simplifica a malha no fim.
+- O aviso do golpe é pose armada mais um brilho frio que cresce até o golpe.
+  Nunca menos de 0,45 s.
+- Morto, cai para onde foi empurrado e se desfaz em letras cinzentas.
+- A barrinha de vida só aparece depois do primeiro dano e some em 4 s.
+
 ## Camadas e grupos
 
 | Tipo | Nome | Uso |
@@ -129,6 +142,7 @@ detalhe miúdo. O manto e as pontas do cachecol têm ossos (`ClothChain`), e a s
 | Grupo | `water_area` | área de água |
 | Grupo | `player` | o jogador |
 | Grupo | `lock_target` | quem pode ser travado como alvo |
+| Grupo | `enemy` | inimigos vivos na cena |
 | Grupo | `solid` | peças que ganham colisão sozinhas |
 | Física 1 | `world` | chão, paredes e peças sólidas |
 | Física 2 | `player` | o jogador |

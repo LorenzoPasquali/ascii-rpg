@@ -46,7 +46,7 @@ func is_down() -> bool:
 
 
 func can_be_locked() -> bool:
-	return not is_down()
+	return not is_down() and is_visible_in_tree()
 
 
 func lock_point() -> Vector3:

@@ -4,6 +4,10 @@ extends Node3D
 
 const CELL_LIMITS := Vector2(4, 24)
 const LEFT_NAMES: Array[String] = ["garra", "escudo", "espada"]
+## A tecla N passa por estas turmas, nesta ordem.
+const ENEMY_TURNS: Array[Array] = [[], ["lost_1"], ["lost_2"], ["lost_3"], ["lost_1", "lost_2", "lost_3"]]
+const ENEMY_NAMES: Array[String] = ["nenhum", "arrastado", "ligeiro", "pesado", "os três"]
+const ENEMY_POSTS: Array[Vector3] = [Vector3(0.4, 0, -4.6), Vector3(-2.6, 0, -3.6), Vector3(5.6, 0, -1.6)]
 
 @export var style: AsciiStyle
 @export var content: Node3D
@@ -14,6 +18,7 @@ const LEFT_NAMES: Array[String] = ["garra", "escudo", "espada"]
 @export var fade: Fade
 @export var lock_ring: LockRing
 @export var player: Player
+@export var enemies: EnemyGroup
 @export var rain: Rain
 @export_group("Modo masmorra")
 @export var moon: DirectionalLight3D
@@ -25,6 +30,7 @@ var _ascii_on := false
 var _grass_level := 2
 var _rain_on := false
 var _dungeon_on := false
+var _enemy_turn := 0
 var _ambient_energy := 1.0
 var _scenery_px := Vector2.ZERO
 var _character_px := Vector2.ZERO
@@ -51,6 +57,7 @@ func _ready() -> void:
 	set_ascii(true)
 	# Partes trocadas com o jogo rodando também precisam virar letras.
 	player.rig.part_changed.connect(ascii.convert)
+	enemies.spawned.connect(ascii.convert)
 	# No jogo o pulo é recuperado depois; aqui já vem ligado para testar.
 	player.abilities.jump = true
 	_update_legend()
@@ -82,6 +89,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		if player.abilities.second_hand:
 			player.cycle_left_weapon()
 		player.abilities.second_hand = true
+	elif event.is_action_pressed("lab_enemies"):
+		_set_enemies((_enemy_turn + 1) % ENEMY_TURNS.size())
 	elif event.is_action_pressed("lab_jump"):
 		player.abilities.jump = not player.abilities.jump
 	elif event.is_action_pressed("lab_zoom_in"):
@@ -112,6 +121,18 @@ func set_ascii(on: bool) -> void:
 	_update_legend()
 
 
+func _set_enemies(turn: int) -> void:
+	_enemy_turn = turn
+	var scenes: Array[PackedScene] = []
+	for type: String in ENEMY_TURNS[turn]:
+		scenes.append(load("res://enemies/types/%s.tscn" % type))
+	# Na luta de verdade os bonecos de treino saem do caminho.
+	for dummy: Node3D in get_tree().get_nodes_in_group("lab_dummies"):
+		dummy.visible = scenes.is_empty()
+		dummy.process_mode = PROCESS_MODE_INHERIT if scenes.is_empty() else PROCESS_MODE_DISABLED
+	enemies.set_members(scenes, PackedVector3Array(ENEMY_POSTS))
+
+
 ## Masmorra: sem luar nem luz ambiente, só um círculo de luz no boneco.
 func _set_dungeon(on: bool) -> void:
 	_dungeon_on = on
@@ -131,6 +152,7 @@ func _on_player_died() -> void:
 	await get_tree().create_timer(Fighter.DEATH_S).timeout
 	fade.cross(func() -> void:
 		player.revive()
+		enemies.reset()
 		camera.snap_to_target())
 
 
@@ -167,6 +189,7 @@ func _update_legend() -> void:
 		"[R] chuva: %s   [L] masmorra: %s" % [_on_off(_rain_on), _on_off(_dungeon_on)],
 		"[H] segunda mão: %s   [J] pulo: %s" % [_on_off(player.abilities.second_hand), _on_off(player.abilities.jump)],
 		"[K] mão esquerda: %s" % (LEFT_NAMES[player.left_choice] if player.abilities.second_hand else "nada"),
+		"[N] inimigos: %s" % ENEMY_NAMES[_enemy_turn],
 		"[clique] golpe de cada mão   [Q] travar   [Tab] trocar alvo",
 		"[ [ ] ou - = ] célula: %dx%d  personagem: %dx%d" % [_scenery_px.x, _scenery_px.y, _character_px.x, _character_px.y],
 		"[roda do mouse] zoom: %.2f" % camera.zoom,

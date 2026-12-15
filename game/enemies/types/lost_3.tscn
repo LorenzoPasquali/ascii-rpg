@@ -1,0 +1,167 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://enemies/enemy.gd" id="enemy"]
+[ext_resource type="Script" path="res://enemies/enemy_animator.gd" id="anim"]
+[ext_resource type="Script" path="res://combat/hurtbox.gd" id="hurt"]
+[ext_resource type="Resource" path="res://enemies/types/lost_3.tres" id="data"]
+[ext_resource type="Material" path="res://materials/painted.tres" id="painted"]
+[ext_resource type="PackedScene" path="res://enemies/enemy_life_bar.tscn" id="bar"]
+[ext_resource type="PackedScene" path="res://world/fx/dissolve_letters.tscn" id="letters"]
+[ext_resource type="ArrayMesh" path="res://enemies/meshes/lost_3_torso.res" id="torso"]
+[ext_resource type="ArrayMesh" path="res://enemies/meshes/lost_3_head.res" id="head"]
+[ext_resource type="ArrayMesh" path="res://enemies/meshes/lost_3_arm.res" id="arm"]
+[ext_resource type="ArrayMesh" path="res://enemies/meshes/lost_3_forearm.res" id="forearm"]
+[ext_resource type="ArrayMesh" path="res://enemies/meshes/lost_3_thigh.res" id="thigh"]
+[ext_resource type="ArrayMesh" path="res://enemies/meshes/lost_3_shin.res" id="shin"]
+[ext_resource type="ArrayMesh" path="res://enemies/meshes/lost_3_rags.res" id="rags"]
+[ext_resource type="ArrayMesh" path="res://enemies/meshes/lost_3_weapon.res" id="weapon"]
+
+[sub_resource type="CapsuleShape3D" id="capsule"]
+radius = 0.46
+height = 2.0
+
+[node name="Lost3" type="CharacterBody3D" node_paths=PackedStringArray("rig", "animator", "hurtbox", "life_bar") groups=["ascii_character"]]
+collision_layer = 4
+collision_mask = 7
+floor_snap_length = 0.25
+script = ExtResource("enemy")
+data = ExtResource("data")
+rig = NodePath("Rig")
+animator = NodePath("Rig/Animator")
+hurtbox = NodePath("Hurtbox")
+life_bar = NodePath("LifeBar")
+
+[node name="Shape" type="CollisionShape3D" parent="."]
+position = Vector3(0, 1.0, 0)
+shape = SubResource("capsule")
+
+[node name="Hurtbox" type="Area3D" parent="."]
+position = Vector3(0, 0.95, 0)
+collision_layer = 4
+script = ExtResource("hurt")
+radius_m = 0.46
+
+[node name="Rig" type="Node3D" parent="."]
+
+[node name="Body" type="Node3D" parent="Rig"]
+
+[node name="Hips" type="Node3D" parent="Rig/Body"]
+position = Vector3(0, 0.88, 0)
+
+[node name="Rags" type="MeshInstance3D" parent="Rig/Body/Hips"]
+material_override = ExtResource("painted")
+mesh = ExtResource("rags")
+
+[node name="LegLeft" type="Node3D" parent="Rig/Body/Hips"]
+position = Vector3(0.15, 0, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rig/Body/Hips/LegLeft"]
+material_override = ExtResource("painted")
+mesh = ExtResource("thigh")
+
+[node name="Shin" type="Node3D" parent="Rig/Body/Hips/LegLeft"]
+position = Vector3(0, -0.42, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rig/Body/Hips/LegLeft/Shin"]
+material_override = ExtResource("painted")
+mesh = ExtResource("shin")
+
+[node name="LegRight" type="Node3D" parent="Rig/Body/Hips"]
+position = Vector3(-0.15, 0, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rig/Body/Hips/LegRight"]
+material_override = ExtResource("painted")
+mesh = ExtResource("thigh")
+
+[node name="Shin" type="Node3D" parent="Rig/Body/Hips/LegRight"]
+position = Vector3(0, -0.42, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rig/Body/Hips/LegRight/Shin"]
+material_override = ExtResource("painted")
+mesh = ExtResource("shin")
+
+[node name="Torso" type="Node3D" parent="Rig/Body"]
+position = Vector3(0, 0.88, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rig/Body/Torso"]
+material_override = ExtResource("painted")
+mesh = ExtResource("torso")
+
+[node name="Head" type="Node3D" parent="Rig/Body/Torso"]
+position = Vector3(0, 0.7, 0.05)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rig/Body/Torso/Head"]
+material_override = ExtResource("painted")
+mesh = ExtResource("head")
+
+[node name="ArmLeft" type="Node3D" parent="Rig/Body/Torso"]
+position = Vector3(0.4, 0.54, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rig/Body/Torso/ArmLeft"]
+material_override = ExtResource("painted")
+mesh = ExtResource("arm")
+
+[node name="Forearm" type="Node3D" parent="Rig/Body/Torso/ArmLeft"]
+position = Vector3(0, -0.35, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rig/Body/Torso/ArmLeft/Forearm"]
+material_override = ExtResource("painted")
+mesh = ExtResource("forearm")
+
+[node name="ArmRight" type="Node3D" parent="Rig/Body/Torso"]
+position = Vector3(-0.4, 0.54, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rig/Body/Torso/ArmRight"]
+material_override = ExtResource("painted")
+mesh = ExtResource("arm")
+
+[node name="Forearm" type="Node3D" parent="Rig/Body/Torso/ArmRight"]
+position = Vector3(0, -0.35, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rig/Body/Torso/ArmRight/Forearm"]
+material_override = ExtResource("painted")
+mesh = ExtResource("forearm")
+
+[node name="Weapon" type="Node3D" parent="Rig/Body/Torso/ArmRight/Forearm"]
+position = Vector3(0, -0.4, 0.015)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rig/Body/Torso/ArmRight/Forearm/Weapon"]
+material_override = ExtResource("painted")
+mesh = ExtResource("weapon")
+
+[node name="Glow" type="OmniLight3D" parent="Rig/Body/Torso/ArmRight/Forearm/Weapon" groups=["ascii_light"]]
+visible = false
+position = Vector3(0, 0, 1.0)
+light_color = Color(0.82, 0.9, 1, 1)
+light_energy = 0.0
+omni_range = 2.8
+
+[node name="Letters" parent="Rig" instance=ExtResource("letters")]
+
+[node name="Animator" type="Node" parent="Rig" node_paths=PackedStringArray("rig", "body", "hips", "torso", "head", "leg_left", "leg_right", "arm_left", "arm_right", "glow", "letters", "weapon")]
+script = ExtResource("anim")
+rig = NodePath("..")
+body = NodePath("../Body")
+hips = NodePath("../Body/Hips")
+torso = NodePath("../Body/Torso")
+head = NodePath("../Body/Torso/Head")
+leg_left = NodePath("../Body/Hips/LegLeft")
+leg_right = NodePath("../Body/Hips/LegRight")
+arm_left = NodePath("../Body/Torso/ArmLeft")
+arm_right = NodePath("../Body/Torso/ArmRight")
+glow = NodePath("../Body/Torso/ArmRight/Forearm/Weapon/Glow")
+letters = NodePath("../Letters")
+weapon = NodePath("../Body/Torso/ArmRight/Forearm/Weapon")
+hip_m = 0.88
+thigh_m = 0.42
+shin_m = 0.48
+hip_side_m = 0.15
+stoop_deg = 14.0
+head_deg = -8.0
+sway_deg = 8.0
+arm_rest = Vector3(-30, -24, 4)
+elbow_rest_deg = -58.0
+blade_rest = Vector2(-8, 66)
+
+[node name="LifeBar" parent="." instance=ExtResource("bar")]
+position = Vector3(0, 2.35, 0)

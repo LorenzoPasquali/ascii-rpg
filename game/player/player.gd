@@ -153,6 +153,13 @@ func freeze(seconds: float) -> void:
 	_freeze_s = maxf(_freeze_s, seconds)
 
 
+## Até onde os inimigos ouvem o que ele está fazendo.
+func noise_m() -> float:
+	if motor.running or fighter.swing_progress >= 0.0:
+		return 6.0
+	return 2.5 if Vector2(velocity.x, velocity.z).length() > 0.5 else 0.0
+
+
 ## Passa para a próxima opção da mão esquerda.
 func cycle_left_weapon() -> void:
 	left_choice = (left_choice + 1) % left_options.size()

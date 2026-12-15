@@ -7,6 +7,7 @@ const SETS := {
 	"boneco": "res://dev/models/hero_models.gd",
 	"cenario": "res://dev/models/prop_models.gd",
 	"treino": "res://dev/models/training_models.gd",
+	"inimigos": "res://dev/models/enemy_models.gd",
 }
 
 

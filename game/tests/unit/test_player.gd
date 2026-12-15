@@ -276,3 +276,14 @@ func test_the_blade_stays_above_the_ground():
 					lowest = tip
 					where = "%s %s %.2f" % [player.fighter.attack.pose if player.fighter.attack else &"", Fighter.State.keys()[player.fighter.state], player.fighter.progress]
 	assert_gt(lowest, -0.02, where)
+
+
+func test_the_player_makes_noise_when_running_and_swinging():
+	await wait_physics_frames(10)
+	assert_eq(player.noise_m(), 0.0)
+	Input.action_press("move_forward")
+	await wait_physics_frames(15)
+	assert_eq(player.noise_m(), 2.5)
+	Input.action_press("dodge")
+	await wait_physics_frames(25)
+	assert_eq(player.noise_m(), 6.0)

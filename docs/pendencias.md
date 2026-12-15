@@ -17,6 +17,21 @@ esquiva; **Espaço** pula; o personagem olha para o **cursor do mouse**.
 **H** liga e desliga a segunda mão; **J**, o pulo; **K** troca o que está
 na mão esquerda (garra, escudo, espada).
 
+### Fase 4: inimigos comuns (esperando teste)
+
+**N** troca os inimigos: nenhum, arrastado, ligeiro, pesado, os três. Com eles
+na tela, os bonecos de treino somem. Eles voltam 4 s depois de morrer o
+último, e também quando o personagem morre.
+
+1. Lutar com cada um sozinho: dá para ver o golpe vindo e esquivar a tempo?
+2. O **pesado** só cambaleia com golpe pesado. Isso se percebe, ou parece que
+   o golpe leve não pegou?
+3. O **ligeiro** recua depois de bater: é divertido ou irrita?
+4. Lutar com os três juntos: difícil mas justo, ou fácil ou difícil demais?
+5. Chegar por trás sem correr: eles demoram a perceber, como esperado?
+6. Andar longe até desistirem: voltam ao posto com a vida cheia.
+7. O visual dos três, o jeito de andar e a morte combinam com o clima?
+
 ### Fase 3: combate (aprovada; falta testar com calma)
 
 **Clique direito** ataca com a mão direita e **esquerdo**, com a esquerda.
@@ -56,6 +71,13 @@ Nenhuma atrapalha o teste; ficam para quando a pessoa quiser.
 - A luz da masmorra pode tremer de leve em telas acima de 60 Hz.
 - O padrão de `ascii_style.gd` ainda diz 6 x 9 (o valor usado é 4 x 6).
 
+## Limites conhecidos da Fase 4
+
+- Os inimigos andam em linha reta e desviam do que está perto. Atrás de um
+  muro comprido, desistem e voltam. O mapa de caminhos vem na Fase 7.
+- Enquanto volta ao posto, o inimigo não perde vida, mas as faíscas do golpe
+  ainda aparecem.
+
 ## Decisões que tomei sozinho
 
 Todas dão para desfazer.
@@ -78,5 +100,7 @@ Todas dão para desfazer.
   metade do tamanho das do cenário, e em 6 x 9 o boneco não se lia.
 - **Modelos feitos por código** (`game/dev/models/`): sem programa de
   modelagem e sem asset de terceiros.
+- **Bonecos de treino somem quando há inimigos**: a trava de alvo pegava
+  neles no meio da luta.
 - **Grama em quase todo o chão** (quatro campos): fica mais perto do clima
   pedido e testa melhor a velocidade.

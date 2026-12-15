@@ -18,6 +18,9 @@ extends Resource
 ## A lâmina sai da direita de quem bate.
 @export var from_right := true
 
+## Golpe que emenda neste sem voltar à guarda (inimigos).
+@export var next: AttackData
+
 @export_group("Só no pesado")
 @export var charge_min_s := 0.0
 @export var charge_max_s := 0.0
