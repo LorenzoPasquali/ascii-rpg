@@ -6,8 +6,8 @@
 ## Perguntas para a pessoa
 
 1. Quer criar a conta no itch.io agora (Fase 0, Tarefa 5) ou mais tarde?
-2. Brainstorming da história, em andamento: qual parte do corpo cada
-   demônio guarda?
+2. Brainstorming da história, em andamento: o protagonista é homem, mulher
+   ou escolha do jogador? E quem são os inimigos comuns?
 
 ## Para testar no navegador
 

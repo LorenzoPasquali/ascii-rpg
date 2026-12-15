@@ -414,8 +414,21 @@ responsável pelo projeto arrastar no editor, sem configuração especial (ver 8
 - **Final com escolha** **[usuário]**: a pessoa acorda e o jogador decide:
   **ficar**, arriscando que o mundo escureça de novo, ou **partir** e deixar
   a luz. São dois finais.
-- **Em aberto [a definir]**: se o protagonista é homem,
-  mulher ou escolha do jogador, e qual parte cada demônio guarda.
+- **Qual parte cada demônio guarda** **[proposta do Claude, aceita; o joelho
+  é do usuário]**. Nomes provisórios:
+
+  | Demônio | Onde | Parte | O que devolve |
+  |---|---|---|---|
+  | `Boss0` | Prólogo | Braço | a segunda mão |
+  | `Boss1` | Caminho principal | Joelho | pulo, que dá passagem para a próxima região |
+  | `BossPantano` | Pântano (opcional) | Olhos | enxergar longe no escuro |
+  | `BossOpcional3` | Terceiro lugar (opcional) | Ouvidos | perceber golpes antes |
+  | `BossCatacumbas` | Catacumbas (opcional) | Voz | magia |
+  | `BossFinal` | Última região | Coração | leva à escolha final |
+
+  Quem pula os opcionais chega ao fim mais fraco, porém mais humano.
+- **Em aberto [a definir]**: se o protagonista é homem, mulher ou escolha do
+  jogador, e quem são os inimigos comuns.
 - A história vira uma fase própria do plano.
 
 ## 11. Abordagens consideradas
