@@ -1,10 +1,10 @@
 # Design: jogo souls-like em ASCII 3D (nome provisório: ascii-rpg)
 
 > Documento de design escrito a partir da conversa de brainstorming
-> (2026-12-15). **Status: aguardando aprovação do dono do projeto.**
+> (2026-12-15). **Status: aguardando aprovação da pessoa responsável pelo projeto.**
 > Serve de base para o plano de implementação em fases e para qualquer
 > sessão futura do Claude neste repositório. Marcações usadas:
-> **[usuário]** = decisão do dono do projeto; **[proposta]** = escolha do
+> **[usuário]** = decisão da pessoa responsável pelo projeto; **[proposta]** = escolha do
 > Claude, aceita na conversa mas aberta a mudança; **[a definir]** = ainda
 > em aberto, não inventar sem perguntar.
 
@@ -12,17 +12,17 @@
 
 ## 1. Intenção e porquê
 
-- É o **primeiro jogo** do dono do projeto. Ele não tem experiência com
-  desenvolvimento de jogos; o Claude vai escrever a maior parte do código
-  e explicar o que está fazendo. **[usuário]**
-- Ele quer fazer um jogo que adoraria jogar: ação **souls-like** na vibe
+- É o **primeiro jogo** de quem idealizou o projeto, sem experiência
+  anterior com desenvolvimento de jogos; o Claude vai escrever a maior
+  parte do código e explicar o que está fazendo. **[usuário]**
+- A ideia é fazer um jogo que essa pessoa adoraria jogar: ação **souls-like** na vibe
   de **Dark Souls 1**, **dark fantasy**, com o mundo 3D desenhado em
   **caracteres ASCII**. **[usuário]**
-- Quer que rode **no navegador**, para qualquer pessoa jogar mandando um
+- Precisa rodar **no navegador**, para qualquer pessoa jogar mandando um
   link. **[usuário]**
 - Sucesso, por enquanto: ter um trecho jogável e divertido no navegador
   que dê para mandar o link para qualquer pessoa, construído em fases
-  pequenas em que ele aprende junto. **[proposta, não contestada]**
+  pequenas, aprendendo junto. **[proposta, não contestada]**
 
 ## 2. O jogo em uma frase
 
@@ -173,8 +173,8 @@ e comparar antes de qualquer outra coisa:
 **Critérios para escolher**: parecer com 5.1/5.2; 60 FPS no navegador
 (seção 4); oclusão correta (personagem atrás de árvore some atrás dela);
 ser simples o bastante para o resto do projeto conviver com a técnica;
-e **funcionar sozinho em qualquer peça ou modelo** que o dono do projeto
-arrastar no editor, sem configuração especial (ver 8.1).
+e **funcionar sozinho em qualquer peça ou modelo** que a pessoa
+responsável pelo projeto arrastar no editor, sem configuração especial (ver 8.1).
 **[proposta: decidir por protótipo, não por opinião]**
 
 ## 6. Câmera e controles
@@ -254,7 +254,7 @@ arrastar no editor, sem configuração especial (ver 8.1).
   inimigo travado e um círculo marca o alvo no chão.
 - **Utilizáveis (C e V)** **[usuário]**: dois espaços rápidos. O
   jogador escolhe no menu qual item vai em cada espaço. Exemplos dados
-  pelo dono do projeto: poção de vida, poção de aumento de dano, poção
+  na conversa: poção de vida, poção de aumento de dano, poção
   de recuperação de stamina mais rápida, etc.
 - **Frasco de cura**: um item de cura que **reabastece ao descansar**
   (como o Estus), com poucas doses; ocupa um espaço de utilizável como
@@ -315,12 +315,13 @@ arrastar no editor, sem configuração especial (ver 8.1).
 ### 8.1 Quem monta os mapas **[usuário: "os dois"]**
 
 - O **Claude monta** as áreas (cenas da Godot, que são arquivos de texto).
-- O **dono do projeto também pode montar e ajustar** no editor da Godot,
+- A **pessoa responsável pelo projeto também pode montar e ajustar** no
+  editor da Godot,
   arrastando **peças prontas** de um kit (chão, paredes, escadas, pedras,
   árvores, portas, ponto de descanso, inimigos, itens).
 - Por isso: as peças do kit precisam ser fáceis de encaixar, e o efeito
   ASCII precisa funcionar sozinho em tudo que for colocado (ver 5.3).
-- Ele pediu para **entender bem como vai funcionar na hora**: quando a
+- Foi pedido para **entender bem como vai funcionar na hora**: quando a
   montagem de mapas começar (Fase 7), a fase inclui um passo a passo
   guiado, em linguagem simples, de como abrir uma área no editor, colocar
   e mover peças, testar e salvar.
@@ -367,7 +368,7 @@ arrastar no editor, sem configuração especial (ver 8.1).
 ## 10. História e mundo **[a definir]**
 
 - Ainda não há história. **Não inventar lore, nomes de lugares,
-  personagens ou textos definitivos** sem perguntar ao dono do projeto;
+  personagens ou textos definitivos** sem perguntar à pessoa responsável pelo projeto;
   usar nomes provisórios claramente marcados (ex.: `Boss1`, `Opcional3`).
 - Tom: dark fantasy, melancólico, mundo decadente (DS1 como referência
   de clima, não de conteúdo).
@@ -382,14 +383,14 @@ arrastar no editor, sem configuração especial (ver 8.1).
 | Câmera | Alta na diagonal, atrás do ombro | **Alta na diagonal** **[usuário]** | ASCII fica legível, é o visual da referência, bem mais simples e cabe num primeiro jogo. Perde a escala de "olhar para cima" para bosses gigantes. |
 | Técnica ASCII | Pós-processo, material por objeto, híbrido | **Decidir no protótipo da Fase 1** **[proposta]** | Ver 5.3. |
 | Mundo | Contínuo (sem carregamento), áreas separadas | **Áreas separadas** **[usuário]** | Contínuo causa travadas na web (exportação single-threaded) e é bem mais difícil. Atalhos e vistas mantêm a sensação de mundo conectado. |
-| Quem monta os mapas | Só o Claude, só o dono, os dois | **Os dois** **[usuário]** | Claude monta; o dono ajusta e cria com peças prontas no editor (8.1). |
+| Quem monta os mapas | Só o Claude, só a pessoa responsável, os dois | **Os dois** **[usuário]** | Claude monta; a pessoa responsável ajusta e cria com peças prontas no editor (8.1). |
 | Aparência do equipamento | Só números, visível | **Visível** **[usuário]** | Boneco em partes trocáveis desde a Fase 2; visuais desenhados na fase de itens. |
 | Plataforma | Navegador desktop, celular, download | **Navegador desktop, teclado e mouse** **[usuário]** | Plano B se a web não aguentar: exportar para download (Windows/Linux/Mac) sem trocar de engine. |
 
 ## 12. Fases (visão geral)
 
 O plano detalhado fica no documento de plano. A ordem de alto nível
-abaixo respeita o pedido do dono: núcleo do jogo, depois **design de
+abaixo respeita o que foi pedido: núcleo do jogo, depois **design de
 boss**, depois **itens**, depois **poderes/armas**. **[usuário + proposta]**
 
 0. **Preparação**: Godot instalada, projeto criado, cena vazia exportada
@@ -432,21 +433,21 @@ boss**, depois **itens**, depois **poderes/armas**. **[usuário + proposta]**
 Depois (fora do escopo atual): controle (gamepad), celular.
 
 Cada fase termina com algo **jogável no navegador** e com o que mudou
-explicado em linguagem simples para o dono do projeto.
+explicado em linguagem simples para a pessoa responsável pelo projeto.
 
 ## 13. Como cada fase é testada **[proposta]**
 
-- O dono do projeto **instala a Godot no próprio computador**: é lá que
-  a sessão do Claude roda o jogo, os testes e a exportação web (pela
-  linha de comando da Godot), e é lá que ele joga. A Fase 0 começa
+- A pessoa responsável pelo projeto **instala a Godot no próprio
+  computador**: é lá que a sessão do Claude roda o jogo, os testes e a
+  exportação web (pela linha de comando da Godot), e é lá que se joga. A Fase 0 começa
   perguntando o sistema operacional e guiando a instalação.
-- **Quem julga** se o visual "está certo" e se o combate "está bom" é o
-  dono do projeto, jogando a exportação web no navegador do próprio
+- **Quem julga** se o visual "está certo" e se o combate "está bom" é a
+  pessoa responsável pelo projeto, jogando a exportação web no navegador do próprio
   computador (servida localmente). O Claude não consegue ver o jogo
   rodando nem medir FPS real; por isso, toda fase termina com um pedido
-  claro do que ele deve testar e observar.
-- Versões de teste mostram um **contador de FPS** na tela, para ele
-  informar o número.
+  claro do que deve ser testado e observado.
+- Versões de teste mostram um **contador de FPS** na tela, para o número
+  poder ser informado.
 - A **lógica** (stamina, dano, custo de nível, salvar/carregar) tem
   testes automatizados que o Claude roda sozinho.
 - **Link público** para compartilhar: itch.io por padrão (funciona mesmo
