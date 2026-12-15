@@ -1,0 +1,659 @@
+[gd_scene load_steps=32 format=3]
+
+[ext_resource type="Script" path="res://lab/lab_walker.gd" id="1"]
+
+[sub_resource type="FastNoiseLite" id="noise"]
+noise_type = 3
+frequency = 0.045
+fractal_octaves = 3
+
+[sub_resource type="Gradient" id="noise_ramp"]
+offsets = PackedFloat32Array(0.25, 0.75)
+colors = PackedColorArray(0.35, 0.35, 0.35, 1, 1, 1, 1, 1)
+
+[sub_resource type="NoiseTexture2D" id="noise_tex"]
+width = 128
+height = 128
+seamless = true
+generate_mipmaps = true
+color_ramp = SubResource("noise_ramp")
+noise = SubResource("noise")
+
+[sub_resource type="StandardMaterial3D" id="ground"]
+albedo_color = Color(0.1686, 0.1882, 0.1608, 1)
+albedo_texture = SubResource("noise_tex")
+uv1_scale = Vector3(14, 14, 14)
+
+[sub_resource type="StandardMaterial3D" id="stone"]
+albedo_color = Color(0.5529, 0.5804, 0.6392, 1)
+albedo_texture = SubResource("noise_tex")
+uv1_scale = Vector3(2, 2, 2)
+
+[sub_resource type="StandardMaterial3D" id="ruin"]
+albedo_color = Color(0.4667, 0.4745, 0.549, 1)
+albedo_texture = SubResource("noise_tex")
+uv1_scale = Vector3(2, 2, 2)
+
+[sub_resource type="StandardMaterial3D" id="bark"]
+albedo_color = Color(0.6039, 0.5608, 0.502, 1)
+albedo_texture = SubResource("noise_tex")
+uv1_scale = Vector3(2, 3, 2)
+
+[sub_resource type="StandardMaterial3D" id="leaf"]
+albedo_color = Color(0.302, 0.4784, 0.3608, 1)
+albedo_texture = SubResource("noise_tex")
+uv1_scale = Vector3(2, 2, 2)
+
+[sub_resource type="StandardMaterial3D" id="log"]
+albedo_color = Color(0.2902, 0.2275, 0.1882, 1)
+albedo_texture = SubResource("noise_tex")
+
+[sub_resource type="StandardMaterial3D" id="hero_body"]
+albedo_color = Color(0.5451, 0.5647, 0.5882, 1)
+
+[sub_resource type="StandardMaterial3D" id="hero_dark"]
+albedo_color = Color(0.3373, 0.3569, 0.3882, 1)
+
+[sub_resource type="StandardMaterial3D" id="hero_red"]
+albedo_color = Color(0.5412, 0.04314, 0.04314, 1)
+
+[sub_resource type="StandardMaterial3D" id="steel"]
+albedo_color = Color(0.8353, 0.8588, 0.8941, 1)
+
+[sub_resource type="BoxMesh" id="box"]
+
+[sub_resource type="SphereMesh" id="rock"]
+radial_segments = 9
+rings = 5
+
+[sub_resource type="SphereMesh" id="ball"]
+radial_segments = 16
+rings = 8
+
+[sub_resource type="CylinderMesh" id="trunk"]
+top_radius = 0.16
+bottom_radius = 0.3
+height = 6.5
+radial_segments = 10
+rings = 1
+
+[sub_resource type="CylinderMesh" id="root"]
+top_radius = 0.26
+bottom_radius = 0.75
+height = 0.9
+radial_segments = 10
+rings = 1
+
+[sub_resource type="CylinderMesh" id="stick"]
+top_radius = 0.05
+bottom_radius = 0.11
+height = 2.0
+radial_segments = 6
+rings = 1
+
+[sub_resource type="CylinderMesh" id="column"]
+top_radius = 0.42
+bottom_radius = 0.48
+height = 1.0
+radial_segments = 10
+rings = 1
+
+[sub_resource type="PlaneMesh" id="ground_mesh"]
+size = Vector2(40, 40)
+
+[sub_resource type="CapsuleMesh" id="torso"]
+radius = 0.28
+height = 1.15
+
+[sub_resource type="SphereMesh" id="head"]
+radius = 0.2
+height = 0.42
+radial_segments = 12
+rings = 6
+
+[sub_resource type="CapsuleMesh" id="leg"]
+radius = 0.11
+height = 0.8
+
+[sub_resource type="Environment" id="env"]
+background_mode = 1
+background_color = Color(0.01961, 0.02745, 0.04314, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.06275, 0.08627, 0.1098, 1)
+ambient_light_energy = 2.0
+
+[sub_resource type="CylinderShape3D" id="lake_shape"]
+height = 2.0
+radius = 3.8
+
+[sub_resource type="CylinderMesh" id="lake_mesh"]
+top_radius = 4.0
+bottom_radius = 4.0
+height = 0.01
+radial_segments = 48
+rings = 1
+
+[sub_resource type="StandardMaterial3D" id="lake_mat"]
+albedo_color = Color(0.1098, 0.2078, 0.3137, 1)
+
+[sub_resource type="Curve3D" id="curve"]
+_data = {
+"points": PackedVector3Array(0.783, 0, 0.967, -0.783, 0, -0.967, -6.2, 0, 3.2, -0.367, 0, 1.367, 0.367, 0, -1.367, -7.2, 0, -0.6, -1.4, 0, 0.767, 1.4, 0, -0.767, -4, 0, -5, -1.033, 0, -0.667, 1.033, 0, 0.667, 1.2, 0, -5.2, -0.5, 0, -1.233, 0.5, 0, 1.233, 2.2, 0, -1, -0, 0, -1, 0, 0, 1, 4.2, 0, 2.2, 1.117, 0, -0.5, -1.117, 0, 0.5, 2.2, 0, 5, 1.4, 0, 0.3, -1.4, 0, -0.3, -2.5, 0, 5.2, 0.783, 0, 0.967, -0.783, 0, -0.967, -6.2, 0, 3.2),
+"tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0, 0, 0, 0)
+}
+point_count = 9
+
+[sub_resource type="SphereShape3D" id="sensor_shape"]
+radius = 0.2
+
+[node name="LabContent" type="Node3D"]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("env")
+
+[node name="Moon" type="DirectionalLight3D" parent="." groups=["ascii_moon"]]
+rotation_degrees = Vector3(-48, -28, 0)
+light_color = Color(0.5608, 0.6392, 0.7216, 1)
+light_energy = 1.0
+shadow_enabled = true
+directional_shadow_mode = 0
+directional_shadow_max_distance = 40.0
+
+[node name="Ground" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0, 0)
+rotation_degrees = Vector3(0, 0, 0)
+scale = Vector3(1, 1, 1)
+material_override = SubResource("ground")
+mesh = SubResource("ground_mesh")
+
+[node name="Rocks" type="Node3D" parent="."]
+
+[node name="Rock1" type="MeshInstance3D" parent="Rocks"]
+position = Vector3(-2.2, 0.42, 0.6)
+rotation_degrees = Vector3(-4.933, 27.153, 4.226)
+scale = Vector3(1.875, 1.5, 1.5)
+material_override = SubResource("stone")
+mesh = SubResource("rock")
+
+[node name="Rock2" type="MeshInstance3D" parent="Rocks"]
+position = Vector3(-9.5, 0.728, 4.5)
+rotation_degrees = Vector3(-11.972, 96.459, -3.761)
+scale = Vector3(3.25, 2.6, 2.6)
+material_override = SubResource("stone")
+mesh = SubResource("rock")
+
+[node name="Rock3" type="MeshInstance3D" parent="Rocks"]
+position = Vector3(10.8, 0.672, -1.2)
+rotation_degrees = Vector3(-12.376, 91.338, -12.95)
+scale = Vector3(2.75, 2.4, 2.2)
+material_override = SubResource("stone")
+mesh = SubResource("rock")
+
+[node name="Rock4" type="MeshInstance3D" parent="Rocks"]
+position = Vector3(0.6, 0.308, 8.2)
+rotation_degrees = Vector3(-1.858, 12.574, -11.46)
+scale = Vector3(1.625, 1.1, 1.3)
+material_override = SubResource("stone")
+mesh = SubResource("rock")
+
+[node name="Rock5" type="MeshInstance3D" parent="Rocks"]
+position = Vector3(6.4, 0.42, -6.5)
+rotation_degrees = Vector3(-2.113, 148.833, -10.534)
+scale = Vector3(2.125, 1.5, 1.7)
+material_override = SubResource("stone")
+mesh = SubResource("rock")
+
+[node name="Rock6" type="MeshInstance3D" parent="Rocks"]
+position = Vector3(-8.6, 0.616, -7.8)
+rotation_degrees = Vector3(-7.749, 112.938, 12.536)
+scale = Vector3(2.5, 2.2, 2)
+material_override = SubResource("stone")
+mesh = SubResource("rock")
+
+[node name="Trees" type="Node3D" parent="."]
+
+[node name="Tree1" type="Node3D" parent="Trees"]
+position = Vector3(-5.2, 0, 0.4)
+scale = Vector3(1, 1, 1)
+
+[node name="Trunk" type="MeshInstance3D" parent="Trees/Tree1"]
+position = Vector3(0, 3.25, 0)
+rotation_degrees = Vector3(2, 0, -2)
+scale = Vector3(1, 1, 1)
+material_override = SubResource("bark")
+mesh = SubResource("trunk")
+
+[node name="Root" type="MeshInstance3D" parent="Trees/Tree1"]
+position = Vector3(0, 0.4, 0)
+rotation_degrees = Vector3(0, 0, 0)
+scale = Vector3(1, 1, 1)
+material_override = SubResource("bark")
+mesh = SubResource("root")
+
+[node name="Branch1" type="MeshInstance3D" parent="Trees/Tree1"]
+position = Vector3(0.05, 3.95, 0.748)
+rotation_degrees = Vector3(58, 3.855, 0)
+scale = Vector3(1, 1, 1)
+material_override = SubResource("bark")
+mesh = SubResource("stick")
+
+[node name="Leaves1" type="MeshInstance3D" parent="Trees/Tree1"]
+position = Vector3(0.101, 4.6, 1.497)
+rotation_degrees = Vector3(-3.1, 3.855, 0)
+scale = Vector3(0.95, 0.5, 0.85)
+material_override = SubResource("leaf")
+mesh = SubResource("rock")
+
+[node name="Branch2" type="MeshInstance3D" parent="Trees/Tree1"]
+position = Vector3(0.686, 4.7, -0.303)
+rotation_degrees = Vector3(58, 113.813, 0)
+scale = Vector3(1, 1, 1)
+material_override = SubResource("bark")
+mesh = SubResource("stick")
+
+[node name="Leaves2" type="MeshInstance3D" parent="Trees/Tree1"]
+position = Vector3(1.372, 5.35, -0.606)
+rotation_degrees = Vector3(-13.603, 113.813, 0)
+scale = Vector3(0.95, 0.5, 0.85)
+material_override = SubResource("leaf")
+mesh = SubResource("rock")
+
+[node name="Branch3" type="MeshInstance3D" parent="Trees/Tree1"]
+position = Vector3(-0.231, 5.45, -0.714)
+rotation_degrees = Vector3(58, 197.923, 0)
+scale = Vector3(1, 1, 1)
+material_override = SubResource("bark")
+mesh = SubResource("stick")
+
+[node name="Leaves3" type="MeshInstance3D" parent="Trees/Tree1"]
+position = Vector3(-0.462, 6.1, -1.427)
+rotation_degrees = Vector3(-6.312, 197.923, 0)
+scale = Vector3(0.95, 0.5, 0.85)
+material_override = SubResource("leaf")
+mesh = SubResource("rock")
+
+[node name="Branch4" type="MeshInstance3D" parent="Trees/Tree1"]
+position = Vector3(-0.714, 6.2, -0.229)
+rotation_degrees = Vector3(58, 252.213, 0)
+scale = Vector3(1, 1, 1)
+material_override = SubResource("bark")
+mesh = SubResource("stick")
+
+[node name="Leaves4" type="MeshInstance3D" parent="Trees/Tree1"]
+position = Vector3(-1.428, 6.85, -0.458)
+rotation_degrees = Vector3(-11.466, 252.213, 0)
+scale = Vector3(0.95, 0.5, 0.85)
+material_override = SubResource("leaf")
+mesh = SubResource("rock")
+
+[node name="Crown" type="MeshInstance3D" parent="Trees/Tree1"]
+position = Vector3(-0.2, 6.9, 0)
+rotation_degrees = Vector3(0, 20, 0)
+scale = Vector3(1.5, 0.8, 1.4)
+material_override = SubResource("leaf")
+mesh = SubResource("rock")
+
+[node name="Tree2" type="Node3D" parent="Trees"]
+position = Vector3(1.6, 0, -8.4)
+scale = Vector3(1.15, 1.15, 1.15)
+
+[node name="Trunk" type="MeshInstance3D" parent="Trees/Tree2"]
+position = Vector3(0, 3.25, 0)
+rotation_degrees = Vector3(2, 0, -2)
+scale = Vector3(1, 1, 1)
+material_override = SubResource("bark")
+mesh = SubResource("trunk")
+
+[node name="Root" type="MeshInstance3D" parent="Trees/Tree2"]
+position = Vector3(0, 0.4, 0)
+rotation_degrees = Vector3(0, 0, 0)
+scale = Vector3(1, 1, 1)
+material_override = SubResource("bark")
+mesh = SubResource("root")
+
+[node name="Branch1" type="MeshInstance3D" parent="Trees/Tree2"]
+position = Vector3(-0.125, 3.95, 0.74)
+rotation_degrees = Vector3(58, -9.576, 0)
+scale = Vector3(1, 1, 1)
+material_override = SubResource("bark")
+mesh = SubResource("stick")
+
+[node name="Leaves1" type="MeshInstance3D" parent="Trees/Tree2"]
+position = Vector3(-0.25, 4.6, 1.479)
+rotation_degrees = Vector3(9.484, -9.576, 0)
+scale = Vector3(0.95, 0.5, 0.85)
+material_override = SubResource("leaf")
+mesh = SubResource("rock")
+
+[node name="Branch2" type="MeshInstance3D" parent="Trees/Tree2"]
+position = Vector3(0.721, 4.7, 0.206)
+rotation_degrees = Vector3(58, 74.036, 0)
+scale = Vector3(1, 1, 1)
+material_override = SubResource("bark")
+mesh = SubResource("stick")
+
+[node name="Leaves2" type="MeshInstance3D" parent="Trees/Tree2"]
+position = Vector3(1.442, 5.35, 0.413)
+rotation_degrees = Vector3(2.448, 74.036, 0)
+scale = Vector3(0.95, 0.5, 0.85)
+material_override = SubResource("leaf")
+mesh = SubResource("rock")
+
+[node name="Branch3" type="MeshInstance3D" parent="Trees/Tree2"]
+position = Vector3(-0.091, 5.45, -0.744)
+rotation_degrees = Vector3(58, 186.946, 0)
+scale = Vector3(1, 1, 1)
+material_override = SubResource("bark")
+mesh = SubResource("stick")
+
+[node name="Leaves3" type="MeshInstance3D" parent="Trees/Tree2"]
+position = Vector3(-0.181, 6.1, -1.489)
+rotation_degrees = Vector3(-3.828, 186.946, 0)
+scale = Vector3(0.95, 0.5, 0.85)
+material_override = SubResource("leaf")
+mesh = SubResource("rock")
+
+[node name="Branch4" type="MeshInstance3D" parent="Trees/Tree2"]
+position = Vector3(-0.749, 6.2, 0.031)
+rotation_degrees = Vector3(58, 272.387, 0)
+scale = Vector3(1, 1, 1)
+material_override = SubResource("bark")
+mesh = SubResource("stick")
+
+[node name="Leaves4" type="MeshInstance3D" parent="Trees/Tree2"]
+position = Vector3(-1.499, 6.85, 0.062)
+rotation_degrees = Vector3(-13.116, 272.387, 0)
+scale = Vector3(0.95, 0.5, 0.85)
+material_override = SubResource("leaf")
+mesh = SubResource("rock")
+
+[node name="Crown" type="MeshInstance3D" parent="Trees/Tree2"]
+position = Vector3(-0.2, 6.9, 0)
+rotation_degrees = Vector3(0, 20, 0)
+scale = Vector3(1.5, 0.8, 1.4)
+material_override = SubResource("leaf")
+mesh = SubResource("rock")
+
+[node name="Ruins" type="Node3D" parent="."]
+
+[node name="Wall1" type="Node3D" parent="Ruins"]
+position = Vector3(-5.4, 0, -9.2)
+rotation_degrees = Vector3(0, 20, 0)
+
+[node name="Block1" type="MeshInstance3D" parent="Ruins/Wall1"]
+position = Vector3(-2.75, 0.6, -0.053)
+rotation_degrees = Vector3(0, -1.176, 0)
+scale = Vector3(1.06, 1.2, 0.8)
+material_override = SubResource("ruin")
+mesh = SubResource("box")
+
+[node name="Block2" type="MeshInstance3D" parent="Ruins/Wall1"]
+position = Vector3(-1.65, 1.45, 0.022)
+rotation_degrees = Vector3(0, -0.29, 0)
+scale = Vector3(1.06, 2.9, 0.8)
+material_override = SubResource("ruin")
+mesh = SubResource("box")
+
+[node name="Block3" type="MeshInstance3D" parent="Ruins/Wall1"]
+position = Vector3(-0.55, 1.7, -0.022)
+rotation_degrees = Vector3(0, 0.342, 0)
+scale = Vector3(1.06, 3.4, 0.8)
+material_override = SubResource("ruin")
+mesh = SubResource("box")
+
+[node name="Block4" type="MeshInstance3D" parent="Ruins/Wall1"]
+position = Vector3(0.55, 1.25, -0.006)
+rotation_degrees = Vector3(0, -0.801, 0)
+scale = Vector3(1.06, 2.5, 0.8)
+material_override = SubResource("ruin")
+mesh = SubResource("box")
+
+[node name="Block5" type="MeshInstance3D" parent="Ruins/Wall1"]
+position = Vector3(1.65, 1.55, 0.035)
+rotation_degrees = Vector3(0, 0.796, 0)
+scale = Vector3(1.06, 3.1, 0.8)
+material_override = SubResource("ruin")
+mesh = SubResource("box")
+
+[node name="Block6" type="MeshInstance3D" parent="Ruins/Wall1"]
+position = Vector3(2.75, 0.45, -0.031)
+rotation_degrees = Vector3(0, 0.298, 0)
+scale = Vector3(1.06, 0.9, 0.8)
+material_override = SubResource("ruin")
+mesh = SubResource("box")
+
+[node name="Wall2" type="Node3D" parent="Ruins"]
+position = Vector3(-10.6, 0, -3.2)
+rotation_degrees = Vector3(0, 82, 0)
+
+[node name="Block1" type="MeshInstance3D" parent="Ruins/Wall2"]
+position = Vector3(-1.65, 0.35, 0.003)
+rotation_degrees = Vector3(0, 1.501, 0)
+scale = Vector3(1.06, 0.7, 0.8)
+material_override = SubResource("ruin")
+mesh = SubResource("box")
+
+[node name="Block2" type="MeshInstance3D" parent="Ruins/Wall2"]
+position = Vector3(-0.55, 0.9, 0.028)
+rotation_degrees = Vector3(0, -0.848, 0)
+scale = Vector3(1.06, 1.8, 0.8)
+material_override = SubResource("ruin")
+mesh = SubResource("box")
+
+[node name="Block3" type="MeshInstance3D" parent="Ruins/Wall2"]
+position = Vector3(0.55, 1.3, 0.058)
+rotation_degrees = Vector3(0, -1.528, 0)
+scale = Vector3(1.06, 2.6, 0.8)
+material_override = SubResource("ruin")
+mesh = SubResource("box")
+
+[node name="Block4" type="MeshInstance3D" parent="Ruins/Wall2"]
+position = Vector3(1.65, 0.7, -0.01)
+rotation_degrees = Vector3(0, 1.029, 0)
+scale = Vector3(1.06, 1.4, 0.8)
+material_override = SubResource("ruin")
+mesh = SubResource("box")
+
+[node name="Columns" type="Node3D" parent="Ruins"]
+position = Vector3(6.8, 0, -9.5)
+
+[node name="Column1" type="MeshInstance3D" parent="Ruins/Columns"]
+position = Vector3(-1.6, 1.6, 0)
+rotation_degrees = Vector3(0, 0, -2.088)
+scale = Vector3(1, 3.2, 1)
+material_override = SubResource("ruin")
+mesh = SubResource("column")
+
+[node name="Column2" type="MeshInstance3D" parent="Ruins/Columns"]
+position = Vector3(0.4, 0.7, 0.5)
+rotation_degrees = Vector3(0, 0, -0.066)
+scale = Vector3(1, 1.4, 1)
+material_override = SubResource("ruin")
+mesh = SubResource("column")
+
+[node name="Column3" type="MeshInstance3D" parent="Ruins/Columns"]
+position = Vector3(2.3, 1.2, -0.2)
+rotation_degrees = Vector3(0, 0, -2.765)
+scale = Vector3(1, 2.4, 1)
+material_override = SubResource("ruin")
+mesh = SubResource("column")
+
+[node name="FallenColumn" type="MeshInstance3D" parent="Ruins/Columns"]
+position = Vector3(-0.2, 0.42, 2)
+rotation_degrees = Vector3(90, 64, 0)
+scale = Vector3(1, 2.6, 1)
+material_override = SubResource("ruin")
+mesh = SubResource("column")
+
+[node name="Lake" type="Area3D" parent="." groups=["water_area"]]
+position = Vector3(6.5, 0.03, 3.5)
+monitoring = false
+
+[node name="Shape" type="CollisionShape3D" parent="Lake"]
+shape = SubResource("lake_shape")
+
+[node name="Water" type="MeshInstance3D" parent="Lake" groups=["ascii_skip"]]
+layers = 2
+mesh = SubResource("lake_mesh")
+material_override = SubResource("lake_mat")
+
+[node name="Campfire" type="Node3D" parent="."]
+position = Vector3(3.4, 0, -3.4)
+
+[node name="Log1" type="MeshInstance3D" parent="Campfire"]
+position = Vector3(0.086, 0.2, 0.203)
+rotation_degrees = Vector3(62, 202.918, 0)
+scale = Vector3(1, 0.5, 1)
+material_override = SubResource("log")
+mesh = SubResource("stick")
+
+[node name="Log2" type="MeshInstance3D" parent="Campfire"]
+position = Vector3(0.203, 0.2, -0.086)
+rotation_degrees = Vector3(62, 292.873, 0)
+scale = Vector3(1, 0.5, 1)
+material_override = SubResource("log")
+mesh = SubResource("stick")
+
+[node name="Log3" type="MeshInstance3D" parent="Campfire"]
+position = Vector3(-0.085, 0.2, -0.203)
+rotation_degrees = Vector3(62, 382.827, 0)
+scale = Vector3(1, 0.5, 1)
+material_override = SubResource("log")
+mesh = SubResource("stick")
+
+[node name="Log4" type="MeshInstance3D" parent="Campfire"]
+position = Vector3(-0.203, 0.2, 0.085)
+rotation_degrees = Vector3(62, 472.781, 0)
+scale = Vector3(1, 0.5, 1)
+material_override = SubResource("log")
+mesh = SubResource("stick")
+
+[node name="Stone1" type="MeshInstance3D" parent="Campfire"]
+position = Vector3(0, 0.08, 0.75)
+rotation_degrees = Vector3(0, 0, 0)
+scale = Vector3(0.34, 0.28, 0.3)
+material_override = SubResource("stone")
+mesh = SubResource("rock")
+
+[node name="Stone2" type="MeshInstance3D" parent="Campfire"]
+position = Vector3(0.587, 0.08, 0.466)
+rotation_degrees = Vector3(0, 50, 0)
+scale = Vector3(0.34, 0.28, 0.3)
+material_override = SubResource("stone")
+mesh = SubResource("rock")
+
+[node name="Stone3" type="MeshInstance3D" parent="Campfire"]
+position = Vector3(0.73, 0.08, -0.17)
+rotation_degrees = Vector3(0, 100, 0)
+scale = Vector3(0.34, 0.28, 0.3)
+material_override = SubResource("stone")
+mesh = SubResource("rock")
+
+[node name="Stone4" type="MeshInstance3D" parent="Campfire"]
+position = Vector3(0.321, 0.08, -0.678)
+rotation_degrees = Vector3(0, 150, 0)
+scale = Vector3(0.34, 0.28, 0.3)
+material_override = SubResource("stone")
+mesh = SubResource("rock")
+
+[node name="Stone5" type="MeshInstance3D" parent="Campfire"]
+position = Vector3(-0.332, 0.08, -0.673)
+rotation_degrees = Vector3(0, 200, 0)
+scale = Vector3(0.34, 0.28, 0.3)
+material_override = SubResource("stone")
+mesh = SubResource("rock")
+
+[node name="Stone6" type="MeshInstance3D" parent="Campfire"]
+position = Vector3(-0.733, 0.08, -0.158)
+rotation_degrees = Vector3(0, 250, 0)
+scale = Vector3(0.34, 0.28, 0.3)
+material_override = SubResource("stone")
+mesh = SubResource("rock")
+
+[node name="Stone7" type="MeshInstance3D" parent="Campfire"]
+position = Vector3(-0.58, 0.08, 0.476)
+rotation_degrees = Vector3(0, 300, 0)
+scale = Vector3(0.34, 0.28, 0.3)
+material_override = SubResource("stone")
+mesh = SubResource("rock")
+
+[node name="Light" type="OmniLight3D" parent="Campfire" groups=["ascii_light"]]
+position = Vector3(0, 0.9, 0)
+light_color = Color(1, 0.4784, 0.102, 1)
+light_energy = 2.0
+omni_range = 7.0
+
+[node name="Path" type="Path3D" parent="."]
+curve = SubResource("curve")
+
+[node name="Walker" type="PathFollow3D" parent="Path" node_paths=PackedStringArray("body", "sensor") groups=["ascii_character"]]
+rotation_mode = 1
+use_model_front = true
+script = ExtResource("1")
+body = NodePath("Body")
+sensor = NodePath("Sensor")
+
+[node name="Sensor" type="Area3D" parent="Path/Walker"]
+monitorable = false
+
+[node name="Shape" type="CollisionShape3D" parent="Path/Walker/Sensor"]
+position = Vector3(0, 0.5, 0)
+shape = SubResource("sensor_shape")
+
+[node name="Body" type="Node3D" parent="Path/Walker"]
+
+[node name="Torso" type="MeshInstance3D" parent="Path/Walker/Body"]
+position = Vector3(0, 1.15, 0)
+rotation_degrees = Vector3(0, 0, 0)
+scale = Vector3(1, 1, 1)
+material_override = SubResource("hero_body")
+mesh = SubResource("torso")
+
+[node name="Head" type="MeshInstance3D" parent="Path/Walker/Body"]
+position = Vector3(0, 1.85, 0.02)
+rotation_degrees = Vector3(0, 0, 0)
+scale = Vector3(1, 1, 1)
+material_override = SubResource("hero_body")
+mesh = SubResource("head")
+
+[node name="Shoulders" type="MeshInstance3D" parent="Path/Walker/Body"]
+position = Vector3(0, 1.5, 0)
+rotation_degrees = Vector3(0, 0, 0)
+scale = Vector3(0.86, 0.34, 0.5)
+material_override = SubResource("hero_dark")
+mesh = SubResource("ball")
+
+[node name="LegLeft" type="MeshInstance3D" parent="Path/Walker/Body"]
+position = Vector3(0.14, 0.4, 0.05)
+rotation_degrees = Vector3(8, 0, 0)
+scale = Vector3(1, 1, 1)
+material_override = SubResource("hero_dark")
+mesh = SubResource("leg")
+
+[node name="LegRight" type="MeshInstance3D" parent="Path/Walker/Body"]
+position = Vector3(-0.14, 0.4, -0.05)
+rotation_degrees = Vector3(-8, 0, 0)
+scale = Vector3(1, 1, 1)
+material_override = SubResource("hero_dark")
+mesh = SubResource("leg")
+
+[node name="Sash" type="MeshInstance3D" parent="Path/Walker/Body"]
+position = Vector3(0, 1.12, -0.3)
+rotation_degrees = Vector3(6, 0, 14)
+scale = Vector3(0.3, 1, 0.06)
+material_override = SubResource("hero_red")
+mesh = SubResource("box")
+
+[node name="Belt" type="MeshInstance3D" parent="Path/Walker/Body"]
+position = Vector3(0, 0.86, 0)
+rotation_degrees = Vector3(0, 0, 0)
+scale = Vector3(0.6, 0.12, 0.6)
+material_override = SubResource("hero_red")
+mesh = SubResource("box")
+
+[node name="Blade" type="MeshInstance3D" parent="Path/Walker/Body"]
+position = Vector3(-0.48, 0.85, 0.25)
+rotation_degrees = Vector3(62, 0, 0)
+scale = Vector3(0.07, 1.15, 0.12)
+material_override = SubResource("steel")
+mesh = SubResource("box")

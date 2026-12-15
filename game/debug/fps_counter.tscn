@@ -1,9 +1,7 @@
 [gd_scene load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://debug/fps_counter.gd" id="1"]
-
-[sub_resource type="SystemFont" id="font"]
-font_names = PackedStringArray("monospace")
+[ext_resource type="FontFile" path="res://ascii/fonts/JetBrainsMono-Bold.ttf" id="2"]
 
 [node name="FpsOverlay" type="CanvasLayer"]
 layer = 100
@@ -21,7 +19,7 @@ mouse_filter = 2
 theme_override_colors/font_color = Color(0.91, 0.94, 1, 0.75)
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 4
-theme_override_fonts/font = SubResource("font")
+theme_override_fonts/font = ExtResource("2")
 theme_override_font_sizes/font_size = 14
 horizontal_alignment = 2
 script = ExtResource("1")

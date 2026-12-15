@@ -250,7 +250,7 @@ git commit -m "feat: atlas de glifos gerado a partir de fonte OFL"
     `var zoom := 1.0` entre 0,75 e 2,0 (roda do mouse; maior = mais
     perto); sinal `zoom_changed(zoom: float)`; `var snap_to_cells := false`.
 
-- [ ] **Step 1: Escrever o teste que falha**
+- [x] **Step 1: Escrever o teste que falha**
 
 `game/tests/unit/test_ascii_style.gd`:
 
@@ -269,19 +269,19 @@ func test_cell_never_below_two_pixels():
 	assert_eq(AsciiStyle.cell_px_for(Vector2(1, 1), 1.0, 0.75), Vector2(2, 2))
 ```
 
-- [ ] **Step 2: Rodar e ver falhar**
+- [x] **Step 2: Rodar e ver falhar**
 
 Run: `tools/test.sh`
 Expected: FAIL — `AsciiStyle` não existe.
 
-- [ ] **Step 3: Implementar estilo, base de técnica, boneco e câmera**
+- [x] **Step 3: Implementar estilo, base de técnica, boneco e câmera**
 
 Como nas Interfaces. A escala de tela vem de
 `DisplayServer.screen_get_scale()`; conferir no navegador se ela reflete
 o `devicePixelRatio` (se não refletir, usar
 `get_window().content_scale_factor` e anotar no guia de estilo).
 
-- [ ] **Step 4: Montar `lab_content.tscn` (só formas simples e `StandardMaterial3D` com cor)**
+- [x] **Step 4: Montar `lab_content.tscn` (só formas simples e `StandardMaterial3D` com cor)**
 
 Chão 40×40 m escuro; 6 pedras; 2 árvores (tronco + copas); 3 pedaços
 de muro em ruína; um lago de ~8 m de diâmetro (por enquanto um plano
@@ -294,7 +294,7 @@ a grama** e **pela beira do lago**. O boneco: cápsula cinza-escura +
 uma faixa vermelho-sangue (`player`) nas costas, em `ascii_character`.
 Formas próprias, não copiadas dos vídeos.
 
-- [ ] **Step 5: Montar `lab.tscn`**
+- [x] **Step 5: Montar `lab.tscn`**
 
 Instancia o conteúdo, a câmera seguindo o boneco e as técnicas como
 filhos (por enquanto nenhuma; a tecla 0 é "3D puro"). Legenda pequena
@@ -307,12 +307,12 @@ globais da tabela de convenções; ao iniciar, o laboratório preenche
 `ascii_glyph_atlas` e `ascii_glyph_count` com a rampa do `AsciiStyle`.
 Definir `res://lab/lab.tscn` como cena principal.
 
-- [ ] **Step 6: Rodar os testes e exportar**
+- [x] **Step 6: Rodar os testes e exportar**
 
 Run: `tools/test.sh && tools/export_web.sh`
 Expected: PASS; exportação sem erro.
 
-- [ ] **Step 7: Commit**
+- [x] **Step 7: Commit**
 
 ```bash
 git add game/ascii game/lab game/project.godot game/tests/unit
