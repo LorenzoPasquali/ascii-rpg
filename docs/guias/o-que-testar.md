@@ -1,0 +1,42 @@
+# O que testar
+
+Lista única do que ainda não foi testado por quem joga. Cada fase nova
+acrescenta a sua parte aqui. Ao testar, anote ao lado o que achou e apague
+o que estiver bom.
+
+**Como abrir o jogo:** no terminal, `tools/serve_web.sh`; no Chrome,
+http://localhost:8000. Laboratório: `/?lab` ou F4.
+
+## Fase 9 — Equipamento e inventário
+
+1. **Malha na aldeia:** coifa no chão perto da primeira casa à esquerda;
+   manoplas perto da casa da direita; cota num baú no segundo andar;
+   perneiras caem do inimigo pesado do segundo andar.
+   Vista cada uma no Esc. **Observar:** o boneco muda? A esquiva fica
+   diferente com placas (mais curta)?
+2. **Placas:** peitoral no baú depois da ponte partida (arena do dragão);
+   elmo, manoplas e grevas em cima de três terraços de pedra na aldeia
+   (só pulando).
+3. **Troca rápida:** com a espada do baú como reserva, `1` troca a mão
+   direita (`2` a esquerda; no controle, ↑ e ←). **Observar:** o gesto de
+   guardar e sacar parece natural?
+4. **Aparo:** com o escudo, levantar bem na hora do golpe de um inimigo e
+   bater em seguida. **Observar:** dá para sentir a hora certa?
+5. **Tela (Esc):** três colunas, abas com Q/R ou LB/RB. **Observar:** é
+   clara? Cabe na sua tela?
+6. **Itens no chão:** o nome aparece perto, E pega. Poção de força: +25% de
+   dano por 30 s.
+
+## Fase 10 — Poderes e armas especiais
+
+1. **Agarrão** (depois de ter o braço): `F` perto de um inimigo comum; no
+   controle, LB e RB juntos. **Observar:** ele é erguido e batido no chão?
+   O gesto lê bem nas letras?
+2. **Salto esmagador** (depois do joelho): escolher na linha "poder" do Esc
+   e usar no meio de um grupo. **Observar:** o salto e o tremor da câmera
+   têm peso? Para na parede?
+3. **Lança:** atrás de uma casa, no lado esquerdo do começo da aldeia.
+   **Observar:** o alcance longo ajuda?
+4. **Montante:** do outro lado da ponte partida, na arena do dragão (precisa
+   do pulo). **Observar:** o peso e o golpe pesado (chão treme).
+5. **Contra o dragão** com cada arma: ficou fácil ou difícil demais?

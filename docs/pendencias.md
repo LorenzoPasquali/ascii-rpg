@@ -221,7 +221,7 @@ Nenhuma atrapalha o teste; ficam para quando a pessoa quiser.
 - **Dragão**: simulado, quem esquiva 7 de 10 golpes vence 56% com a roupa
   inicial, 75% com malha e 64% com placas (placas pesam na esquiva).
 
-## Fase 10: poderes e armas (esperando teste)
+## Fase 10: poderes e armas (marcada; teste pendente)
 
 - **Dano das armas novas**: subi para lança 30/32 e montante 60/65 (pesado
   110 a 150). Com os números do plano, a simulação do dragão dava 38% e 26%
