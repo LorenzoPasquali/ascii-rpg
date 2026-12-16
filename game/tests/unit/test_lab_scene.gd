@@ -43,7 +43,7 @@ func test_lab_opens_with_everything_connected():
 		return
 	var lab := _open()
 	await wait_physics_frames(5)
-	for wire in ["style", "content", "camera", "legend", "stamina_bar", "health_bar", "fade", "lock_ring", "prompt", "money", "slots", "notice", "level_panel", "dropped", "letters", "player", "enemies", "rain", "moon", "world_environment", "ascii"]:
+	for wire in ["style", "content", "camera", "legend", "stamina_bar", "health_bar", "fade", "lock_ring", "prompt", "money", "slots", "notice", "level_panel", "dropped", "letters", "player", "area", "enemies", "rain", "moon", "world_environment", "ascii"]:
 		assert_not_null(lab.get(wire), wire)
 	assert_false(lab.moon.shadow_enabled, "as letras não usam o mapa de sombra")
 	assert_true(lab.player.is_on_floor())
@@ -183,6 +183,8 @@ func test_reopening_the_lab_restores_everything():
 	wanted.drop(&"lab", Vector3(2, 0, 2))
 	wanted.earn(12)
 	wanted.rest_id = &"lab_rest"
+	wanted.area = &"lab"
+	wanted.place = &"lab_rest"
 	wanted.life = 40.0
 	wanted.counts = {&"heal_flask": 1}
 	wanted.second_hand = true

@@ -135,8 +135,12 @@ func test_only_tall_scenery_opens_to_show_the_player():
 	var hero := _mesh_with_color(Color.GRAY)
 	hero.mesh.size = Vector3(1, 3, 1)
 	hero.add_to_group("ascii_character")
-	for piece: MeshInstance3D in [tall, low, hero]:
+	var upstairs := _mesh_with_color(Color.GRAY)
+	upstairs.mesh.size = Vector3(4, 0.1, 4)
+	upstairs.add_to_group("ascii_peek")
+	for piece: MeshInstance3D in [tall, low, hero, upstairs]:
 		AsciiMaterializer.apply(piece, SCENERY, CHARACTER)
 	assert_eq(tall.material_override.shader, AsciiMaterializer.SHADER_PEEK)
+	assert_eq(upstairs.material_override.shader, AsciiMaterializer.SHADER_PEEK)
 	assert_eq(low.material_override.shader, AsciiMaterializer.SHADER)
 	assert_eq(hero.material_override.shader, AsciiMaterializer.SHADER)

@@ -1,0 +1,50 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://materials/painted.tres" id="painted"]
+[ext_resource type="ArrayMesh" path="res://world/kit/meshes/altar.res" id="mesh"]
+[ext_resource type="PackedScene" path="res://world/fx/fire.tscn" id="fire"]
+[ext_resource type="ArrayMesh" path="res://player/rig/parts/meshes/forearm_demon.res" id="forearm"]
+[ext_resource type="ArrayMesh" path="res://player/rig/parts/meshes/hand_demon.res" id="hand"]
+[ext_resource type="Script" path="res://world/kit/altar.gd" id="script"]
+
+[sub_resource type="BoxShape3D" id="s0"]
+size = Vector3(1.15, 1.3, 1)
+
+[sub_resource type="BoxShape3D" id="s1"]
+size = Vector3(1.5, 0.2, 1.3)
+
+[node name="Altar" type="Node3D" node_paths=PackedStringArray("fire", "gift")]
+script = ExtResource("script")
+fire = NodePath("Fire")
+gift = NodePath("Gift")
+
+[node name="Mesh" type="MeshInstance3D" parent="."]
+material_override = ExtResource("painted")
+mesh = ExtResource("mesh")
+
+[node name="Body" type="StaticBody3D" parent="."]
+collision_mask = 0
+
+[node name="Shape0" type="CollisionShape3D" parent="Body"]
+position = Vector3(0, 0.65, 0)
+shape = SubResource("s0")
+
+[node name="Shape1" type="CollisionShape3D" parent="Body"]
+position = Vector3(0, 0.1, 0)
+shape = SubResource("s1")
+
+[node name="Fire" parent="." instance=ExtResource("fire")]
+position = Vector3(0, 1.25, 0)
+visible = false
+
+[node name="Gift" type="Node3D" parent="." groups=["ascii_character"]]
+transform = Transform3D(0, -1, 0, 0, 0, 1, -1, 0, 0, -0.22, 1.4, 0.2)
+
+[node name="Forearm" type="MeshInstance3D" parent="Gift"]
+material_override = ExtResource("painted")
+mesh = ExtResource("forearm")
+
+[node name="Hand" type="MeshInstance3D" parent="Gift"]
+position = Vector3(0, -0.375, 0)
+material_override = ExtResource("painted")
+mesh = ExtResource("hand")

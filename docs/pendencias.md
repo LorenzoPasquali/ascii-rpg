@@ -9,13 +9,47 @@
 
 ## Para testar no navegador
 
-Para abrir o laboratório: `tools/export_web.sh`, `tools/serve_web.sh` e
-**http://localhost:8000** (recarregar com **Ctrl+Shift+R**).
+Para abrir o jogo: `tools/export_web.sh`, `tools/serve_web.sh` e
+**http://localhost:8000** (recarregar com **Ctrl+Shift+R**). O laboratório das
+fases anteriores abre com **F4**, ou em http://localhost:8000/?lab, e tem um
+progresso só dele.
 
 **Controles**: **WASD** anda; **Shift** segurado corre; **Shift** tocado
 esquiva; **Espaço** pula; o personagem olha para o **cursor do mouse**.
 **H** liga e desliga a segunda mão; **J**, o pulo; **K** troca o que está
 na mão esquerda (garra, escudo, espada).
+
+### Fase 7: HUB e caminho principal (esperando o teste)
+
+Começa no prólogo, com uma mão só. **F8** duas vezes apaga tudo e recomeça.
+
+1. Prólogo: dá para entender o caminho sem explicação? Os três inimigos são
+   fáceis demais ou de menos para quem está começando?
+2. Arena: pegar o braço do demônio (**E**) abre a grade do fundo.
+3. HUB: entregar o braço no altar certo (o único que responde). O momento de
+   recuperar o braço tem força?
+4. HUB: a donzela, os altares e as mãos de pedra passam a ideia do lugar?
+5. Aldeia: dá para se achar? Algum ponto em que o personagem some, prende, ou
+   cai do mapa? Escadas boas de subir?
+6. Atalho: no alto da aldeia, a grade à esquerda abre por dentro e leva ao HUB.
+7. O portão da muralha fica fechado: é o lugar do próximo demônio (Fase 8).
+8. Exercício do guia do editor: `docs/guias/como-montar-mapas.md`.
+
+Medido no Chrome, 1080p, sem limite de quadros, com o personagem parado: de 73
+a 81 FPS nas três áreas. Não foi medido no meio de uma luta na aldeia. Cada
+área abre em cerca de 0,1 s no computador (no navegador não foi medido).
+
+Decisões do Claude, para confirmar:
+
+- **Cenário da primeira área**: opção A, a aldeia abandonada. A pessoa pediu
+  para continuar sem escolher entre A, B e C.
+- A arena do primeiro demônio está vazia, só com o pedaço no chão: a luta é
+  da Fase 8.
+- Os altares devolvem a mão (primeiro demônio) e o pulo (segundo). Quem já
+  tinha progresso guarda moeda e níveis, mas recomeça no prólogo, sem o braço.
+- Chegar ao HUB já o torna o lugar de volta ao morrer.
+- Inimigo morto continua morto ao trocar de área; volta ao descansar ou morrer.
+- A revisão do código foi feita pelo próprio Claude, sem um segundo revisor.
 
 ### Polimento do boneco (aprovado; ajustes finos quando quiser)
 

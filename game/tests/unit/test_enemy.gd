@@ -66,6 +66,15 @@ func test_walks_around_a_rock_to_reach_the_player():
 	assert_true(await _until(func() -> bool: return enemy.global_position.distance_to(player.global_position) < 2.0))
 
 
+func test_follows_him_around_a_long_wall():
+	_player(Vector3(0, 0, 5))
+	var enemy := _enemy("lost_2", Vector3.ZERO)
+	# Vê por cima da mureta, mas tem de dar a volta: em linha reta não chega.
+	_solid(Vector3(0, 0.35, 2.5), Vector3(12, 0.7, 0.6))
+	AreaPaths.build(world)
+	assert_true(await _until(func() -> bool: return enemy.global_position.distance_to(player.global_position) < 2.2, 12.0))
+
+
 func test_a_wall_hides_the_player():
 	_player(Vector3(0, 0, 5))
 	var enemy := _enemy("lost_1", Vector3.ZERO)

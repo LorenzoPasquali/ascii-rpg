@@ -9,7 +9,8 @@ extends Node3D
 
 func _process(_delta: float) -> void:
 	if target != null:
-		global_position = Vector3(target.global_position.x, 0.0, target.global_position.z)
+		# Na altura do chão onde ele pisa; o pulo não leva a chuva junto.
+		global_position = target.call("camera_point") if target.has_method("camera_point") else target.global_position
 
 
 func set_enabled(on: bool) -> void:

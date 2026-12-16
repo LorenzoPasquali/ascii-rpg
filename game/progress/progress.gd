@@ -20,6 +20,17 @@ var dropped_at := Vector3.ZERO
 var dropped_area := &""
 ## Atributo -> pontos (ver `LevelRules`).
 var attributes := LevelRules.starting()
+## Onde ele está, e em que ponto da área reaparece ao reabrir o jogo (uma
+## entrada ou um descanso). Área vazia: jogo novo, ou arquivo antigo.
+var area := &""
+var place := &""
+## Área do último descanso (`rest_id`).
+var rest_area := &""
+## Atalhos e grades que não fecham mais.
+var opened: Array[StringName] = []
+## Pedaços de demônio no bolso, e os já entregues.
+var pieces: Array[StringName] = []
+var altars: Array[StringName] = []
 
 
 func earn(amount: int) -> void:
@@ -54,6 +65,37 @@ func recover() -> int:
 	return amount
 
 
+func open(id: StringName) -> void:
+	if not is_opened(id):
+		opened.append(id)
+		changed.emit()
+
+
+func is_opened(id: StringName) -> bool:
+	return id in opened
+
+
+func take_piece(demon: StringName) -> void:
+	if not has_had_piece(demon):
+		pieces.append(demon)
+		changed.emit()
+
+
+## No bolso ou já entregue: este demônio não tem mais nada a dar.
+func has_had_piece(demon: StringName) -> bool:
+	return demon in pieces or demon in altars
+
+
+## Deixa o pedaço no altar. Falso se não o tinha: nada mudou.
+func offer(demon: StringName) -> bool:
+	if demon not in pieces:
+		return false
+	pieces.erase(demon)
+	altars.append(demon)
+	changed.emit()
+	return true
+
+
 func to_dict() -> Dictionary:
 	var plain_counts := {}
 	for id: StringName in counts:
@@ -72,6 +114,12 @@ func to_dict() -> Dictionary:
 		"dropped_money": dropped_money,
 		"dropped_at": [dropped_at.x, dropped_at.y, dropped_at.z],
 		"dropped_area": String(dropped_area),
+		"area": String(area),
+		"place": String(place),
+		"rest_area": String(rest_area),
+		"opened": opened.map(func(id: StringName) -> String: return String(id)),
+		"pieces": pieces.map(func(id: StringName) -> String: return String(id)),
+		"altars": altars.map(func(id: StringName) -> String: return String(id)),
 	}
 
 
@@ -93,6 +141,12 @@ static func from_dict(data: Dictionary) -> Progress:
 	made.second_hand = data.get("second_hand") is bool and data["second_hand"]
 	made.jump = data.get("jump") is bool and data["jump"]
 	made.dropped_area = _name(data.get("dropped_area"))
+	made.area = _name(data.get("area"))
+	made.place = _name(data.get("place"))
+	made.rest_area = _name(data.get("rest_area"))
+	made.opened = _names(data.get("opened"))
+	made.pieces = _names(data.get("pieces"))
+	made.altars = _names(data.get("altars"))
 	var at: Variant = data.get("dropped_at")
 	if at is Array and at.size() == 3 and at.all(_is_number):
 		made.dropped_at = Vector3(at[0], at[1], at[2])
@@ -114,3 +168,12 @@ static func _count(value: Variant) -> int:
 
 static func _name(value: Variant) -> StringName:
 	return StringName(value) if value is String else &""
+
+
+static func _names(value: Variant) -> Array[StringName]:
+	var made: Array[StringName] = []
+	if value is Array:
+		for entry: Variant in value:
+			if entry is String and entry != "" and StringName(entry) not in made:
+				made.append(StringName(entry))
+	return made

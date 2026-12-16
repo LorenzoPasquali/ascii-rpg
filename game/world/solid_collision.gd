@@ -6,6 +6,9 @@ const GROUP := "solid"
 const BODIES := "SolidBodies"
 const WORLD_LAYER := 0b0001
 
+## Malha -> pontos do contorno: calcular é caro, e as peças se repetem.
+static var _outlines := {}
+
 
 ## Cria um corpo convexo por peça e devolve quantas ganharam. `root` não
 ## pode ter escala: a física não aceita corpos esticados, então o tamanho
@@ -36,7 +39,7 @@ static func _shape_for(piece: MeshInstance3D, root: Node3D) -> CollisionShape3D:
 	var to_root := root.global_transform.affine_inverse() * piece.global_transform
 	var center := to_root.origin
 	var points := PackedVector3Array()
-	for p in piece.mesh.create_convex_shape(true, true).points:
+	for p in _outline(piece.mesh):
 		points.append(to_root * p - center)
 	var shape := ConvexPolygonShape3D.new()
 	shape.points = points
@@ -44,3 +47,9 @@ static func _shape_for(piece: MeshInstance3D, root: Node3D) -> CollisionShape3D:
 	holder.shape = shape
 	holder.position = center
 	return holder
+
+
+static func _outline(mesh: Mesh) -> PackedVector3Array:
+	if not _outlines.has(mesh):
+		_outlines[mesh] = (mesh.create_convex_shape(true, true) as ConvexPolygonShape3D).points
+	return _outlines[mesh]

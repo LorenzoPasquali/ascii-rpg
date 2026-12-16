@@ -93,7 +93,8 @@ build/                    saída da exportação (fora do git)
 |---|---|
 | Rodar os testes automáticos | `tools/test.sh` |
 | Exportar para a web | `tools/export_web.sh` → `build/web/index.html` |
-| Servir para jogar no navegador | `tools/serve_web.sh` → abrir http://localhost:8000 |
+| Servir para jogar no navegador | `tools/serve_web.sh` → abrir http://localhost:8000 (laboratório: `/?lab` ou F4) |
+| Montar mapas no editor | `docs/guias/como-montar-mapas.md` |
 
 O caminho do executável da Godot fica em `tools/godot-path.local` (uma
 linha, fora do git). No Windows, os scripts rodam no Git Bash que o

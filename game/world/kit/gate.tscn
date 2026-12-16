@@ -1,0 +1,24 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://materials/painted.tres" id="painted"]
+[ext_resource type="ArrayMesh" path="res://world/kit/meshes/gate_bars.res" id="mesh"]
+[ext_resource type="Script" path="res://world/kit/gate.gd" id="script"]
+
+[sub_resource type="BoxShape3D" id="s0"]
+size = Vector3(2, 2.8, 0.3)
+
+[node name="Gate" type="Node3D" node_paths=PackedStringArray("bars", "body")]
+script = ExtResource("script")
+bars = NodePath("Mesh")
+body = NodePath("Body")
+
+[node name="Mesh" type="MeshInstance3D" parent="."]
+material_override = ExtResource("painted")
+mesh = ExtResource("mesh")
+
+[node name="Body" type="StaticBody3D" parent="."]
+collision_mask = 0
+
+[node name="Shape0" type="CollisionShape3D" parent="Body"]
+position = Vector3(0, 1.4, 0)
+shape = SubResource("s0")

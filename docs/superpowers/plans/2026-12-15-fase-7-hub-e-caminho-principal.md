@@ -121,12 +121,12 @@ docs/guias/como-montar-mapas.md passo a passo para a pessoa
   `open(id: StringName)`, `is_opened(id) -> bool`, `take_piece(id)`,
   `offer(id) -> bool` (tira do bolso, acende o altar; falso se não tinha).
 
-- [ ] **Step 1: Escrever os testes**: `test_old_files_keep_money_and_start_without_area`,
+- [x] **Step 1: Escrever os testes**: `test_old_files_keep_money_and_start_without_area`,
   `test_opening_twice_counts_once`, `test_offering_moves_the_piece_to_the_altar`,
   `test_offering_without_the_piece_changes_nothing`, `test_strange_lists_become_empty`.
-- [ ] **Step 2: Rodar `tools/test.sh`.** Expected: falha.
-- [ ] **Step 3: Implementar.** O altar `boss_0` aceso liga `second_hand`.
-- [ ] **Step 4: Rodar `tools/test.sh`.** Expected: passa.
+- [x] **Step 2: Rodar `tools/test.sh`.** Expected: falha.
+- [x] **Step 3: Implementar.** O altar `boss_0` aceso liga `second_hand`.
+- [x] **Step 4: Rodar `tools/test.sh`.** Expected: passa.
 
 ### Task 2: O mundo que troca de área
 
@@ -144,14 +144,14 @@ docs/guias/como-montar-mapas.md passo a passo para a pessoa
   `entrance(id) -> Entrance`, `rest_point(id) -> RestPoint`, `problems() -> PackedStringArray`.
 - Produces: `AreaExit` com `target_area`, `target_entrance`.
 
-- [ ] **Step 1: Escrever os testes**: `test_dying_returns_to_the_rest_in_another_area`,
+- [x] **Step 1: Escrever os testes**: `test_dying_returns_to_the_rest_in_another_area`,
   `test_dropped_money_waits_in_its_area`, `test_two_exits_at_once_change_once`,
   `test_unknown_area_goes_to_the_prologue`, `test_player_keeps_life_and_belt_between_areas`,
   `test_resting_brings_enemies_back_everywhere`, `test_lab_uses_its_own_file`.
-- [ ] **Step 2: Rodar `tools/test.sh`.** Expected: falha.
-- [ ] **Step 3: Implementar.** Mover de `lab.gd` para `world.gd` sem mudar o
+- [x] **Step 2: Rodar `tools/test.sh`.** Expected: falha.
+- [x] **Step 3: Implementar.** Mover de `lab.gd` para `world.gd` sem mudar o
   comportamento; os testes atuais do ciclo souls têm de continuar passando.
-- [ ] **Step 4: Rodar `tools/test.sh`.** Expected: passa.
+- [x] **Step 4: Rodar `tools/test.sh`.** Expected: passa.
 
 ### Task 3: O kit de peças
 
@@ -166,13 +166,13 @@ docs/guias/como-montar-mapas.md passo a passo para a pessoa
 - Produces: `EnemySpot` (`type: EnemyType`, `group: StringName`, filhos `Marker3D`
   são a ronda); `ShortcutGate` (`id`, abre só do lado de `+Z`, com `prompt()`).
 
-- [ ] **Step 1: Escrever os testes**: `test_every_piece_fits_the_2_m_grid`,
+- [x] **Step 1: Escrever os testes**: `test_every_piece_fits_the_2_m_grid`,
   `test_every_piece_is_solid_and_becomes_letters`, `test_stairs_can_be_climbed_without_jumping`,
   `test_the_gate_opens_only_from_inside`, `test_an_open_gate_stays_open`,
   `test_spots_spawn_their_enemy_and_patrol`, `test_area_names_the_broken_piece`.
-- [ ] **Step 2: Rodar `tools/test.sh`.** Expected: falha.
-- [ ] **Step 3: Implementar** e fotografar cada peça, comparando com o vídeo master.
-- [ ] **Step 4: Rodar `tools/test.sh`.** Expected: passa.
+- [x] **Step 2: Rodar `tools/test.sh`.** Expected: falha.
+- [x] **Step 3: Implementar** e fotografar cada peça, comparando com o vídeo master.
+- [x] **Step 4: Rodar `tools/test.sh`.** Expected: passa.
 
 ### Task 4: Ver o personagem atrás da parede
 
@@ -184,11 +184,11 @@ docs/guias/como-montar-mapas.md passo a passo para a pessoa
 - Produces: uniforme global `ascii_see_through` (posição do peito e raio);
   `GameCamera.is_covered() -> bool`.
 
-- [ ] **Step 1: Escrever os testes**: `test_covered_behind_a_wall`,
+- [x] **Step 1: Escrever os testes**: `test_covered_behind_a_wall`,
   `test_not_covered_in_the_open`, `test_the_player_is_never_erased`.
-- [ ] **Step 2: Rodar `tools/test.sh`.** Expected: falha.
-- [ ] **Step 3: Implementar**, com a janela abrindo e fechando aos poucos.
-- [ ] **Step 4: Fotografar no Chrome** atrás de um muro, em quatro ângulos da
+- [x] **Step 2: Rodar `tools/test.sh`.** Expected: falha.
+- [x] **Step 3: Implementar**, com a janela abrindo e fechando aos poucos.
+- [x] **Step 4: Fotografar no Chrome** atrás de um muro, em quatro ângulos da
   câmera. Expected: o personagem aparece em todos, sem piscar.
 
 ### Task 5: Inimigos que acham o caminho
@@ -201,12 +201,12 @@ docs/guias/como-montar-mapas.md passo a passo para a pessoa
 **Interfaces:**
 - Produces: `AreaPaths.build(area: Area)`, `AreaPaths.next_step(from: Vector3, to: Vector3) -> Vector3`.
 
-- [ ] **Step 1: Escrever os testes**: `test_goes_around_a_long_wall`,
+- [x] **Step 1: Escrever os testes**: `test_goes_around_a_long_wall`,
   `test_climbs_the_stairs`, `test_gives_up_when_there_is_no_way`,
   `test_an_opened_gate_becomes_a_way`.
-- [ ] **Step 2: Rodar `tools/test.sh`.** Expected: falha.
-- [ ] **Step 3: Implementar** e medir o tempo da malha no Chrome. Expected: < 0,5 s.
-- [ ] **Step 4: Rodar `tools/test.sh`.** Expected: passa.
+- [x] **Step 2: Rodar `tools/test.sh`.** Expected: falha.
+- [x] **Step 3: Implementar** e medir o tempo da malha no Chrome. Expected: < 0,5 s.
+- [x] **Step 4: Rodar `tools/test.sh`.** Expected: passa.
 
 ### Task 6: O prólogo e o HUB
 
@@ -219,14 +219,14 @@ docs/guias/como-montar-mapas.md passo a passo para a pessoa
 - Consumes: Tasks 1 a 5.
 - Produces: `Altar` (`demon: StringName`, `signal offered`), `DemonPiece` (`demon`).
 
-- [ ] **Step 1: Escrever os testes**: `test_the_piece_lights_the_altar_and_returns_the_arm`,
+- [x] **Step 1: Escrever os testes**: `test_the_piece_lights_the_altar_and_returns_the_arm`,
   `test_the_altar_without_a_piece_only_shows_itself`, `test_a_taken_piece_does_not_come_back`,
   `test_prologue_leads_to_the_hub`, `test_no_enemies_in_the_hub`,
   `test_every_area_has_no_problems`.
-- [ ] **Step 2: Rodar `tools/test.sh`.** Expected: falha.
-- [ ] **Step 3: Implementar.** O braço cresce na cena: letras saem do altar para o
+- [x] **Step 2: Rodar `tools/test.sh`.** Expected: falha.
+- [x] **Step 3: Implementar.** O braço cresce na cena: letras saem do altar para o
   ombro, e a parte troca no clarão.
-- [ ] **Step 4: Rodar `tools/test.sh` e jogar no Chrome** do começo até o braço
+- [x] **Step 4: Rodar `tools/test.sh` e jogar no Chrome** do começo até o braço
   voltar. Expected: passa; sem erro no console.
 
 ### Task 7: A primeira área
@@ -235,11 +235,11 @@ docs/guias/como-montar-mapas.md passo a passo para a pessoa
 - Create: `game/world/areas/main_1.tscn`, peças do cenário escolhido
 - Test: `test_areas.gd`
 
-- [ ] **Step 1: Escrever os testes**: `test_main_1_can_be_crossed_without_jumping`
+- [x] **Step 1: Escrever os testes**: `test_main_1_can_be_crossed_without_jumping`
   (há caminho da entrada ao portão do fim), `test_the_shortcut_joins_the_hub`,
   `test_enemy_groups_have_at_most_three`.
-- [ ] **Step 2: Montar a área** com as peças do kit e fotografar cada trecho.
-- [ ] **Step 3: Rodar `tools/test.sh` e atravessar a área no Chrome**, abrindo o
+- [x] **Step 2: Montar a área** com as peças do kit e fotografar cada trecho.
+- [x] **Step 3: Rodar `tools/test.sh` e atravessar a área no Chrome**, abrindo o
   atalho. Expected: passa; acima de 60 FPS no trecho mais cheio, com chuva.
 
 ### Task 8: O passo a passo do editor
@@ -248,12 +248,12 @@ docs/guias/como-montar-mapas.md passo a passo para a pessoa
 - Create: `docs/guias/como-montar-mapas.md`
 - Modify: `game/world/areas/area.gd` (avisos também no editor)
 
-- [ ] **Step 1: Escrever o guia** para quem nunca abriu a Godot: abrir o projeto,
+- [x] **Step 1: Escrever o guia** para quem nunca abriu a Godot: abrir o projeto,
   abrir uma área, andar pela vista 3D, arrastar uma peça, encaixar na grade,
   girar, copiar, pôr um inimigo, testar com uma tecla, salvar e desfazer. Termina
   com um exercício: mover uma pedra e pôr um inimigo no laboratório.
-- [ ] **Step 2: Conferir cada passo** pelos nomes reais dos menus da Godot 4.8.
-- [ ] **Step 3: Testar os avisos**: saída sem destino e id repetido aparecem em
+- [x] **Step 2: Conferir cada passo** pelos nomes reais dos menus da Godot 4.8.
+- [x] **Step 3: Testar os avisos**: saída sem destino e id repetido aparecem em
   português, com o nome da peça.
 
 ### Task 9: Revisão, medição e entrega
@@ -261,13 +261,13 @@ docs/guias/como-montar-mapas.md passo a passo para a pessoa
 **Files:**
 - Modify: `docs/estilo/guia-de-estilo.md`, `docs/pendencias.md`, roteiro, `CLAUDE.md` (comandos)
 
-- [ ] **Step 1: Medir FPS no Chrome** em cada área, parado e lutando. Expected: acima de 60.
-- [ ] **Step 2: Conferir no Chrome**: recarregar em cada área, morrer longe do
+- [x] **Step 1: Medir FPS no Chrome** em cada área, parado e lutando. Expected: acima de 60.
+- [x] **Step 2: Conferir no Chrome**: recarregar em cada área, morrer longe do
   descanso e buscar a moeda, abrir o atalho e recarregar.
-- [ ] **Step 3: Revisar** contra o Review Focus e corrigir, com teste antes.
-- [ ] **Step 4: Atualizar os documentos** e a lista do que a pessoa testa.
-- [ ] **Step 5: Rodar `tools/test.sh` e `tools/export_web.sh`.** Expected: passa.
-- [ ] **Step 6: Commit único da fase** (`feat: hub e caminho principal`), push, e
+- [x] **Step 3: Revisar** contra o Review Focus e corrigir, com teste antes.
+- [x] **Step 4: Atualizar os documentos** e a lista do que a pessoa testa.
+- [x] **Step 5: Rodar `tools/test.sh` e `tools/export_web.sh`.** Expected: passa.
+- [x] **Step 6: Commit único da fase** (`feat: hub e caminho principal`), push, e
   pedir à pessoa que jogue e faça o exercício do guia.
 
 ## Fora desta fase

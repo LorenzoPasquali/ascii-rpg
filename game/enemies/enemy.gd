@@ -18,6 +18,12 @@ const STUCK_S := 3.0
 const APPROACH_S := 3.0
 const ARRIVED_M := 0.4
 const TURN_IN_WINDUP := 0.6
+## De quanto em quanto tempo o caminho é refeito.
+const PATH_EVERY_S := 0.25
+## Mais alto ou mais baixo que isto, o jogador está em outro andar.
+const FLOOR_M := 1.4
+## Subida mais suave que isto não é parede.
+const WALKABLE_Y := 0.7
 
 @export var data: EnemyData
 ## Voltas da patrulha, a partir do posto. Vazia: fica parado.
@@ -33,6 +39,8 @@ var facing := Vector3.BACK
 ## Dividida pelo grupo; sozinho, ele tem a própria.
 var turns := AttackTurns.new()
 var owns_turns := true
+## Nome do posto, para o mundo lembrar quem já caiu.
+var post := &""
 
 var _rng := RandomNumberGenerator.new()
 var _senses := EnemySenses.new()
@@ -48,6 +56,9 @@ var _pause := 0.0
 var _circle_side := 1.0
 var _stuck := 0.0
 var _stuck_from := Vector3.ZERO
+var _path_wait := 0.0
+var _path_goal := Vector3.INF
+var _path_step := Vector3.ZERO
 
 
 func _ready() -> void:
@@ -75,6 +86,10 @@ func _physics_process(delta: float) -> void:
 		turns.tick(delta)
 	_perceive()
 	var distance := _to_player().length() if _player != null else INF
+	if _player != null and absf(_player.global_position.y - global_position.y) > FLOOR_M:
+		# Em outro andar não adianta bater: continua no caminho até ele.
+		distance = maxf(distance, EnemyBrain.ASK_M + 0.1)
+	_path_wait -= delta
 	brain.step(_sees, distance, _flat(_home - global_position).length(), _ask_turn(distance, delta), delta)
 	if brain.state == EnemyBrain.State.DEAD and brain.progress >= 1.0:
 		gone.emit()
@@ -161,8 +176,8 @@ func _way(delta: float) -> Vector3:
 	var wanted := Vector3.ZERO
 	match brain.state:
 		EnemyBrain.State.PATROL: wanted = _patrol(delta)
-		EnemyBrain.State.RETURN: wanted = _flat(_home - global_position)
-		EnemyBrain.State.CHASE: wanted = _to_player()
+		EnemyBrain.State.RETURN: wanted = _along(_home)
+		EnemyBrain.State.CHASE: wanted = _along(_player.global_position) if _player != null else Vector3.ZERO
 		EnemyBrain.State.CIRCLE:
 			var to := _to_player()
 			var out := clampf(EnemyBrain.CIRCLE_M - to.length(), -1.0, 1.0)
@@ -177,12 +192,22 @@ func _way(delta: float) -> Vector3:
 	return Steering.direction(wanted, _blocked(wanted, WHISKER_ANGLE), ahead, _blocked(wanted, -WHISKER_ANGLE), _neighbours())
 
 
+## Rumo até `goal` pelo caminho da área, dando a volta nas paredes.
+func _along(goal: Vector3) -> Vector3:
+	if _path_wait <= 0.0 or _path_goal.distance_to(goal) > 2.0:
+		_path_wait = PATH_EVERY_S
+		_path_goal = goal
+		_path_step = AreaPaths.next_step(get_world_3d().navigation_map, global_position, goal)
+	# Caminho livre: mira onde ele está agora, e não onde estava.
+	return _flat((goal if _path_step.is_equal_approx(_path_goal) else _path_step) - global_position)
+
+
 func _patrol(delta: float) -> Vector3:
 	if patrol_points.is_empty():
 		return Vector3.ZERO
 	var to := _flat(_home + patrol_points[_point] - global_position)
 	if to.length() > ARRIVED_M:
-		return to if _pause <= 0.0 else Vector3.ZERO
+		return _along(_home + patrol_points[_point]) if _pause <= 0.0 else Vector3.ZERO
 	if _pause <= 0.0:
 		_pause = _rng.randf_range(1.5, 3.0)
 	_pause -= delta
@@ -243,7 +268,9 @@ func _on_died() -> void:
 
 func _blocked(way: Vector3, angle: float) -> bool:
 	var from := global_position + Vector3.UP * 0.45
-	return not _clear(from, from + way.rotated(Vector3.UP, angle) * (WHISKER_M + data.radius_m))
+	var hit := get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(
+			from, from + way.rotated(Vector3.UP, angle) * (WHISKER_M + data.radius_m), WORLD_MASK))
+	return not hit.is_empty() and hit.normal.y < WALKABLE_Y
 
 
 func _clear(from: Vector3, to: Vector3) -> bool:

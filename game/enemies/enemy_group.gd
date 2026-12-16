@@ -7,9 +7,20 @@ signal spawned(enemy: Enemy)
 ## No instante da morte, antes de o corpo sumir.
 signal killed(enemy: Enemy)
 
-## Tipos e postos, na mesma ordem.
-var scenes: Array[PackedScene] = []
-var posts: PackedVector3Array = []
+const ROUND := [Vector3.ZERO, Vector3(1.8, 0, 0.6), Vector3(0.4, 0, -1.8)]
+
+
+## Um lugar no bando.
+class Post:
+	var scene: PackedScene
+	var at: Vector3
+	var route: PackedVector3Array
+	## Para onde olha; NAN = qualquer lado.
+	var yaw := NAN
+	var key := &""
+
+
+var posts: Array[Post] = []
 
 var _turns := AttackTurns.new()
 var _alive: Array[Enemy] = []
@@ -20,24 +31,43 @@ func _physics_process(delta: float) -> void:
 
 
 ## Troca o bando. Lista vazia: ninguém.
-func set_members(p_scenes: Array[PackedScene], p_posts: PackedVector3Array) -> void:
-	scenes = p_scenes
-	posts = p_posts
+func set_members(scenes: Array[PackedScene], places: PackedVector3Array) -> void:
+	posts.clear()
+	for i in scenes.size():
+		var post := Post.new()
+		post.scene = scenes[i]
+		post.at = places[i]
+		post.route = PackedVector3Array(ROUND)
+		posts.append(post)
 	reset()
 
 
-## Todos de volta, inteiros, nos postos.
-func reset() -> void:
+## Junta ao bando quem guarda este posto. Só aparece no próximo `reset`.
+func add_spot(spot: EnemySpot, key: StringName) -> void:
+	var post := Post.new()
+	post.scene = spot.scene()
+	post.at = to_local(spot.global_position)
+	post.route = spot.route()
+	post.yaw = spot.global_rotation.y
+	post.key = key
+	posts.append(post)
+
+
+## Todos de volta, inteiros, nos postos; menos os de `without`.
+func reset(without: Array[StringName] = []) -> void:
 	for enemy in _alive:
 		if is_instance_valid(enemy):
 			enemy.queue_free()
 	_alive.clear()
 	_turns = AttackTurns.new()
-	for i in scenes.size():
-		var enemy: Enemy = scenes[i].instantiate()
-		enemy.position = posts[i]
-		enemy.rotation.y = randf() * TAU
-		enemy.patrol_points = PackedVector3Array([Vector3.ZERO, Vector3(1.8, 0, 0.6), Vector3(0.4, 0, -1.8)])
+	for post in posts:
+		if post.key != &"" and post.key in without:
+			continue
+		var enemy: Enemy = post.scene.instantiate()
+		enemy.position = post.at
+		enemy.rotation.y = randf() * TAU if is_nan(post.yaw) else post.yaw
+		enemy.patrol_points = post.route
+		enemy.post = post.key
 		enemy.turns = _turns
 		enemy.owns_turns = false
 		enemy.gone.connect(_on_gone.bind(enemy))

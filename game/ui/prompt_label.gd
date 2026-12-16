@@ -23,7 +23,9 @@ func show_target(target: Node3D) -> void:
 
 func _refresh() -> void:
 	visible = is_instance_valid(_target)
-	if visible:
+	if visible and _target.has_method("locked") and _target.locked():
+		text = _target.prompt()
+	elif visible:
 		var controls := get_node_or_null("/root/Controls")
 		var key: String = controls.action_label(&"interact", "E") if controls != null else "E"
 		text = "[%s] %s" % [key, _target.prompt()]

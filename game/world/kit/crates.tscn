@@ -1,0 +1,27 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://materials/painted.tres" id="painted"]
+[ext_resource type="ArrayMesh" path="res://world/kit/meshes/crates.res" id="mesh"]
+
+[sub_resource type="BoxShape3D" id="s0"]
+size = Vector3(0.9, 1.1, 0.9)
+
+[sub_resource type="BoxShape3D" id="s1"]
+size = Vector3(0.66, 0.6, 0.66)
+
+[node name="Crates" type="Node3D"]
+
+[node name="Mesh" type="MeshInstance3D" parent="."]
+material_override = ExtResource("painted")
+mesh = ExtResource("mesh")
+
+[node name="Body" type="StaticBody3D" parent="."]
+collision_mask = 0
+
+[node name="Shape0" type="CollisionShape3D" parent="Body"]
+position = Vector3(-0.35, 0.55, 0)
+shape = SubResource("s0")
+
+[node name="Shape1" type="CollisionShape3D" parent="Body"]
+position = Vector3(0.55, 0.3, 0.15)
+shape = SubResource("s1")

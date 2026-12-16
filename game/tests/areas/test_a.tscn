@@ -1,0 +1,53 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://world/areas/game_area.gd" id="area"]
+[ext_resource type="Script" path="res://world/kit/entrance.gd" id="entrance"]
+[ext_resource type="Script" path="res://world/kit/enemy_spot.gd" id="spot"]
+[ext_resource type="Script" path="res://world/kit/area_exit.gd" id="exit"]
+[ext_resource type="PackedScene" path="res://world/interact/rest_point.tscn" id="rest"]
+
+[sub_resource type="BoxShape3D" id="floor"]
+size = Vector3(40, 1, 40)
+
+[sub_resource type="BoxShape3D" id="door"]
+size = Vector3(2, 2, 1)
+
+[node name="Test" type="Node3D"]
+script = ExtResource("area")
+id = &"test_a"
+rain = false
+
+[node name="Floor" type="StaticBody3D" parent="."]
+
+[node name="Shape" type="CollisionShape3D" parent="Floor"]
+position = Vector3(0, -0.5, 0)
+shape = SubResource("floor")
+
+[node name="Start" type="Marker3D" parent="."]
+position = Vector3(1, 0, 8)
+script = ExtResource("entrance")
+id = &"start"
+
+[node name="Back" type="Marker3D" parent="."]
+position = Vector3(5, 0, -5)
+script = ExtResource("entrance")
+id = &"back"
+
+[node name="Rest" parent="." instance=ExtResource("rest")]
+position = Vector3(-8, 0, 8)
+id = &"rest_a"
+
+[node name="Spot" type="Marker3D" parent="."]
+position = Vector3(-14, 0, -14)
+script = ExtResource("spot")
+
+[node name="Exit" type="Area3D" parent="."]
+position = Vector3(10, 1, -10)
+collision_layer = 0
+collision_mask = 2
+script = ExtResource("exit")
+target_area = &"test_b"
+target_entrance = &"back"
+
+[node name="Shape" type="CollisionShape3D" parent="Exit"]
+shape = SubResource("door")

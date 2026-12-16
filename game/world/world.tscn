@@ -1,0 +1,85 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://world/world.gd" id="1"]
+[ext_resource type="Script" path="res://camera/game_camera.gd" id="3"]
+[ext_resource type="Resource" path="res://ascii/ascii_style.tres" id="4"]
+[ext_resource type="Script" path="res://ascii/object/ascii_object_technique.gd" id="7"]
+[ext_resource type="Script" path="res://ascii/object/ascii_lighting.gd" id="8"]
+[ext_resource type="PackedScene" path="res://ui/hud.tscn" id="9"]
+[ext_resource type="PackedScene" path="res://world/fx/lock_ring.tscn" id="10"]
+[ext_resource type="PackedScene" path="res://world/fx/money_letters.tscn" id="11"]
+[ext_resource type="PackedScene" path="res://player/player.tscn" id="player"]
+[ext_resource type="PackedScene" path="res://world/interact/dropped_money.tscn" id="dropped"]
+[ext_resource type="PackedScene" path="res://world/weather/rain.tscn" id="rain"]
+
+[sub_resource type="Environment" id="env"]
+background_mode = 1
+background_color = Color(0.01961, 0.02745, 0.04314, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.06275, 0.08627, 0.1098, 1)
+ambient_light_energy = 2.0
+
+[node name="World" type="Node3D" node_paths=PackedStringArray("content", "stage", "camera", "stamina_bar", "health_bar", "fade", "lock_ring", "prompt", "money", "slots", "notice", "level_panel", "dropped", "letters", "player", "rain", "moon", "world_environment", "ascii")]
+script = ExtResource("1")
+style = ExtResource("4")
+content = NodePath("Content")
+stage = NodePath("Content/Stage")
+camera = NodePath("Camera")
+stamina_bar = NodePath("Hud/Stamina")
+health_bar = NodePath("Hud/Health")
+fade = NodePath("Hud/Fade")
+lock_ring = NodePath("LockRing")
+prompt = NodePath("Hud/Prompt")
+money = NodePath("Hud/Money")
+slots = [NodePath("Hud/SlotC"), NodePath("Hud/SlotV")]
+notice = NodePath("Hud/Notice")
+level_panel = NodePath("Hud/LevelPanel")
+dropped = NodePath("Content/DroppedMoney")
+letters = NodePath("MoneyLetters")
+player = NodePath("Content/Player")
+rain = NodePath("Content/Rain")
+moon = NodePath("Content/Moon")
+world_environment = NodePath("Content/WorldEnvironment")
+ascii = NodePath("Ascii")
+
+[node name="Content" type="Node3D" parent="."]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="Content"]
+environment = SubResource("env")
+
+[node name="Moon" type="DirectionalLight3D" parent="Content" groups=["ascii_moon"]]
+rotation_degrees = Vector3(-48, -28, 0)
+light_color = Color(0.5608, 0.6392, 0.7216, 1)
+light_energy = 1.0
+shadow_enabled = true
+directional_shadow_mode = 0
+directional_shadow_max_distance = 40.0
+
+[node name="Stage" type="Node3D" parent="Content"]
+
+[node name="DroppedMoney" parent="Content" instance=ExtResource("dropped")]
+
+[node name="Player" parent="Content" instance=ExtResource("player")]
+
+[node name="Rain" parent="Content" node_paths=PackedStringArray("target") instance=ExtResource("rain")]
+visible = false
+target = NodePath("../Player")
+
+[node name="Camera" type="Camera3D" parent="." node_paths=PackedStringArray("target")]
+current = true
+script = ExtResource("3")
+target = NodePath("../Content/Player")
+
+[node name="Lighting" type="Node" parent="." node_paths=PackedStringArray("environment")]
+script = ExtResource("8")
+environment = NodePath("../Content/WorldEnvironment")
+
+[node name="Ascii" type="Node" parent="."]
+script = ExtResource("7")
+
+[node name="Hud" parent="." instance=ExtResource("9")]
+
+[node name="LockRing" parent="." instance=ExtResource("10")]
+
+[node name="MoneyLetters" parent="." node_paths=PackedStringArray("target") instance=ExtResource("11")]
+target = NodePath("../Content/Player")

@@ -4,6 +4,10 @@
 #include "res://ascii/ascii_common.gdshaderinc"
 #include "res://ascii/ascii_lighting.gdshaderinc"
 #include "res://ascii/player_shadow.gdshaderinc"
+#ifdef PEEK
+global uniform vec3 player_position;
+#include "res://ascii/peek.gdshaderinc"
+#endif
 
 // Camada 3 (`reflection_only`): só a câmera do reflexo da água a enxerga.
 const uint LAYER_REFLECTION = 4u;
@@ -19,11 +23,6 @@ uniform bool use_vertex_color = false;
 // 1 = personagem: contorno iluminado e cor também entre os traços, para a
 // silhueta não se perder no escuro.
 uniform float character = 0.0;
-#ifdef PEEK
-// Some o que fica entre a câmera e o jogador, num buraco deste raio.
-uniform float peek_m = 1.5;
-global uniform vec3 player_position;
-#endif
 uniform float sway_m = 0.05;
 uniform vec2 cell_px = vec2(8.0, 12.0);
 
@@ -54,34 +53,13 @@ void vertex() {
 	paint = use_vertex_color ? pow(COLOR.rgb, vec3(2.2)) : vec3(1.0);
 }
 
-#ifdef PEEK
-// Letras que tampam o jogador somem; na beira do buraco, só parte delas.
-bool hides_player(vec3 camera, vec3 pos, vec2 cell_id) {
-	if (pos.y < player_position.y + 0.35) {
-		return false;
-	}
-	vec3 to_player = player_position + vec3(0.0, 0.9, 0.0) - camera;
-	float reach = length(to_player);
-	vec3 line = to_player / reach;
-	float along = dot(pos - camera, line);
-	if (along > reach - 0.7) {
-		return false;
-	}
-	float side = length(pos - camera - line * along) * reach / max(along, 0.5);
-	float dice = fract(sin(dot(cell_id, vec2(39.35, 11.13))) * 43758.5453);
-	// Copas e telhados, bem acima dele, abrem um buraco maior.
-	float radius = mix(peek_m, peek_m * 2.8, smoothstep(1.6, 3.0, pos.y - player_position.y));
-	return side < radius * mix(0.65, 1.0, dice);
-}
-#endif
-
 void fragment() {
 	vec2 grid_px = FRAGCOORD.xy - grid_origin;
 	bool in_reflection = (CAMERA_VISIBLE_LAYERS & LAYER_REFLECTION) != 0u;
 #ifdef PEEK
 	// A sombra do luar é desenhada sem perspectiva: nela nada some.
 	bool in_shadow = PROJECTION_MATRIX[3][3] > 0.5;
-	if (!in_reflection && !in_shadow && hides_player(CAMERA_POSITION_WORLD, world_pos, floor(grid_px / cell_px))) {
+	if (!in_reflection && !in_shadow && hides_player(CAMERA_POSITION_WORLD, world_pos, peek_dice(floor(grid_px / cell_px)))) {
 		discard;
 	}
 #endif

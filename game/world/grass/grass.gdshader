@@ -5,6 +5,7 @@ render_mode unshaded, skip_vertex_transform, cull_disabled, fog_disabled, shadow
 #include "res://ascii/ascii_lighting.gdshaderinc"
 #include "res://ascii/player_shadow.gdshaderinc"
 #include "res://world/grass/grass_wind.gdshaderinc"
+#include "res://ascii/peek.gdshaderinc"
 
 uniform vec4 grass_color : source_color = vec4(0.262, 0.29, 0.226, 1.0);
 uniform float blade_width_m = 0.026;
@@ -24,10 +25,13 @@ void vertex() {
 	vec3 push = player_push(root, seed);
 	vec2 lean = vec2(cos(angle), sin(angle)) * 0.13 + wind_lean(root.xz, seed) + push.xy;
 	height *= 1.0 - 0.4 * push.z;
+	// Num andar de cima, a grama na frente dele também se abre.
+	float there = hides_player(CAMERA_POSITION_WORLD, root, seed) ? 0.0 : 1.0;
+	height *= there;
 
 	// A tira sempre mostra a largura para a câmera: nunca some de perfil.
 	vec3 side = normalize(INV_VIEW_MATRIX[0].xyz);
-	float width = (UV.x - 0.5) * blade_width_m;
+	float width = (UV.x - 0.5) * blade_width_m * there;
 	vec3 world = root + side * width + vec3(lean.x * along, height, lean.y * along);
 	VERTEX = (VIEW_MATRIX * vec4(world, 1.0)).xyz;
 

@@ -8,6 +8,11 @@ const DENSITY_PER_M2 := [0, 20, 60, 150]
 const SHADER := preload("res://world/grass/grass.gdshader")
 const BLADE_HEIGHT_M := 0.4
 const FLOWERS_PER_M2 := 1.2
+## Peças que tampam o chão: a grama só nasce numa ou noutra fresta delas.
+const COVER_GROUP := &"covers_grass"
+const COVER_HALF_M := 1.95
+const COVER_LEVEL_M := 0.5
+const CRACKS := 0.06
 
 @export var size_m := Vector2(16, 16)
 ## Clareiras sem grama: (x, z, raio), em relação ao centro do campo.
@@ -17,6 +22,9 @@ const FLOWERS_PER_M2 := 1.2
 ## Flores de letra no meio da grama; somem quando ela é desligada.
 @export var flowers: MultiMeshInstance3D
 @export var ramp: GlyphRamp
+
+## Nível já plantado; -1 antes da primeira vez.
+var _planted := -1
 
 
 static func blade_count(area_m2: float, at_level: int) -> int:
@@ -35,6 +43,9 @@ func _ready() -> void:
 ## Refaz a grama com a densidade do nível.
 func set_level(new_level: int) -> void:
 	level = clampi(new_level, 0, DENSITY_PER_M2.size() - 1)
+	if level == _planted:
+		return
+	_planted = level
 	var positions := blade_positions(level)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = random_seed
@@ -68,12 +79,33 @@ func flower_positions() -> PackedVector3Array:
 func _scatter(count: int, from_seed: int) -> PackedVector3Array:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = from_seed
+	var covers := _covers()
 	var result := PackedVector3Array()
 	for i in count:
 		var p := Vector3((rng.randf() - 0.5) * size_m.x, 0.0, (rng.randf() - 0.5) * size_m.y)
-		if not _in_clearing(p):
+		if not _in_clearing(p) and not (_covered(p, covers) and rng.randf() > CRACKS):
 			result.append(p)
 	return result
+
+
+## Lajes sobre este campo: cada uma leva um ponto do campo ao espaço dela.
+func _covers() -> Array[Transform3D]:
+	var covers: Array[Transform3D] = []
+	if not is_inside_tree():
+		return covers
+	for cover: Node3D in get_tree().get_nodes_in_group(COVER_GROUP):
+		var at := to_local(cover.global_position)
+		if absf(at.y) < COVER_LEVEL_M and absf(at.x) < size_m.x * 0.5 + 3.0 and absf(at.z) < size_m.y * 0.5 + 3.0:
+			covers.append(cover.global_transform.affine_inverse() * global_transform)
+	return covers
+
+
+func _covered(p: Vector3, covers: Array[Transform3D]) -> bool:
+	for cover in covers:
+		var at := cover * p
+		if absf(at.x) < COVER_HALF_M and absf(at.z) < COVER_HALF_M:
+			return true
+	return false
 
 
 func _in_clearing(p: Vector3) -> bool:

@@ -81,3 +81,56 @@ func test_strange_attributes_are_limited():
 	var odd := Progress.from_dict({"attributes": {"vigor": -3, "endurance": 1000, "strength": "x", "luck": 40}})
 	assert_eq(odd.attributes, {&"vigor": 10, &"endurance": 50, &"strength": 10, &"dexterity": 10})
 	assert_eq(Progress.from_dict({"attributes": [1]}).attributes, LevelRules.starting())
+
+
+func test_old_files_keep_money_and_start_without_area():
+	var made := Progress.from_dict({"money": 340.0, "second_hand": true, "rest_id": "lab_rest"})
+	assert_eq(made.money, 340)
+	assert_eq([made.area, made.place, made.rest_area], [&"", &"", &""])
+	assert_eq([made.opened, made.pieces, made.altars], [[], [], []])
+
+
+func test_the_world_survives_the_file():
+	var made := Progress.new()
+	made.area = &"main_1"
+	made.place = &"start"
+	made.rest_area = &"hub"
+	made.open(&"gate_a")
+	made.take_piece(&"boss_0")
+	made.take_piece(&"boss_1")
+	made.offer(&"boss_0")
+	var read := Progress.from_dict(JSON.parse_string(JSON.stringify(made.to_dict())))
+	assert_eq([read.area, read.place, read.rest_area], [&"main_1", &"start", &"hub"])
+	assert_true(read.is_opened(&"gate_a"))
+	assert_eq(read.pieces, [&"boss_1"] as Array[StringName])
+	assert_eq(read.altars, [&"boss_0"] as Array[StringName])
+
+
+func test_opening_twice_counts_once():
+	var made := Progress.new()
+	made.open(&"gate_a")
+	made.open(&"gate_a")
+	assert_eq(made.opened.size(), 1)
+
+
+func test_offering_moves_the_piece_to_the_altar():
+	var made := Progress.new()
+	made.take_piece(&"boss_0")
+	assert_true(made.offer(&"boss_0"))
+	assert_eq([made.pieces.size(), made.altars], [0, [&"boss_0"]])
+	assert_true(made.has_had_piece(&"boss_0"))
+	made.take_piece(&"boss_0")
+	assert_eq(made.pieces.size(), 0, "entregue, não se pega de novo")
+
+
+func test_offering_without_the_piece_changes_nothing():
+	var made := Progress.new()
+	watch_signals(made)
+	assert_false(made.offer(&"boss_0"))
+	assert_eq(made.altars.size(), 0)
+	assert_signal_not_emitted(made, "changed")
+
+
+func test_strange_lists_become_empty():
+	var made := Progress.from_dict({"opened": 4, "pieces": "boss_0", "altars": [1, null, "boss_0", "boss_0"]})
+	assert_eq([made.opened, made.pieces, made.altars], [[], [], [&"boss_0"]])

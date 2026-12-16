@@ -10,6 +10,8 @@ const TALL_M := 1.3
 const META := "ascii_original_material"
 const GROUP_SKIP := "ascii_skip"
 const GROUP_CHARACTER := "ascii_character"
+## Peça baixa que pode ficar num andar de cima, na frente do jogador.
+const GROUP_PEEK := "ascii_peek"
 ## Chave do `material_override` no metadado (as superfícies usam 0, 1, 2…).
 const OVERRIDE := -1
 
@@ -62,7 +64,7 @@ static func _visit(node: Node, is_character: bool, action: Callable) -> void:
 static func _convert(node: GeometryInstance3D, cell_px: Vector2, is_character: bool, cache: Dictionary) -> int:
 	if node.has_meta(META):
 		return 0
-	var peek := not is_character and node.get_aabb().size.y > TALL_M
+	var peek := not is_character and (node.get_aabb().size.y > TALL_M or node.is_in_group(GROUP_PEEK))
 	var originals := {}
 	if node.material_override != null:
 		if node.material_override is BaseMaterial3D:

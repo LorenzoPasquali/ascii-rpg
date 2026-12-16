@@ -52,7 +52,8 @@ func _process(delta: float) -> void:
 		return
 	for i in range(_age.size() - 1, -1, -1):
 		_age[i] += delta
-		if _age[i] >= HOVER_S + FLIGHT_S:
+		# O destino pode ter sumido junto com a área.
+		if _age[i] >= HOVER_S + FLIGHT_S or not is_instance_valid(_to[i]):
 			_from.remove_at(i)
 			_hover.remove_at(i)
 			_age.remove_at(i)

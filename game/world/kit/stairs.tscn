@@ -1,0 +1,58 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://materials/painted.tres" id="painted"]
+[ext_resource type="ArrayMesh" path="res://world/kit/meshes/stairs.res" id="mesh"]
+
+[sub_resource type="BoxShape3D" id="s0"]
+size = Vector3(3.7, 0.4, 5)
+
+[sub_resource type="BoxShape3D" id="s1"]
+size = Vector3(3.7, 2.3, 0.8)
+
+[sub_resource type="BoxShape3D" id="s2"]
+size = Vector3(0.3, 0.9, 5)
+
+[sub_resource type="BoxShape3D" id="s3"]
+size = Vector3(0.3, 0.9, 5)
+
+[sub_resource type="BoxShape3D" id="s4"]
+size = Vector3(0.3, 1.8, 2)
+
+[sub_resource type="BoxShape3D" id="s5"]
+size = Vector3(0.3, 1.8, 2)
+
+[node name="Stairs" type="Node3D"]
+
+[node name="Mesh" type="MeshInstance3D" parent="."]
+material_override = ExtResource("painted")
+mesh = ExtResource("mesh")
+
+[node name="Body" type="StaticBody3D" parent="."]
+collision_mask = 0
+
+[node name="Shape0" type="CollisionShape3D" parent="Body"]
+position = Vector3(0, 1.34, -0.12)
+rotation = Vector3(0.643501, 0, 0)
+shape = SubResource("s0")
+
+[node name="Shape1" type="CollisionShape3D" parent="Body"]
+position = Vector3(0, 1.15, -1.6)
+shape = SubResource("s1")
+
+[node name="Shape2" type="CollisionShape3D" parent="Body"]
+position = Vector3(-1.85, 1.6, 0)
+rotation = Vector3(0.643501, 0, 0)
+shape = SubResource("s2")
+
+[node name="Shape3" type="CollisionShape3D" parent="Body"]
+position = Vector3(1.85, 1.6, 0)
+rotation = Vector3(0.643501, 0, 0)
+shape = SubResource("s3")
+
+[node name="Shape4" type="CollisionShape3D" parent="Body"]
+position = Vector3(-1.85, 0.9, -1)
+shape = SubResource("s4")
+
+[node name="Shape5" type="CollisionShape3D" parent="Body"]
+position = Vector3(1.85, 0.9, -1)
+shape = SubResource("s5")

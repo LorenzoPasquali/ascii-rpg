@@ -1,0 +1,26 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://materials/painted.tres" id="painted"]
+[ext_resource type="ArrayMesh" path="res://world/kit/meshes/brazier.res" id="mesh"]
+[ext_resource type="PackedScene" path="res://world/fx/fire.tscn" id="fire"]
+
+[sub_resource type="CylinderShape3D" id="s0"]
+radius = 0.34
+height = 1.1
+
+[node name="Brazier" type="Node3D"]
+
+[node name="Mesh" type="MeshInstance3D" parent="."]
+material_override = ExtResource("painted")
+mesh = ExtResource("mesh")
+
+[node name="Body" type="StaticBody3D" parent="."]
+collision_mask = 0
+
+[node name="Shape0" type="CollisionShape3D" parent="Body"]
+position = Vector3(0, 0.55, 0)
+shape = SubResource("s0")
+
+[node name="Fire" parent="." instance=ExtResource("fire")]
+position = Vector3(0, 1.0, 0)
+scale = Vector3(0.8, 0.8, 0.8)

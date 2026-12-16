@@ -170,6 +170,19 @@ detalhe miúdo. O manto e as pontas do cachecol têm ossos (`ClothChain`), e a s
 - As barras de vida e de stamina ganham um bloco a cada 10 pontos acima de 100.
 - Ao subir de nível, a moeda voa do personagem para o fogo, que sobe um pouco.
 
+## Mapas
+
+- Grade de 2 m; andar de 3 m; escada de 4 m de comprimento. O terreno sobe para
+  o fundo da câmera (-X e -Z).
+- Madeira e reboco são pintados bem mais claros do que parecem no jogo: em
+  letras, o escuro engole a forma.
+- Lajes afastam a grama (grupo `covers_grass`); nas frestas sobra um fiapo.
+- O que fica entre a câmera e o personagem abre um buraco de letras: peças com
+  mais de 1,3 m, o chão dos andares de cima, a grama, e as do grupo `ascii_peek`.
+- Dourado pálido: só no cabelo da donzela.
+- Nomes de área (`prologue`, `hub`, `main_1`) nunca aparecem na tela.
+- Como montar: `docs/guias/como-montar-mapas.md`.
+
 ## Camadas e grupos
 
 | Tipo | Nome | Uso |
@@ -179,6 +192,8 @@ detalhe miúdo. O manto e as pontas do cachecol têm ossos (`ClothChain`), e a s
 | Camada 3 | `reflection_only` | só o reflexo da água vê (a lua) |
 | Grupo | `ascii_character` | personagens: letras menores |
 | Grupo | `ascii_skip` | nunca converter |
+| Grupo | `ascii_peek` | peça baixa que também abre o buraco |
+| Grupo | `covers_grass` | laje de 4 x 4 m: a grama não nasce |
 | Grupo | `ascii_light` | `OmniLight3D` que ilumina o mundo (até 4 por vez) |
 | Grupo | `ascii_moon` | a luz do luar |
 | Grupo | `water_area` | área de água |
