@@ -1,0 +1,399 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://bosses/boss.gd" id="boss"]
+[ext_resource type="Script" path="res://bosses/dragon_animator.gd" id="anim"]
+[ext_resource type="Script" path="res://combat/hurtbox.gd" id="hurt"]
+[ext_resource type="Resource" path="res://bosses/types/dragon.tres" id="data"]
+[ext_resource type="Material" path="res://materials/painted.tres" id="painted"]
+[ext_resource type="PackedScene" path="res://world/fx/dissolve_letters.tscn" id="letters"]
+[ext_resource type="PackedScene" path="res://bosses/fire_breath.tscn" id="fire"]
+[ext_resource type="ArrayMesh" path="res://bosses/meshes/dragon_chest.res" id="chest"]
+[ext_resource type="ArrayMesh" path="res://bosses/meshes/dragon_rump.res" id="rump"]
+[ext_resource type="ArrayMesh" path="res://bosses/meshes/dragon_neck.res" id="neck"]
+[ext_resource type="ArrayMesh" path="res://bosses/meshes/dragon_head.res" id="head"]
+[ext_resource type="ArrayMesh" path="res://bosses/meshes/dragon_jaw.res" id="jaw"]
+[ext_resource type="ArrayMesh" path="res://bosses/meshes/dragon_tail.res" id="tail"]
+[ext_resource type="ArrayMesh" path="res://bosses/meshes/dragon_tail_end.res" id="tail_end"]
+[ext_resource type="ArrayMesh" path="res://bosses/meshes/dragon_arm.res" id="arm"]
+[ext_resource type="ArrayMesh" path="res://bosses/meshes/dragon_forearm.res" id="forearm"]
+[ext_resource type="ArrayMesh" path="res://bosses/meshes/dragon_paw.res" id="paw"]
+[ext_resource type="ArrayMesh" path="res://bosses/meshes/dragon_thigh.res" id="thigh"]
+[ext_resource type="ArrayMesh" path="res://bosses/meshes/dragon_shin.res" id="shin"]
+[ext_resource type="ArrayMesh" path="res://bosses/meshes/dragon_hock.res" id="hock"]
+[ext_resource type="ArrayMesh" path="res://bosses/meshes/dragon_knee.res" id="knee"]
+[ext_resource type="ArrayMesh" path="res://bosses/meshes/dragon_wing_arm.res" id="wing_arm"]
+[ext_resource type="ArrayMesh" path="res://bosses/meshes/dragon_wing_hand.res" id="wing_hand"]
+[ext_resource type="ArrayMesh" path="res://bosses/meshes/dragon_web_arm.res" id="web_arm"]
+[ext_resource type="ArrayMesh" path="res://bosses/meshes/dragon_web_hand.res" id="web_hand"]
+
+[sub_resource type="CapsuleShape3D" id="front"]
+radius = 0.9
+height = 2.4
+
+[sub_resource type="CapsuleShape3D" id="back"]
+radius = 0.75
+height = 2.2
+
+[node name="Dragon" type="CharacterBody3D" node_paths=PackedStringArray("rig", "animator", "hurtboxes", "lock_mark", "turning_shapes", "fire") groups=["ascii_character"]]
+collision_layer = 4
+collision_mask = 7
+floor_snap_length = 0.25
+script = ExtResource("boss")
+data = ExtResource("data")
+rig = NodePath("Rig")
+animator = NodePath("Rig/Animator")
+hurtboxes = [NodePath("Rig/Body/Chest/HurtChest"), NodePath("Rig/Body/Chest/Rump/HurtRump"), NodePath("Rig/Body/Chest/Neck1/Neck2/HurtNeck"), NodePath("Rig/Body/Chest/Neck1/Neck2/Neck3/Neck4/Head/HurtHead"), NodePath("Rig/Body/Chest/Rump/Tail1/HurtTail1"), NodePath("Rig/Body/Chest/Rump/Tail1/Tail2/Tail3/HurtTail3")]
+lock_mark = NodePath("Rig/Body/Chest/Mark")
+roam_m = 11.0
+turning_shapes = [NodePath("ShapeBack")]
+fire = NodePath("FireBreath")
+
+[node name="ShapeFront" type="CollisionShape3D" parent="."]
+position = Vector3(0, 1.2, 0)
+shape = SubResource("front")
+
+[node name="ShapeBack" type="CollisionShape3D" parent="."]
+position = Vector3(0, 1.1, -1.5)
+shape = SubResource("back")
+
+[node name="Rig" type="Node3D" parent="."]
+scale = Vector3(0.9, 0.9, 0.9)
+
+[node name="Body" type="Node3D" parent="Rig"]
+
+[node name="Chest" type="Node3D" parent="Rig/Body"]
+position = Vector3(0, 1.78, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rig/Body/Chest"]
+material_override = ExtResource("painted")
+mesh = ExtResource("chest")
+
+[node name="HurtChest" type="Area3D" parent="Rig/Body/Chest"]
+position = Vector3(0, -0.5, 0.0)
+collision_layer = 4
+script = ExtResource("hurt")
+radius_m = 0.85
+
+[node name="Rump" type="Node3D" parent="Rig/Body/Chest"]
+position = Vector3(0, 0.0, -1.2)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rig/Body/Chest/Rump"]
+material_override = ExtResource("painted")
+mesh = ExtResource("rump")
+
+[node name="HurtRump" type="Area3D" parent="Rig/Body/Chest/Rump"]
+position = Vector3(0, -0.5, -0.5)
+collision_layer = 4
+script = ExtResource("hurt")
+radius_m = 0.75
+
+[node name="Mark" type="Node3D" parent="Rig/Body/Chest"]
+position = Vector3(0, 0.1, 0.5)
+
+[node name="Neck1" type="Node3D" parent="Rig/Body/Chest"]
+position = Vector3(0, 0.24, 0.52)
+scale = Vector3(1.0, 1.0, 1.0)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rig/Body/Chest/Neck1"]
+material_override = ExtResource("painted")
+mesh = ExtResource("neck")
+
+[node name="Neck2" type="Node3D" parent="Rig/Body/Chest/Neck1"]
+position = Vector3(0, 0, 0.5)
+scale = Vector3(0.92, 0.92, 0.92)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rig/Body/Chest/Neck1/Neck2"]
+material_override = ExtResource("painted")
+mesh = ExtResource("neck")
+
+[node name="HurtNeck" type="Area3D" parent="Rig/Body/Chest/Neck1/Neck2"]
+position = Vector3(0, -0.4, 0.2)
+collision_layer = 4
+script = ExtResource("hurt")
+radius_m = 0.45
+
+[node name="Neck3" type="Node3D" parent="Rig/Body/Chest/Neck1/Neck2"]
+position = Vector3(0, 0, 0.5)
+scale = Vector3(0.92, 0.92, 0.92)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rig/Body/Chest/Neck1/Neck2/Neck3"]
+material_override = ExtResource("painted")
+mesh = ExtResource("neck")
+
+[node name="Neck4" type="Node3D" parent="Rig/Body/Chest/Neck1/Neck2/Neck3"]
+position = Vector3(0, 0, 0.5)
+scale = Vector3(0.92, 0.92, 0.92)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rig/Body/Chest/Neck1/Neck2/Neck3/Neck4"]
+material_override = ExtResource("painted")
+mesh = ExtResource("neck")
+
+[node name="Head" type="Node3D" parent="Rig/Body/Chest/Neck1/Neck2/Neck3/Neck4"]
+position = Vector3(0, 0.02, 0.46)
+scale = Vector3(1.22, 1.22, 1.22)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rig/Body/Chest/Neck1/Neck2/Neck3/Neck4/Head"]
+material_override = ExtResource("painted")
+mesh = ExtResource("head")
+
+[node name="HurtHead" type="Area3D" parent="Rig/Body/Chest/Neck1/Neck2/Neck3/Neck4/Head"]
+position = Vector3(0, -0.3, 0.4)
+collision_layer = 4
+script = ExtResource("hurt")
+radius_m = 0.5
+part = &"head"
+
+[node name="Jaw" type="Node3D" parent="Rig/Body/Chest/Neck1/Neck2/Neck3/Neck4/Head"]
+position = Vector3(0, -0.1, 0.12)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rig/Body/Chest/Neck1/Neck2/Neck3/Neck4/Head/Jaw"]
+material_override = ExtResource("painted")
+mesh = ExtResource("jaw")
+
+[node name="Muzzle" type="Node3D" parent="Rig/Body/Chest/Neck1/Neck2/Neck3/Neck4/Head"]
+position = Vector3(0, -0.1, 0.95)
+rotation_degrees = Vector3(0, 180, 0)
+
+[node name="Tail1" type="Node3D" parent="Rig/Body/Chest/Rump"]
+position = Vector3(0, 0.0, -1.1)
+scale = Vector3(0.96, 0.96, 0.96)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rig/Body/Chest/Rump/Tail1"]
+material_override = ExtResource("painted")
+mesh = ExtResource("tail")
+
+[node name="HurtTail1" type="Area3D" parent="Rig/Body/Chest/Rump/Tail1"]
+position = Vector3(0, 0, -0.4)
+collision_layer = 4
+script = ExtResource("hurt")
+radius_m = 0.45
+
+[node name="Tail2" type="Node3D" parent="Rig/Body/Chest/Rump/Tail1"]
+position = Vector3(0, 0, -0.93)
+scale = Vector3(0.9, 0.9, 0.9)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rig/Body/Chest/Rump/Tail1/Tail2"]
+material_override = ExtResource("painted")
+mesh = ExtResource("tail")
+
+[node name="Tail3" type="Node3D" parent="Rig/Body/Chest/Rump/Tail1/Tail2"]
+position = Vector3(0, 0, -0.93)
+scale = Vector3(0.89, 0.89, 0.89)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rig/Body/Chest/Rump/Tail1/Tail2/Tail3"]
+material_override = ExtResource("painted")
+mesh = ExtResource("tail")
+
+[node name="HurtTail3" type="Area3D" parent="Rig/Body/Chest/Rump/Tail1/Tail2/Tail3"]
+position = Vector3(0, 0, -0.4)
+collision_layer = 4
+script = ExtResource("hurt")
+radius_m = 0.45
+
+[node name="Tail4" type="Node3D" parent="Rig/Body/Chest/Rump/Tail1/Tail2/Tail3"]
+position = Vector3(0, 0, -0.93)
+scale = Vector3(0.88, 0.88, 0.88)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rig/Body/Chest/Rump/Tail1/Tail2/Tail3/Tail4"]
+material_override = ExtResource("painted")
+mesh = ExtResource("tail")
+
+[node name="Tail5" type="Node3D" parent="Rig/Body/Chest/Rump/Tail1/Tail2/Tail3/Tail4"]
+position = Vector3(0, 0, -0.93)
+scale = Vector3(0.87, 0.87, 0.87)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rig/Body/Chest/Rump/Tail1/Tail2/Tail3/Tail4/Tail5"]
+material_override = ExtResource("painted")
+mesh = ExtResource("tail")
+
+[node name="Tail6" type="Node3D" parent="Rig/Body/Chest/Rump/Tail1/Tail2/Tail3/Tail4/Tail5"]
+position = Vector3(0, 0, -0.93)
+scale = Vector3(0.86, 0.86, 0.86)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rig/Body/Chest/Rump/Tail1/Tail2/Tail3/Tail4/Tail5/Tail6"]
+material_override = ExtResource("painted")
+mesh = ExtResource("tail")
+
+[node name="Tail7" type="Node3D" parent="Rig/Body/Chest/Rump/Tail1/Tail2/Tail3/Tail4/Tail5/Tail6"]
+position = Vector3(0, 0, -0.93)
+scale = Vector3(1.1, 1.1, 1.1)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rig/Body/Chest/Rump/Tail1/Tail2/Tail3/Tail4/Tail5/Tail6/Tail7"]
+material_override = ExtResource("painted")
+mesh = ExtResource("tail_end")
+
+[node name="Sting" type="Node3D" parent="Rig/Body/Chest/Rump/Tail1/Tail2/Tail3/Tail4/Tail5/Tail6/Tail7"]
+position = Vector3(0, 0.2, -1.5)
+
+[node name="ArmLeft" type="Node3D" parent="Rig/Body/Chest"]
+position = Vector3(0.56, -0.14, 0.08)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rig/Body/Chest/ArmLeft"]
+material_override = ExtResource("painted")
+mesh = ExtResource("arm")
+
+[node name="Forearm" type="Node3D" parent="Rig/Body/Chest/ArmLeft"]
+position = Vector3(0, -0.95, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rig/Body/Chest/ArmLeft/Forearm"]
+material_override = ExtResource("painted")
+mesh = ExtResource("forearm")
+
+[node name="Paw" type="Node3D" parent="Rig/Body/Chest/ArmLeft/Forearm"]
+position = Vector3(0, -0.92, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rig/Body/Chest/ArmLeft/Forearm/Paw"]
+material_override = ExtResource("painted")
+mesh = ExtResource("paw")
+
+[node name="ArmRight" type="Node3D" parent="Rig/Body/Chest"]
+position = Vector3(-0.56, -0.14, 0.08)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rig/Body/Chest/ArmRight"]
+material_override = ExtResource("painted")
+mesh = ExtResource("arm")
+
+[node name="Forearm" type="Node3D" parent="Rig/Body/Chest/ArmRight"]
+position = Vector3(0, -0.95, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rig/Body/Chest/ArmRight/Forearm"]
+material_override = ExtResource("painted")
+mesh = ExtResource("forearm")
+
+[node name="Paw" type="Node3D" parent="Rig/Body/Chest/ArmRight/Forearm"]
+position = Vector3(0, -0.92, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rig/Body/Chest/ArmRight/Forearm/Paw"]
+material_override = ExtResource("painted")
+mesh = ExtResource("paw")
+
+[node name="LegLeft" type="Node3D" parent="Rig/Body/Chest/Rump"]
+position = Vector3(0.46, -0.08, -0.5)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rig/Body/Chest/Rump/LegLeft"]
+material_override = ExtResource("painted")
+mesh = ExtResource("thigh")
+
+[node name="Shin" type="Node3D" parent="Rig/Body/Chest/Rump/LegLeft"]
+position = Vector3(0, -0.9, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rig/Body/Chest/Rump/LegLeft/Shin"]
+material_override = ExtResource("painted")
+mesh = ExtResource("shin")
+
+[node name="Hock" type="Node3D" parent="Rig/Body/Chest/Rump/LegLeft/Shin"]
+position = Vector3(0, -0.8, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rig/Body/Chest/Rump/LegLeft/Shin/Hock"]
+material_override = ExtResource("painted")
+mesh = ExtResource("hock")
+
+[node name="Paw" type="Node3D" parent="Rig/Body/Chest/Rump/LegLeft/Shin/Hock"]
+position = Vector3(0, -0.6, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rig/Body/Chest/Rump/LegLeft/Shin/Hock/Paw"]
+material_override = ExtResource("painted")
+mesh = ExtResource("paw")
+
+[node name="LegRight" type="Node3D" parent="Rig/Body/Chest/Rump"]
+position = Vector3(-0.46, -0.08, -0.5)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rig/Body/Chest/Rump/LegRight"]
+material_override = ExtResource("painted")
+mesh = ExtResource("thigh")
+
+[node name="Shin" type="Node3D" parent="Rig/Body/Chest/Rump/LegRight"]
+position = Vector3(0, -0.9, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rig/Body/Chest/Rump/LegRight/Shin"]
+material_override = ExtResource("painted")
+mesh = ExtResource("shin")
+
+[node name="Knee" type="MeshInstance3D" parent="Rig/Body/Chest/Rump/LegRight/Shin"]
+material_override = ExtResource("painted")
+mesh = ExtResource("knee")
+
+[node name="Hock" type="Node3D" parent="Rig/Body/Chest/Rump/LegRight/Shin"]
+position = Vector3(0, -0.8, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rig/Body/Chest/Rump/LegRight/Shin/Hock"]
+material_override = ExtResource("painted")
+mesh = ExtResource("hock")
+
+[node name="Paw" type="Node3D" parent="Rig/Body/Chest/Rump/LegRight/Shin/Hock"]
+position = Vector3(0, -0.6, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rig/Body/Chest/Rump/LegRight/Shin/Hock/Paw"]
+material_override = ExtResource("painted")
+mesh = ExtResource("paw")
+
+[node name="WingLeft" type="Node3D" parent="Rig/Body/Chest"]
+position = Vector3(0.36, 0.5, -0.3)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rig/Body/Chest/WingLeft"]
+material_override = ExtResource("painted")
+mesh = ExtResource("wing_arm")
+
+[node name="Web" type="MeshInstance3D" parent="Rig/Body/Chest/WingLeft"]
+material_override = ExtResource("painted")
+mesh = ExtResource("web_arm")
+
+[node name="Hand" type="Node3D" parent="Rig/Body/Chest/WingLeft"]
+position = Vector3(1.6, 0, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rig/Body/Chest/WingLeft/Hand"]
+material_override = ExtResource("painted")
+mesh = ExtResource("wing_hand")
+
+[node name="Web" type="MeshInstance3D" parent="Rig/Body/Chest/WingLeft/Hand"]
+material_override = ExtResource("painted")
+mesh = ExtResource("web_hand")
+
+[node name="WingRight" type="Node3D" parent="Rig/Body/Chest"]
+position = Vector3(-0.36, 0.5, -0.3)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rig/Body/Chest/WingRight"]
+material_override = ExtResource("painted")
+mesh = ExtResource("wing_arm")
+
+[node name="Web" type="MeshInstance3D" parent="Rig/Body/Chest/WingRight"]
+material_override = ExtResource("painted")
+mesh = ExtResource("web_arm")
+
+[node name="Hand" type="Node3D" parent="Rig/Body/Chest/WingRight"]
+position = Vector3(1.6, 0, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rig/Body/Chest/WingRight/Hand"]
+material_override = ExtResource("painted")
+mesh = ExtResource("wing_hand")
+
+[node name="Web" type="MeshInstance3D" parent="Rig/Body/Chest/WingRight/Hand"]
+material_override = ExtResource("painted")
+mesh = ExtResource("web_hand")
+
+[node name="Glow" type="OmniLight3D" parent="Rig" groups=["ascii_light"]]
+visible = false
+light_color = Color(0.82, 0.9, 1, 1)
+light_energy = 0.0
+omni_range = 5.0
+
+[node name="Letters" parent="Rig" instance=ExtResource("letters")]
+
+[node name="Animator" type="Node" parent="Rig" node_paths=PackedStringArray("body", "chest", "rump", "neck", "head", "jaw", "muzzle", "tail", "sting", "arms", "legs", "wings", "glow", "letters")]
+script = ExtResource("anim")
+body = NodePath("../Body")
+chest = NodePath("../Body/Chest")
+rump = NodePath("../Body/Chest/Rump")
+neck = [NodePath("../Body/Chest/Neck1"), NodePath("../Body/Chest/Neck1/Neck2"), NodePath("../Body/Chest/Neck1/Neck2/Neck3"), NodePath("../Body/Chest/Neck1/Neck2/Neck3/Neck4")]
+head = NodePath("../Body/Chest/Neck1/Neck2/Neck3/Neck4/Head")
+jaw = NodePath("../Body/Chest/Neck1/Neck2/Neck3/Neck4/Head/Jaw")
+muzzle = NodePath("../Body/Chest/Neck1/Neck2/Neck3/Neck4/Head/Muzzle")
+tail = [NodePath("../Body/Chest/Rump/Tail1"), NodePath("../Body/Chest/Rump/Tail1/Tail2"), NodePath("../Body/Chest/Rump/Tail1/Tail2/Tail3"), NodePath("../Body/Chest/Rump/Tail1/Tail2/Tail3/Tail4"), NodePath("../Body/Chest/Rump/Tail1/Tail2/Tail3/Tail4/Tail5"), NodePath("../Body/Chest/Rump/Tail1/Tail2/Tail3/Tail4/Tail5/Tail6"), NodePath("../Body/Chest/Rump/Tail1/Tail2/Tail3/Tail4/Tail5/Tail6/Tail7")]
+sting = NodePath("../Body/Chest/Rump/Tail1/Tail2/Tail3/Tail4/Tail5/Tail6/Tail7/Sting")
+arms = [NodePath("../Body/Chest/ArmLeft"), NodePath("../Body/Chest/ArmRight")]
+legs = [NodePath("../Body/Chest/Rump/LegLeft"), NodePath("../Body/Chest/Rump/LegRight")]
+wings = [NodePath("../Body/Chest/WingLeft"), NodePath("../Body/Chest/WingRight")]
+glow = NodePath("../Glow")
+letters = NodePath("../Letters")
+
+[node name="FireBreath" parent="." instance=ExtResource("fire")]

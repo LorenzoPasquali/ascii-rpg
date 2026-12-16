@@ -1,0 +1,175 @@
+[gd_resource type="Resource" script_class="BossData" format=3]
+
+[ext_resource type="Script" path="res://bosses/boss_data.gd" id="data"]
+[ext_resource type="Script" path="res://bosses/boss_move.gd" id="move"]
+[ext_resource type="Script" path="res://combat/attack_data.gd" id="attack"]
+
+[sub_resource type="Resource" id="claw_r"]
+script = ExtResource("attack")
+pose = &"claw"
+windup_s = 0.6
+recover_s = 0.8
+damage = 18.0
+active_s = 0.2
+reach_m = 3.4
+arc_deg = 130.0
+step_m = 0.7
+freeze_s = 0.07
+stamina_cost = 0.0
+
+[sub_resource type="Resource" id="claw_l"]
+script = ExtResource("attack")
+pose = &"claw_left"
+windup_s = 0.6
+recover_s = 0.8
+damage = 18.0
+from_right = false
+active_s = 0.2
+reach_m = 3.4
+arc_deg = 130.0
+step_m = 0.7
+freeze_s = 0.07
+stamina_cost = 0.0
+
+[sub_resource type="Resource" id="claws_b"]
+script = ExtResource("attack")
+pose = &"claw_left"
+windup_s = 0.35
+recover_s = 0.9
+damage = 20.0
+from_right = false
+active_s = 0.2
+reach_m = 3.4
+arc_deg = 130.0
+step_m = 0.7
+freeze_s = 0.07
+stamina_cost = 0.0
+
+[sub_resource type="Resource" id="claws_a"]
+script = ExtResource("attack")
+pose = &"claw"
+windup_s = 0.6
+recover_s = 0.8
+damage = 15.0
+active_s = 0.2
+reach_m = 3.4
+arc_deg = 130.0
+step_m = 0.7
+freeze_s = 0.07
+stamina_cost = 0.0
+next = SubResource("claws_b")
+
+[sub_resource type="Resource" id="bite_a"]
+script = ExtResource("attack")
+pose = &"bite"
+windup_s = 0.5
+active_s = 0.18
+recover_s = 0.9
+damage = 22.0
+reach_m = 4.0
+arc_deg = 44.0
+step_m = 0.8
+freeze_s = 0.08
+stamina_cost = 0.0
+
+[sub_resource type="Resource" id="fire_a"]
+script = ExtResource("attack")
+pose = &"fire"
+windup_s = 1.1
+active_s = 2.2
+recover_s = 1.6
+damage = 7.0
+reach_m = 9.0
+arc_deg = 50.0
+step_m = 0.0
+freeze_s = 0.0
+stamina_cost = 0.0
+
+[sub_resource type="Resource" id="tail_a"]
+script = ExtResource("attack")
+pose = &"tail"
+windup_s = 1.3
+active_s = 0.6
+recover_s = 1.8
+damage = 30.0
+reach_m = 5.5
+arc_deg = 360.0
+width_deg = 70.0
+step_m = 0.0
+freeze_s = 0.1
+launch_m = 7.0
+stamina_cost = 0.0
+
+[sub_resource type="Resource" id="claw"]
+script = ExtResource("move")
+id = &"claw"
+attack = SubResource("claw_r")
+range_max_m = 3.6
+front_deg = 100.0
+weight = 1.0
+
+[sub_resource type="Resource" id="claw_left"]
+script = ExtResource("move")
+id = &"claw_left"
+attack = SubResource("claw_l")
+range_max_m = 3.6
+front_deg = 100.0
+weight = 1.0
+
+[sub_resource type="Resource" id="claws"]
+script = ExtResource("move")
+id = &"claws"
+attack = SubResource("claws_a")
+range_max_m = 3.4
+front_deg = 90.0
+weight = 1.1
+cooldown_s = 3.0
+
+[sub_resource type="Resource" id="bite"]
+script = ExtResource("move")
+id = &"bite"
+attack = SubResource("bite_a")
+range_min_m = 1.8
+range_max_m = 4.4
+front_deg = 40.0
+weight = 1.2
+
+[sub_resource type="Resource" id="fire"]
+script = ExtResource("move")
+id = &"fire"
+kind = 2
+attack = SubResource("fire_a")
+range_min_m = 3.5
+range_max_m = 9.5
+front_deg = 60.0
+weight = 1.4
+cooldown_s = 7.0
+
+[sub_resource type="Resource" id="tail"]
+script = ExtResource("move")
+id = &"tail"
+kind = 1
+attack = SubResource("tail_a")
+range_max_m = 5.2
+front_deg = 360.0
+weight = 0.7
+cooldown_s = 8.0
+follow = &"fire"
+
+[resource]
+script = ExtResource("data")
+title = "DRAGÃO"
+life = 1000.0
+money = 1200
+walk_mps = 1.9
+turn_deg_per_s = 95.0
+stop_m = 2.8
+wait_min_s = 0.8
+wait_max_s = 1.6
+phase_2_at = 0.5
+phase_2_wait = 0.5
+phase_2_windup = 0.85
+head_bonus = 0.3
+radius_m = 1.1
+height_m = 3.0
+moves = Array[ExtResource("move")]([SubResource("claw"), SubResource("claw_left"), SubResource("claws"), SubResource("bite"), SubResource("fire"), SubResource("tail")])

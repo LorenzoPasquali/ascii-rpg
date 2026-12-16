@@ -28,6 +28,9 @@ func begin(progress: Progress, fallen: Array[StringName] = []) -> void:
 	for node in pieces():
 		if node is Gate or node is Altar or node is DemonPiece or node is Chest:
 			node.begin(progress)
+	# Depois de todas: a arena esconde o pedaço que a peça mostrou.
+	for arena in arenas():
+		arena.begin(progress)
 	_gather_enemies()
 	for group in groups:
 		group.spawned.connect(enemy_spawned.emit)
@@ -38,13 +41,21 @@ func begin(progress: Progress, fallen: Array[StringName] = []) -> void:
 func reset_enemies() -> void:
 	for group in groups:
 		group.reset()
+	for arena in arenas():
+		arena.reset()
+
+
+func arenas() -> Array[BossArena]:
+	var found: Array[BossArena] = []
+	found.assign(find_children("*", "Node3D", true, false).filter(func(node: Node) -> bool: return node is BossArena))
+	return found
 
 
 ## As peças com lógica, em qualquer profundidade.
 func pieces() -> Array[Node]:
 	return find_children("*", "Node3D", true, false).filter(func(node: Node) -> bool:
 		return node is Entrance or node is AreaExit or node is RestPoint or node is EnemySpot \
-				or node is Gate or node is Altar or node is DemonPiece or node is Chest)
+				or node is Gate or node is Altar or node is DemonPiece or node is Chest or node is BossArena)
 
 
 ## A entrada ou o descanso com este nome; sem ele, a primeira entrada.
@@ -88,7 +99,16 @@ func problems(known_areas: Array = []) -> PackedStringArray:
 				found.append("%s não diz para qual área leva." % node.name)
 			elif not known_areas.is_empty() and node.target_area not in known_areas:
 				found.append("%s leva a uma área que não existe (%s)." % [node.name, node.target_area])
-		if (node is Altar or node is DemonPiece) and node.demon == &"":
+		if node is BossArena:
+			if node.boss_scene == null:
+				found.append("%s está sem chefe." % node.name)
+			if node.piece == null:
+				found.append("%s não diz qual pedaço o chefe deixa." % node.name)
+			elif node.piece.demon != node.demon:
+				found.append("%s e %s são de demônios diferentes." % [node.name, node.piece.name])
+			if node.door == null or node.door.opens != Gate.Opens.ARENA:
+				found.append("%s precisa de uma grade do tipo \"Da arena\"." % node.name)
+		if (node is Altar or node is DemonPiece or node is BossArena) and node.demon == &"":
 			found.append("%s não diz de qual demônio é." % node.name)
 		if node is Chest:
 			if node.gear != &"" and GearCatalog.find(node.gear) == null:

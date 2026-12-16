@@ -11,10 +11,15 @@ extends Resource
 @export var stamina_cost := 18.0
 @export var reach_m := 2.0
 @export var arc_deg := 130.0
+## Largura do que bate, no giro: só pega onde o rabo está passando. Zero:
+## pega em todo o leque que a lâmina já abriu.
+@export var width_deg := 0.0
 ## Quanto ele avança enquanto a lâmina passa.
 @export var step_m := 0.5
 ## Quanto os dois congelam no acerto.
 @export var freeze_s := 0.05
+## Joga quem apanha até esta distância.
+@export var launch_m := 0.0
 ## A lâmina sai da direita de quem bate.
 @export var from_right := true
 

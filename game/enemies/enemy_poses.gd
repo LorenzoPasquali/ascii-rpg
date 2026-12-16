@@ -27,6 +27,16 @@ const POSES := {
 	&"hammer_sweep": [
 		{torso = Vector3(10, -62, -4), right = Vector3(-58, -58, -8), right_elbow = -30.0, left = Vector3(-76, -54, 0), left_elbow = -56.0, blade = Vector2(4, -158), crouch = 0.08, lift = 0.0},
 		{torso = Vector3(18, 60, 4), right = Vector3(-70, 44, 0), right_elbow = -10.0, left = Vector3(-56, 34, 10), left_elbow = -46.0, blade = Vector2(10, 128), crouch = 0.12, lift = 0.0}],
+	# O demônio do prólogo: tudo sai do braço esquerdo, e o corpo vai atrás.
+	&"arm_slam": [
+		{torso = Vector3(-14, 22, 8), right = Vector3(-20, 0, -40), right_elbow = -20.0, left = Vector3(-168, 6, 14), left_elbow = -46.0, blade = Vector2.ZERO, crouch = 0.0, lift = 0.0},
+		{torso = Vector3(50, -10, -4), right = Vector3(40, 0, -50), right_elbow = -20.0, left = Vector3(-96, -10, 0), left_elbow = -12.0, blade = Vector2.ZERO, crouch = 0.2, lift = 0.0}],
+	&"arm_sweep": [
+		{torso = Vector3(22, 58, 8), right = Vector3(-50, 0, -30), right_elbow = -20.0, left = Vector3(-70, 78, 26), left_elbow = -34.0, blade = Vector2.ZERO, crouch = 0.12, lift = 0.0},
+		{torso = Vector3(34, -52, -6), right = Vector3(34, 0, -46), right_elbow = -20.0, left = Vector3(-66, -46, 0), left_elbow = -16.0, blade = Vector2.ZERO, crouch = 0.22, lift = 0.0}],
+	&"arm_rush": [
+		{torso = Vector3(44, 34, 6), right = Vector3(-30, 0, -34), right_elbow = -20.0, left = Vector3(34, 10, 30), left_elbow = -70.0, blade = Vector2.ZERO, crouch = 0.3, lift = 0.0},
+		{torso = Vector3(40, -26, 0), right = Vector3(40, 0, -50), right_elbow = -20.0, left = Vector3(-84, -14, 0), left_elbow = -10.0, blade = Vector2.ZERO, crouch = 0.16, lift = 0.0}],
 }
 const KEYS := [&"torso", &"right", &"right_elbow", &"left", &"left_elbow", &"blade", &"crouch", &"lift"]
 const METERS := [&"crouch", &"lift"]

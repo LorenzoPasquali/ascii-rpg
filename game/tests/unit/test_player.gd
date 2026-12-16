@@ -365,3 +365,46 @@ func test_the_shield_works_in_the_right_hand():
 	assert_eq(player.fighter.state, Fighter.State.BLOCK)
 	_struck(25.0, -player.facing)
 	assert_eq(player.health.current, 100.0)
+
+
+func _launched(direction: Vector3, damage := 35.0) -> void:
+	var hit := Hit.new(damage, direction, true, null)
+	hit.launch_m = 7.0
+	player.hurtbox.strike(hit)
+
+
+func test_a_launching_hit_throws_him_that_far():
+	await wait_physics_frames(10)
+	_launched(Vector3.FORWARD)
+	await wait_physics_frames(120)
+	assert_almost_eq(player.global_position.z, -7.0, 0.5)
+	assert_almost_eq(player.global_position.y, 0.0, 0.05)
+	assert_eq(player.fighter.state, Fighter.State.FREE)
+
+
+func test_a_wall_stops_the_flight():
+	await wait_physics_frames(10)
+	_launched(Vector3.RIGHT)
+	await wait_physics_frames(120)
+	assert_between(player.global_position.x, 1.4, 2.0)
+	assert_eq(player.fighter.state, Fighter.State.FREE)
+
+
+func test_losing_focus_while_down_still_gets_up():
+	await wait_physics_frames(10)
+	_launched(Vector3.FORWARD)
+	await wait_physics_frames(20)
+	player.notification(Node.NOTIFICATION_APPLICATION_FOCUS_OUT)
+	assert_eq(player.fighter.state, Fighter.State.DOWN)
+	await wait_physics_frames(110)
+	assert_eq(player.fighter.state, Fighter.State.FREE)
+
+
+func test_a_launch_at_the_end_of_a_dodge_stops_the_roll():
+	await wait_physics_frames(10)
+	_tap("dodge")
+	await wait_physics_frames(6)
+	player.motor._dodge_time = player.tuning.dodge_safe_to_s + 0.01
+	_launched(Vector3.FORWARD)
+	assert_eq(player.fighter.state, Fighter.State.DOWN)
+	assert_eq(player.motor.state, PlayerMotor.State.GROUND)

@@ -5,6 +5,9 @@ extends Area3D
 signal struck(hit: Hit)
 
 @export var radius_m := 0.4
+## De quem é esta parte, num corpo com várias: um golpe conta uma vez só.
+@export var body: Node3D
+@export var part: StringName
 
 
 func _ready() -> void:
@@ -16,6 +19,11 @@ func _ready() -> void:
 	capsule.height = maxf(1.6, radius_m * 2.0)
 	shape.shape = capsule
 	add_child(shape)
+
+
+## Quem apanha: o corpo inteiro, ou a própria caixa quando é só ela.
+func victim() -> Node3D:
+	return body if body != null else self
 
 
 func strike(hit: Hit) -> void:

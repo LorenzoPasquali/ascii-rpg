@@ -8,6 +8,7 @@ const AREAS := {
 	&"prologue": "res://world/areas/prologue.tscn",
 	&"hub": "res://world/areas/hub.tscn",
 	&"main_1": "res://world/areas/main_1.tscn",
+	&"main_1_boss": "res://world/areas/main_1_boss.tscn",
 	&"lab": "res://lab/lab_area.tscn",
 }
 ## Primeiro se vê o gesto de ajoelhar; depois a tela escurece.
@@ -22,6 +23,9 @@ const ARM_DEMON := &"boss_0"
 const KNEE_DEMON := &"boss_1"
 ## Tempo para apertar de novo a tecla que apaga tudo.
 const SURE_S := 3.0
+## Quanto a câmera se afasta na luta contra um chefe.
+const FIGHT_ZOOM := 0.8
+const FIGHT_ZOOM_S := 1.2
 const LAB := "res://lab/lab.tscn"
 
 @export var first_area := &"prologue"
@@ -45,6 +49,7 @@ const LAB := "res://lab/lab.tscn"
 ## Esquerda e direita, nesta ordem.
 @export var hands: Array[HandBox] = []
 @export var gain: GainNotice
+@export var boss_bar: BossBar
 @export var dropped: DroppedMoney
 @export var letters: MoneyLetters
 @export var player: Player
@@ -69,6 +74,8 @@ var _unsaved := false
 ## Onde ele está descansando.
 var _resting_at: RestPoint
 var _moving := false
+var _zoom_before := 0.0
+var _zoom_tween: Tween
 ## Área -> postos de quem morreu desde o último descanso.
 var _fallen := {}
 var _sure_wait := 0.0
@@ -227,6 +234,8 @@ func _arrive(wanted: StringName, entrance: StringName) -> void:
 func _open_area(wanted: StringName) -> void:
 	if not areas.has(wanted):
 		wanted = first_area
+	boss_bar.clear()
+	_end_fight(true)
 	if area != null:
 		player.lock.release()
 		stage.remove_child(area)
@@ -238,6 +247,11 @@ func _open_area(wanted: StringName) -> void:
 	area.enemy_killed.connect(_on_enemy_killed)
 	var fallen: Array[StringName] = []
 	fallen.assign(_fallen.get(area.id, []))
+	for arena in area.arenas():
+		arena.spawned.connect(_on_boss_spawned)
+		arena.started.connect(_on_fight_started)
+		arena.ended.connect(_on_fight_ended)
+		arena.won.connect(_on_boss_won)
 	area.begin(player.progress, fallen)
 	for node in area.pieces():
 		if node is RestPoint:
@@ -309,6 +323,56 @@ func _on_enemy_killed(enemy: Enemy) -> void:
 		_fallen.get_or_add(area.id, []).append(enemy.post)
 	player.progress.earn(enemy.data.money)
 	letters.burst(enemy.global_position + Vector3.UP * 0.9, enemy.data.money)
+
+
+func _on_boss_spawned(boss: Boss) -> void:
+	boss.shook.connect(camera.shake)
+	ascii.convert(boss)
+
+
+func _on_fight_started(boss: Boss) -> void:
+	boss_bar.watch(boss)
+	camera.company = boss
+	camera.shake(0.4)
+	if _zoom_before == 0.0:
+		_zoom_before = camera.zoom
+	_zoom_to(minf(FIGHT_ZOOM, camera.zoom))
+
+
+func _on_fight_ended() -> void:
+	boss_bar.clear()
+	_end_fight(true)
+
+
+## Vencido: grava já, antes de ele pegar o pedaço. Fechar a aba não desfaz.
+func _on_boss_won(boss: Boss) -> void:
+	player.progress.earn(boss.data.money)
+	_save()
+	letters.burst(boss.global_position + Vector3.UP, boss.data.money)
+	camera.shake(0.9)
+	boss_bar.leave()
+	_end_fight(false)
+
+
+func _end_fight(at_once: bool) -> void:
+	camera.company = null
+	if _zoom_before == 0.0:
+		return
+	if at_once:
+		if _zoom_tween != null:
+			_zoom_tween.kill()
+		camera.zoom = _zoom_before
+	else:
+		_zoom_to(_zoom_before, 1.0)
+	_zoom_before = 0.0
+
+
+func _zoom_to(zoom: float, wait := 0.0) -> void:
+	if _zoom_tween != null:
+		_zoom_tween.kill()
+	_zoom_tween = create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	_zoom_tween.tween_interval(wait)
+	_zoom_tween.tween_property(camera, "zoom", zoom, FIGHT_ZOOM_S)
 
 
 func _on_money_taken() -> void:

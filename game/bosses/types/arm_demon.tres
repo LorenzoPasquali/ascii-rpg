@@ -1,0 +1,87 @@
+[gd_resource type="Resource" script_class="BossData" format=3]
+
+[ext_resource type="Script" path="res://bosses/boss_data.gd" id="data"]
+[ext_resource type="Script" path="res://bosses/boss_move.gd" id="move"]
+[ext_resource type="Script" path="res://combat/attack_data.gd" id="attack"]
+
+[sub_resource type="Resource" id="slam_a"]
+script = ExtResource("attack")
+pose = &"arm_slam"
+windup_s = 0.9
+active_s = 0.18
+recover_s = 1.2
+damage = 30.0
+reach_m = 3.2
+arc_deg = 60.0
+step_m = 0.5
+freeze_s = 0.09
+from_right = false
+stamina_cost = 0.0
+
+[sub_resource type="Resource" id="sweep_a"]
+script = ExtResource("attack")
+pose = &"arm_sweep"
+windup_s = 0.75
+active_s = 0.26
+recover_s = 1.0
+damage = 22.0
+reach_m = 3.1
+arc_deg = 190.0
+step_m = 0.4
+freeze_s = 0.06
+from_right = false
+stamina_cost = 0.0
+
+[sub_resource type="Resource" id="rush_a"]
+script = ExtResource("attack")
+pose = &"arm_rush"
+windup_s = 0.8
+active_s = 0.34
+recover_s = 1.1
+damage = 18.0
+reach_m = 2.6
+arc_deg = 80.0
+step_m = 3.4
+freeze_s = 0.06
+from_right = false
+stamina_cost = 0.0
+
+[sub_resource type="Resource" id="slam"]
+script = ExtResource("move")
+id = &"slam"
+attack = SubResource("slam_a")
+range_max_m = 3.3
+front_deg = 70.0
+weight = 1.2
+
+[sub_resource type="Resource" id="sweep"]
+script = ExtResource("move")
+id = &"sweep"
+attack = SubResource("sweep_a")
+range_max_m = 3.1
+front_deg = 200.0
+weight = 1.0
+
+[sub_resource type="Resource" id="rush"]
+script = ExtResource("move")
+id = &"rush"
+attack = SubResource("rush_a")
+range_min_m = 3.4
+range_max_m = 5.6
+front_deg = 50.0
+weight = 1.0
+cooldown_s = 4.0
+
+[resource]
+script = ExtResource("data")
+title = "DEMÔNIO"
+life = 360.0
+money = 300
+walk_mps = 1.5
+turn_deg_per_s = 130.0
+stop_m = 2.2
+wait_min_s = 0.7
+wait_max_s = 1.5
+radius_m = 0.6
+height_m = 2.8
+moves = Array[ExtResource("move")]([SubResource("slam"), SubResource("sweep"), SubResource("rush")])

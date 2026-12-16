@@ -65,6 +65,12 @@ func _ready() -> void:
 
 
 func advance(brain: EnemyBrain, velocity: Vector3, facing: Vector3, delta: float) -> void:
+	show_state(brain.state, brain.progress, brain.attack, brain.push, velocity, facing, delta)
+
+
+## O mesmo, para quem não tem um `EnemyBrain` (os chefes de duas pernas).
+func show_state(state: EnemyBrain.State, progress: float, attack: AttackData, shove: Vector3,
+		velocity: Vector3, facing: Vector3, delta: float) -> void:
 	_time += delta
 	var k := 1.0 - exp(-SMOOTH_PER_S * delta)
 	var local := Vector3(velocity.x, 0, velocity.z).rotated(Vector3.UP, -atan2(facing.x, facing.z))
@@ -79,39 +85,39 @@ func advance(brain: EnemyBrain, velocity: Vector3, facing: Vector3, delta: float
 		if backward:
 			twist = wrapf(twist + PI, -PI, PI)
 	_twist = lerp_angle(_twist, twist, k)
-	_step_attack(brain, delta)
+	_step_attack(state, progress, attack, delta)
 	var push := Vector2.ZERO
-	if brain.state == EnemyBrain.State.STAGGER:
-		var way := brain.push.rotated(Vector3.UP, -atan2(facing.x, facing.z))
-		push = Vector2(way.x, way.z) * KNOCK_LEAN * (1.0 - brain.progress)
+	if state == EnemyBrain.State.STAGGER:
+		var way := shove.rotated(Vector3.UP, -atan2(facing.x, facing.z))
+		push = Vector2(way.x, way.z) * KNOCK_LEAN * (1.0 - progress)
 	_knock = _knock.lerp(push, 1.0 - exp(-26.0 * delta))
-	var dead := brain.progress if brain.state == EnemyBrain.State.DEAD else 0.0
+	var dead := progress if state == EnemyBrain.State.DEAD else 0.0
 	_pose_body(dead)
 	_pose_leg(leg_left, phase, hip_side_m, 0.0)
 	_pose_leg(leg_right, fposmod(phase + 0.5, 1.0), -hip_side_m, limp)
 	_pose_arms(dead)
-	_pose_fall(brain, facing, dead)
+	_pose_fall(shove, facing, dead)
 
 
-func _step_attack(brain: EnemyBrain, delta: float) -> void:
-	var attacking := brain.state in [EnemyBrain.State.WINDUP, EnemyBrain.State.ACTIVE, EnemyBrain.State.RECOVER]
+func _step_attack(state: EnemyBrain.State, progress: float, attack: AttackData, delta: float) -> void:
+	var attacking := state in [EnemyBrain.State.WINDUP, EnemyBrain.State.ACTIVE, EnemyBrain.State.RECOVER]
 	var shine := 0.0
 	if attacking:
-		if brain.attack != _last_attack:
-			_last_attack = brain.attack
+		if attack != _last_attack:
+			_last_attack = attack
 			_from_pose = _pose
 			_from_weight = _weight
-		var pose := EnemyPoses.at(brain.attack.pose, brain.state, brain.progress)
+		var pose := EnemyPoses.at(attack.pose, state, progress)
 		_weight = pose[&"weight"]
-		if brain.state == EnemyBrain.State.WINDUP:
+		if state == EnemyBrain.State.WINDUP:
 			if _from_weight > 0.01:
 				pose = EnemyPoses.mixed(_from_pose, pose, _weight)
 			_weight = lerpf(_from_weight, 1.0, _weight)
-			shine = brain.progress * brain.progress
+			shine = progress * progress
 			pose[&"blade"] += Vector2(sin(_time * 71.0), sin(_time * 59.0)) * 0.04 * shine
 			pose[&"right_elbow"] += sin(_time * 67.0) * 0.04 * shine
-		elif brain.state == EnemyBrain.State.ACTIVE:
-			shine = 1.0 - brain.progress
+		elif state == EnemyBrain.State.ACTIVE:
+			shine = 1.0 - progress
 		_pose = pose
 	else:
 		_weight *= exp(-14.0 * delta)
@@ -184,12 +190,12 @@ func _pose_arms(dead: float) -> void:
 
 
 ## Salto do golpe; na morte, tomba para onde foi empurrado e afunda.
-func _pose_fall(brain: EnemyBrain, facing: Vector3, dead: float) -> void:
+func _pose_fall(shove: Vector3, facing: Vector3, dead: float) -> void:
 	var lift: float = _pose[&"lift"] * _weight
 	if dead <= 0.0:
 		body.transform = Transform3D(Basis.IDENTITY, Vector3.UP * lift)
 		return
-	var way := brain.push.rotated(Vector3.UP, -atan2(facing.x, facing.z))
+	var way := shove.rotated(Vector3.UP, -atan2(facing.x, facing.z))
 	way.y = 0.0
 	way = way.normalized() if way.length() > 0.01 else Vector3.FORWARD
 	var drop := clampf((dead - 0.05) / (FALL_PART - 0.05), 0.0, 1.0)

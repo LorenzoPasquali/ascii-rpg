@@ -19,6 +19,8 @@
 [ext_resource type="PackedScene" path="res://world/kit/enemy_spot.tscn" id="enemy_spot"]
 [ext_resource type="PackedScene" path="res://world/kit/demon_piece.tscn" id="demon_piece"]
 [ext_resource type="PackedScene" path="res://world/kit/gate.tscn" id="gate"]
+[ext_resource type="PackedScene" path="res://bosses/boss_arena.tscn" id="boss_arena"]
+[ext_resource type="PackedScene" path="res://bosses/types/arm_demon.tscn" id="arm_demon"]
 [ext_resource type="PackedScene" path="res://world/kit/area_exit.tscn" id="area_exit"]
 [ext_resource type="PackedScene" path="res://world/kit/limit.tscn" id="limit"]
 [ext_resource type="PackedScene" path="res://world/props/tree_dead.tscn" id="tree_dead"]
@@ -295,6 +297,19 @@ rotation_degrees = Vector3(0, 180, 0)
 position = Vector3(0, 0, -27)
 rotation_degrees = Vector3(0, 25, 0)
 demon = &"boss_0"
+
+[node name="ArenaDoor" parent="Passages" instance=ExtResource("gate")]
+position = Vector3(0, 0, -15)
+id = &"prologue_arena"
+opens = 3
+
+[node name="BossArena1" parent="." node_paths=PackedStringArray("piece", "door") instance=ExtResource("boss_arena")]
+position = Vector3(0, 0, -29)
+demon = &"boss_0"
+boss_scene = ExtResource("arm_demon")
+piece = NodePath("../Scenery/DemonPiece1")
+door = NodePath("../Passages/ArenaDoor")
+size_m = Vector2(22, 21)
 
 [node name="Brazier3" parent="Scenery" instance=ExtResource("brazier")]
 position = Vector3(-6, 0, -33.5)

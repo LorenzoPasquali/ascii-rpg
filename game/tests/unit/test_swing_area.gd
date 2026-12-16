@@ -82,3 +82,27 @@ func test_walls_stop_the_blade():
 	world.add_child(wall)
 	await wait_physics_frames(2)
 	assert_eq(_sweep().size(), 0)
+
+
+func test_a_spin_only_hits_where_the_tail_is_now():
+	var spin := AttackData.new()
+	spin.reach_m = 5.5
+	spin.arc_deg = 360.0
+	spin.width_deg = 70.0
+	var front := Vector3(0, 0, 4)
+	assert_false(SwingArea.covers(Vector3.ZERO, Vector3.BACK, front, 0.3, spin, 0.3, true))
+	assert_true(SwingArea.covers(Vector3.ZERO, Vector3.BACK, front, 0.3, spin, 0.55, true))
+	assert_false(SwingArea.covers(Vector3.ZERO, Vector3.BACK, front, 0.3, spin, 0.9, true), "já passou")
+
+
+func test_a_body_in_many_parts_is_hit_once_and_on_the_head():
+	var owner_body := Node3D.new()
+	world.add_child(owner_body)
+	var chest := _target(Vector3(0, 0, 1.2))
+	var head := _target(Vector3(0.3, 0, 1.4))
+	for box: Hurtbox in [chest, head]:
+		box.body = owner_body
+	head.part = &"head"
+	await wait_physics_frames(2)
+	assert_eq(_sweep(), [head] as Array[Hurtbox])
+	assert_eq(_sweep().size(), 0)

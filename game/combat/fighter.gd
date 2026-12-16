@@ -14,7 +14,7 @@ signal guard_broken
 ## O gole desceu: é aqui que a dose sai e o efeito vale.
 signal item_taken(item: ItemData)
 
-enum State { FREE, WINDUP, CHARGE, ACTIVE, RECOVER, BLOCK, STAGGER, DEAD, USE, REST }
+enum State { FREE, WINDUP, CHARGE, ACTIVE, RECOVER, BLOCK, STAGGER, DEAD, USE, REST, DOWN }
 enum Hand { LEFT, RIGHT }
 
 ## Parte da volta a partir da qual o próximo golpe pode emendar.
@@ -33,6 +33,16 @@ const STAGGER_MPS := 3.0
 const USE_WALK := 0.35
 ## Tempo do gesto de ajoelhar.
 const KNEEL_S := 0.9
+## Jogado longe: voa, fica caído e se levanta.
+const FLY_S := 0.45
+const LIE_S := 0.5
+const GET_UP_S := 0.6
+## Depois do voo ele ainda escorrega.
+const SLIDE_S := 0.25
+const FLY_PART := 0.85
+## O escudo segura o golpe, mas não o peso.
+const SHIELD_PUSH_M := 2.5
+const SHIELD_PUSH_S := 0.3
 ## Antes disto ninguém levanta: dá tempo de a tela escurecer e voltar.
 const REST_S := 2.1
 
@@ -68,6 +78,9 @@ var _poise_wait := 0.0
 var _rest_shift := Vector3.ZERO
 ## Verdadeiro quando o golpe atual foi pedido pelo gatilho pesado (RT/LT).
 var _force_heavy := false
+var _launch_m := 0.0
+var _shove := Vector3.ZERO
+var _shove_time := SHIELD_PUSH_S
 
 
 func _init(stamina: Stamina, health: Health) -> void:
@@ -78,7 +91,7 @@ func _init(stamina: Stamina, health: Health) -> void:
 ## `null` esvazia a mão.
 func set_weapon(which: Hand, weapon: WeaponData) -> void:
 	_weapons[which] = weapon
-	if hand == which and state not in [State.STAGGER, State.DEAD]:
+	if hand == which and state not in [State.STAGGER, State.DEAD, State.DOWN]:
 		cancel()
 
 
@@ -88,6 +101,7 @@ func weapon(which: Hand) -> WeaponData:
 
 func step(input: PlayerInput, grounded: bool, delta: float) -> void:
 	_time += delta
+	_shove_time += delta
 	_poise_wait = maxf(_poise_wait - delta, 0.0)
 	var before := maxf(swing_progress, 0.0)
 	swing_progress = -1.0
@@ -133,7 +147,7 @@ func step(input: PlayerInput, grounded: bool, delta: float) -> void:
 				item_taken.emit(item)
 			if _done():
 				_enter(State.FREE, 0.0)
-		State.STAGGER:
+		State.STAGGER, State.DOWN:
 			if _done():
 				_enter(State.FREE, 0.0)
 				_step_free(input, grounded)
@@ -141,21 +155,30 @@ func step(input: PlayerInput, grounded: bool, delta: float) -> void:
 
 ## Um golpe chegou. Devolve se contou (a esquiva e a morte ignoram).
 func receive(hit: Hit, facing: Vector3, invulnerable: bool) -> bool:
-	if invulnerable or state in [State.DEAD, State.REST]:
+	if invulnerable or is_untouchable():
 		return false
 	if state == State.BLOCK and _covers(hit, facing):
-		_stamina.drain(hit.damage * weapon(hand).block_cost_per_damage)
+		_stamina.drain(hit.damage * (1.0 - hit.pierces) * weapon(hand).block_cost_per_damage)
 		blocked.emit(hit)
+		if hit.pierces > 0.0:
+			_health.take(hit.damage * hit.pierces)
+			if _health.is_dead():
+				_die(hit)
+				return true
+		if hit.launch_m > 0.0:
+			_shove = hit.direction * SHIELD_PUSH_M
+			_shove_time = 0.0
 		if _stamina.current <= 0.0:
 			_stagger(hit, GUARD_BREAK_S)
 			guard_broken.emit()
 		return true
 	_health.take(hit.damage)
 	if _health.is_dead():
-		swing_progress = -1.0
-		direction = hit.direction
-		_enter(State.DEAD, DEATH_S)
-	elif state != State.ACTIVE and _poise_wait <= 0.0:
+		_die(hit)
+	elif hit.launch_m > 0.0:
+		_drop(hit)
+		_enter(State.DOWN, FLY_S + LIE_S + GET_UP_S)
+	elif hit.staggers and state != State.ACTIVE and _poise_wait <= 0.0:
 		_stagger(hit, STAGGER_S)
 	hurt.emit(hit)
 	return true
@@ -183,6 +206,12 @@ func move_scale() -> float:
 func forced_velocity(delta: float) -> Variant:
 	if swing_progress >= 0.0:
 		return direction * attack.step_m * _advanced / delta
+	if _shove_time < SHIELD_PUSH_S + delta and state in [State.BLOCK, State.FREE, State.STAGGER]:
+		var left := 1.0 - minf(_shove_time / SHIELD_PUSH_S, 1.0)
+		var before := 1.0 - clampf((_shove_time - delta) / SHIELD_PUSH_S, 0.0, 1.0)
+		return _shove * (before * before - left * left) / delta
+	if _launch_m > 0.0 and state in [State.DEAD, State.DOWN]:
+		return direction * _launch_m * (_flown(_time) - _flown(_time - delta)) / delta
 	match state:
 		State.STAGGER: return direction * STAGGER_MPS * pow(1.0 - progress, 2.0)
 		State.DEAD: return direction * STAGGER_MPS * pow(1.0 - progress, 4.0)
@@ -204,11 +233,22 @@ func can_jump() -> bool:
 
 ## Larga o que estiver fazendo (esquiva, pulo, janela sem foco).
 func cancel() -> void:
-	if state != State.DEAD:
+	if state not in [State.DEAD, State.DOWN]:
+		_shove_time = SHIELD_PUSH_S * 2.0
 		charge = 0.0
 		_force_heavy = false
 		swing_progress = -1.0
 		_enter(State.FREE, 0.0)
+
+
+## Caído, morto ou ajoelhado no fogo: nada o acerta.
+func is_untouchable() -> bool:
+	return state in [State.DOWN, State.DEAD, State.REST]
+
+
+## Segundos desde que foi jogado longe; -1 se não foi.
+func thrown_s() -> float:
+	return _time if state == State.DOWN else -1.0
 
 
 func is_free() -> bool:
@@ -244,6 +284,8 @@ func rise() -> bool:
 
 func revive() -> void:
 	_health.refill()
+	_launch_m = 0.0
+	_shove_time = SHIELD_PUSH_S * 2.0
 	_combo = 0
 	_poise_wait = 0.0
 	charge = 0.0
@@ -298,6 +340,26 @@ func _swing() -> void:
 	_stamina.drain(attack.stamina_cost)
 	_enter(State.ACTIVE, attack.active_s)
 	swung.emit()
+
+
+func _die(hit: Hit) -> void:
+	_drop(hit)
+	_enter(State.DEAD, DEATH_S)
+
+
+## Larga o golpe que estiver dando: o corpo agora é do empurrão.
+func _drop(hit: Hit) -> void:
+	swing_progress = -1.0
+	charge = 0.0
+	_force_heavy = false
+	direction = hit.direction
+	_launch_m = hit.launch_m
+
+
+## Parte do caminho já feita `seconds` depois da pancada, de 0 a 1.
+static func _flown(seconds: float) -> float:
+	var left := 1.0 - clampf((seconds - FLY_S) / SLIDE_S, 0.0, 1.0)
+	return clampf(seconds / FLY_S, 0.0, 1.0) * FLY_PART + (1.0 - left * left) * (1.0 - FLY_PART)
 
 
 func _stagger(hit: Hit, seconds: float) -> void:

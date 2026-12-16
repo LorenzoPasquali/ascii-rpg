@@ -24,6 +24,15 @@ func begin(progress: Progress) -> void:
 	visible = not progress.has_had_piece(demon)
 
 
+## O dono ainda está de pé: só aparece quando ele cair.
+func wait_for_boss() -> void:
+	visible = false
+
+
+func appear() -> void:
+	visible = _progress != null and not _progress.has_had_piece(demon)
+
+
 func prompt() -> String:
 	return "pegar"
 

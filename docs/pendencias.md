@@ -201,6 +201,15 @@ Nenhuma atrapalha o teste; ficam para quando a pessoa quiser.
 - Enquanto volta ao posto, o inimigo não perde vida, mas as faíscas do golpe
   ainda aparecem.
 
+## Fase 8: chefes (esperando teste)
+
+- **Nomes**: na barra estão `DEMÔNIO` e `DRAGÃO`, provisórios. Quais nomes?
+- **Dificuldade**: numa simulação, quem esquiva de 7 em cada 10 golpes vence
+  o dragão perto de metade das vezes, em 1,5 a 2 minutos. O demônio é bem
+  mais fácil (é o primeiro). Diga se ficou fácil ou difícil demais.
+- **Do outro lado da ponte partida** há um baú com 400 de moeda: o prêmio de
+  quem volta com o pulo. A Região 2 ainda não existe.
+
 ## Decisões que tomei sozinho
 
 Todas dão para desfazer.
@@ -230,3 +239,12 @@ Todas dão para desfazer.
   neles no meio da luta.
 - **Grama em quase todo o chão** (quatro campos): fica mais perto do clima
   pedido e testa melhor a velocidade.
+- **Dragão mais leve de bater que no plano**: os danos ficaram uns 20%
+  menores e as esperas entre golpes, maiores. Com os números do plano, a
+  simulação dava 6% de vitória. Os avisos não ficaram mais curtos.
+- **Dragão com ~34 mil triângulos** (o plano dizia 14 mil): abaixo disso as
+  placas e o rosto se desfaziam. No Chrome a luta fica em 63 a 67 FPS.
+- **O fogo não faz cambalear**: senão o primeiro toque prendia a pessoa no
+  jato até o fim.
+- **Primeira vez que o fogo aparece** pode dar um tranco curto (um quadro
+  de 0,1 s): é o navegador preparando o efeito. Some nas vezes seguintes.

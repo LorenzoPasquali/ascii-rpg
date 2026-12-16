@@ -6,10 +6,12 @@ extends Node3D
 
 signal opened(gate: Gate)
 
-enum Opens { FROM_INSIDE, WITH_PIECE, NEVER }
+enum Opens { FROM_INSIDE, WITH_PIECE, NEVER, ARENA }
 
 const RISE_M := 2.5
 const RISE_S := 1.4
+const DROP_S := 0.35
+const WORLD_LAYER := 0b0001
 
 @export var id: StringName:
 	set(value):
@@ -18,7 +20,8 @@ const RISE_S := 1.4
 ## De dentro: só abre por quem está do lado da seta azul (Z).
 ## Com pedaço: abre sozinha quando o pedaço do demônio é pego.
 ## Nunca: ainda não há nada do outro lado.
-@export_enum("Por dentro", "Com um pedaço", "Nunca") var opens := 0
+## Da arena: começa aberta, e quem a fecha e abre é a `BossArena`.
+@export_enum("Por dentro", "Com um pedaço", "Nunca", "Da arena") var opens := 0
 @export var demon: StringName
 @export var bars: Node3D
 @export var body: StaticBody3D
@@ -26,6 +29,7 @@ const RISE_S := 1.4
 var is_open := false
 
 var _progress: Progress
+var _move: Tween
 
 
 func _ready() -> void:
@@ -35,6 +39,11 @@ func _ready() -> void:
 
 func begin(progress: Progress) -> void:
 	_progress = progress
+	if opens == Opens.ARENA:
+		is_open = true
+		body.collision_layer = 0
+		bars.position.y = RISE_M
+		return
 	if progress.is_opened(id) or _has_piece():
 		_set_open()
 		bars.position.y = RISE_M
@@ -54,6 +63,30 @@ func open() -> void:
 	create_tween().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN_OUT) \
 			.tween_property(bars, "position:y", RISE_M, RISE_S)
 	opened.emit(self)
+
+
+## Só a da arena: cai de uma vez atrás de quem entrou.
+func shut() -> void:
+	if opens != Opens.ARENA or not is_open:
+		return
+	is_open = false
+	body.collision_layer = WORLD_LAYER
+	_slide(0.0, DROP_S)
+
+
+func let_through() -> void:
+	if opens != Opens.ARENA or is_open:
+		return
+	is_open = true
+	body.collision_layer = 0
+	_slide(RISE_M, RISE_S)
+
+
+func _slide(to: float, seconds: float) -> void:
+	if _move != null:
+		_move.kill()
+	_move = create_tween().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN if to <= 0.0 else Tween.EASE_IN_OUT)
+	_move.tween_property(bars, "position:y", to, seconds)
 
 
 func prompt() -> String:

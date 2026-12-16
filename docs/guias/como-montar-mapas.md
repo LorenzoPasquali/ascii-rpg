@@ -84,7 +84,8 @@ deixe-a dentro do grupo que combina com ela (só organização).
 | `enemy_spot` | **Type**: Arrastado, Ligeiro ou Pesado. **Group**: quem tem o mesmo nome ataca um de cada vez. Olha para a seta azul |
 | `entrance` | **Id**: o nome do lugar onde se chega |
 | `area_exit` | **Target Area**: a área de destino. **Target Entrance**: a entrada de lá |
-| `gate` | **Id** e **Opens**: por dentro (quem está do lado da seta azul), com um pedaço, ou nunca |
+| `gate` | **Id** e **Opens**: por dentro (quem está do lado da seta azul), com um pedaço, nunca, ou da arena (começa aberta e a luta a fecha) |
+| `bosses/boss_arena` | **Demon**, **Boss Scene** (o chefe, de `bosses/types/`), **Piece** (o `demon_piece` que ele deixa) e **Door** (uma grade do tipo "da arena"). O chefe nasce no centro, virado para a seta azul; a caixa vermelha é onde a luta começa. Deixe folga entre ela e a porta |
 | `chest` | **Id**: um nome que nenhum outro tenha. **Money**: quanto de moeda. **Gear**: `sword` ou `shield` (pode ficar vazio). A frente é a seta azul. Ponha um `paving` embaixo, para o capim não o esconder |
 | `altar`, `demon_piece` | **Demon**: de qual demônio é |
 

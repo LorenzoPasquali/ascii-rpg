@@ -39,6 +39,8 @@ var zoom := 1.0:
 
 ## Alvo travado: a câmera se desloca um pouco para ele.
 var focus: Node3D
+## Sem alvo travado, o que também precisa caber na tela (o chefe da luta).
+var company: Node3D
 ## 0 desliga o tremor (para a opção do menu).
 var shake_scale := 1.0
 ## Deslocamento do tremor neste quadro. Quem lê a mira desconta isto.
@@ -141,8 +143,9 @@ func _target_point() -> Vector3:
 	var at := target.get_global_transform_interpolated().origin
 	if target.has_method("camera_point"):
 		at = target.call("camera_point")
-	if is_instance_valid(focus):
-		var to := focus.global_position - at
+	var other := focus if is_instance_valid(focus) else company
+	if is_instance_valid(other):
+		var to := other.global_position - at
 		to.y = 0.0
 		at += (to * FOCUS_SHARE).limit_length(FOCUS_MAX_M)
 	return at

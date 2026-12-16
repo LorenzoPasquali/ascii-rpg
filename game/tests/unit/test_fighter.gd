@@ -310,3 +310,92 @@ func test_each_attribute_has_its_own_blow():
 	_with(&"dexterity", 30)
 	_full_heavy()
 	assert_almost_eq(swings[0], 60.0, 0.01)
+
+
+func _launch(damage := 35.0, direction := Vector3.FORWARD) -> Hit:
+	var hit := _hit(damage, direction)
+	hit.launch_m = 7.0
+	return hit
+
+
+## Anda só pelo que o golpe impõe e devolve quanto foi.
+func _carried(seconds: float) -> float:
+	var way := Vector3.ZERO
+	for i in roundi(seconds / DT):
+		fighter.step(input, true, DT)
+		var push: Variant = fighter.forced_velocity(DT)
+		if push != null:
+			way += push * DT
+	return way.length()
+
+
+func test_a_launch_carries_him_the_whole_way():
+	assert_true(fighter.receive(_launch(), Vector3.BACK, false))
+	assert_eq(fighter.state, Fighter.State.DOWN)
+	assert_eq(health.current, 65.0)
+	assert_almost_eq(_carried(2.0), 7.0, 0.05)
+
+
+func test_nothing_hits_him_while_he_is_down():
+	fighter.receive(_launch(), Vector3.BACK, false)
+	for i in 5:
+		_go(0.3)
+		assert_true(fighter.is_untouchable())
+		assert_false(fighter.receive(_launch(), Vector3.BACK, false))
+	assert_eq(health.current, 65.0)
+
+
+func test_he_gets_up_free():
+	fighter.receive(_launch(), Vector3.BACK, false)
+	_go(Fighter.FLY_S + Fighter.LIE_S + Fighter.GET_UP_S - 0.05)
+	assert_false(fighter.can_dodge())
+	_go(0.1)
+	assert_eq(fighter.state, Fighter.State.FREE)
+	assert_false(fighter.is_untouchable())
+
+
+func test_a_launch_interrupts_even_the_swing():
+	_click()
+	_go(0.2)
+	assert_eq(fighter.state, Fighter.State.ACTIVE)
+	fighter.receive(_launch(), Vector3.BACK, false)
+	assert_eq(fighter.state, Fighter.State.DOWN)
+	assert_eq(fighter.swing_progress, -1.0)
+
+
+func test_the_shield_turns_a_launch_into_a_push():
+	_raise_shield()
+	input.facing = Vector3.BACK
+	fighter.receive(_launch(), Vector3.BACK, false)
+	assert_eq(fighter.state, Fighter.State.BLOCK)
+	assert_eq(health.current, 100.0)
+	var way := 0.0
+	for i in 40:
+		input.left.update(false, true, DT)
+		fighter.step(input, true, DT)
+		var push: Variant = fighter.forced_velocity(DT)
+		way += push.length() * DT if push != null else 0.0
+	assert_almost_eq(way, Fighter.SHIELD_PUSH_M, 0.05)
+	assert_null(fighter.forced_velocity(DT))
+
+
+func test_piercing_damage_goes_through_the_shield():
+	_raise_shield()
+	var fire := _hit(20.0)
+	fire.pierces = 0.5
+	fighter.receive(fire, Vector3.BACK, false)
+	assert_eq(health.current, 90.0)
+	assert_eq(fighter.state, Fighter.State.BLOCK)
+	health.take(85.0)
+	fighter.receive(fire, Vector3.BACK, false)
+	assert_eq(fighter.state, Fighter.State.DEAD)
+
+
+func test_a_killing_launch_still_kills():
+	fighter.receive(_launch(200.0), Vector3.BACK, false)
+	assert_eq(fighter.state, Fighter.State.DEAD)
+	assert_almost_eq(_carried(1.2), 7.0, 0.1)
+	_go(3.0)
+	assert_eq(fighter.state, Fighter.State.DEAD)
+	fighter.revive()
+	assert_eq(fighter.state, Fighter.State.FREE)

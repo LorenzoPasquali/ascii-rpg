@@ -13,6 +13,10 @@ const EMPTY := "░"
 ## Segundos em que o pedaço recém-perdido ainda aparece, apagado.
 @export var lost_s := 0.0
 
+## Blocos da barra, seja qual for o máximo. Zero: cresce com ele.
+@export var fixed_width := 0
+
+var _source: RefCounted
 var _width := WIDTH
 var _ratio := 1.0
 var _shown := 1.0
@@ -29,13 +33,17 @@ static func format_bar(ratio: float, width: int, before := 0.0) -> String:
 
 ## `source` tem `current`, `maximum` e o sinal `changed`.
 func watch(source: RefCounted) -> void:
+	if _source != null:
+		_source.changed.disconnect(show_value)
+	_source = source
 	source.changed.connect(show_value)
-	_shown = source.current / source.maximum
+	_ratio = source.current / source.maximum
+	_shown = _ratio
 	show_value(source.current, source.maximum)
 
 
 func show_value(current: float, maximum: float) -> void:
-	_width = WIDTH + maxi(ceili((maximum - START_VALUE) / VALUE_PER_EXTRA_BLOCK), 0)
+	_width = fixed_width if fixed_width > 0 else WIDTH + maxi(ceili((maximum - START_VALUE) / VALUE_PER_EXTRA_BLOCK), 0)
 	var ratio := current / maximum
 	if ratio < _ratio and lost_s > 0.0:
 		_wait = lost_s

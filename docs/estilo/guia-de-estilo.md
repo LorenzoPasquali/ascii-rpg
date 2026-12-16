@@ -146,6 +146,19 @@ detalhe miúdo. O manto e as pontas do cachecol têm ossos (`ClothChain`), e a s
 - Morto, cai para onde foi empurrado e se desfaz em letras cinzentas.
 - A barrinha de vida só aparece depois do primeiro dano e some em 4 s.
 
+## Chefes
+
+- Feitos por código, como o resto: `dev/models/boss_models.gd` (demônio do
+  prólogo) e `dev/models/dragon_models.gd` (dragão). Gerar de novo com
+  `-- chefes` ou `-- dragao` em `dev/build_models.gd`.
+- Dragão: ardósia escura, barriga e chifres cor de osso, asas de couro
+  cinza-arroxeado; olhos frios, sem cor. O joelho roubado é pálido, de pele
+  de gente, amarrado com corda: tem de destoar.
+- O fogo é o único laranja da luta: chama, letras `& * + .` e a luz que ele
+  joga no chão. O aviso dos golpes é o brilho frio de sempre.
+- Barra do chefe: embaixo, no centro, vermelha, 40 blocos, nome provisório
+  em maiúsculas.
+
 ## Ciclo souls
 
 | Efeito | Letras | Cor |

@@ -294,3 +294,28 @@ func test_a_tap_still_winds_up_to_the_side():
 		if frame[0] == Fighter.State.WINDUP:
 			last = frame[1]
 	assert_lt(last.y, 0.35)
+
+
+func test_thrown_he_lies_on_the_ground_and_stands_again():
+	var fighter := Fighter.new(Stamina.new(100.0, 30.0, 0.8), Health.new(100.0))
+	animator.fighter = fighter
+	motor.fighter = fighter
+	var body: Node3D = rig.get_node("Body")
+	var hit := Hit.new(10.0, Vector3.FORWARD, true, null)
+	hit.launch_m = 7.0
+	fighter.receive(hit, Vector3.BACK, false)
+	var highest := 0.0
+	var flattest := 1.0
+	var lowest_head := 2.0
+	for i in 130:
+		fighter.step(input, true, DT)
+		motor.step(input, true, DT)
+		animator.advance(motor, Vector3.BACK, DT)
+		highest = maxf(highest, body.position.y)
+		flattest = minf(flattest, body.basis.y.y)
+		lowest_head = minf(lowest_head, rig.joint(&"head").global_position.y)
+	assert_gt(highest, 0.5, "sai do chão")
+	assert_lt(flattest, 0.2, "deita")
+	assert_gt(lowest_head, -0.05, "não entra no chão")
+	assert_almost_eq(body.basis.y.y, 1.0, 0.001)
+	assert_almost_eq(body.position.length(), 0.0, 0.001)

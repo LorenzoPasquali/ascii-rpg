@@ -63,6 +63,9 @@ const WRIST := Vector3(0, -0.235, 0.01)
 ## Ajoelhado no joelho bom, com a perna de pau esticada à frente.
 const KNEEL_HIP_M := 0.56
 const RISE_S := 0.5
+## Jogado longe: altura do voo, e do meio do corpo deitado.
+const FLY_HIGH_M := 0.75
+const LYING_M := 0.25
 
 @export var rig: PlayerRig
 @export var body: Node3D
@@ -146,6 +149,13 @@ func advance(motor: PlayerMotor, facing: Vector3, delta: float) -> void:
 	var speed := move.length()
 	var local := move.rotated(Vector3.UP, -atan2(facing.x, facing.z))
 	var airborne := motor.state == PlayerMotor.State.AIR
+	var thrown := fighter.thrown_s() if fighter != null else -1.0
+	var flying := thrown >= 0.0 and thrown < Fighter.FLY_S * 0.55
+	if thrown >= 0.0:
+		# Voando ou no chão, as pernas não andam.
+		move = Vector3.ZERO
+		speed = 0.0
+		local = Vector3.ZERO
 	var rolling := motor.state == PlayerMotor.State.DODGE
 
 	_pace = lerpf(_pace, speed, k)
@@ -153,7 +163,7 @@ func advance(motor: PlayerMotor, facing: Vector3, delta: float) -> void:
 		phase = wrapf(phase + speed * delta / Gait.stride_m(_pace) * (-1.0 if is_backward(facing, move) else 1.0), 0.0, 1.0)
 	_going = lerpf(_going, clampf(speed / 1.5, 0.0, 1.0), k)
 	_run = clampf((_pace - Gait.WALK_MPS) / (Gait.RUN_MPS - Gait.WALK_MPS), 0.0, 1.0)
-	_air = lerpf(_air, 1.0 if airborne else 0.0, k)
+	_air = lerpf(_air, 1.0 if airborne or flying else 0.0, k)
 	_fall_pose = lerpf(_fall_pose, smoothstep(1.0, -4.0, motor.velocity.y) if airborne else 0.0, k)
 	_tuck = lerpf(_tuck, 1.0 if rolling and motor.dodge_progress < 0.72 else 0.0, 1.0 - exp(-SMOOTH_PER_S * 2.0 * delta))
 	_hip_yaw = lerp_angle(_hip_yaw, legs_yaw(facing, move), k)
@@ -233,6 +243,10 @@ func _step_kneel(delta: float) -> void:
 	var resting := fighter != null and fighter.state == Fighter.State.REST
 	_kneel_time = move_toward(_kneel_time, 1.0 if resting else 0.0, delta / (Fighter.KNEEL_S if resting else RISE_S))
 	_kneel = smoothstep(0.0, 1.0, _kneel_time)
+	var rise := _rising()
+	if rise > 0.0:
+		# Levanta passando pelo joelho.
+		_kneel = maxf(_kneel, smoothstep(0.22, 0.5, rise) * (1.0 - smoothstep(0.6, 1.0, rise)))
 
 
 func _on_attack_started() -> void:
@@ -247,6 +261,23 @@ func _on_blocked(_hit: Hit) -> void:
 
 func _fall_down() -> float:
 	return fighter.progress if fighter != null and fighter.state == Fighter.State.DEAD else 0.0
+
+
+## 0 a 1: quanto já se levantou depois de ser jogado longe.
+func _rising() -> float:
+	var thrown := fighter.thrown_s() if fighter != null else -1.0
+	return clampf((thrown - Fighter.FLY_S - Fighter.LIE_S) / Fighter.GET_UP_S, 0.0, 1.0)
+
+
+## 0 a 1: quanto o corpo está mole, sem segurar os braços.
+func _limp() -> float:
+	if fighter != null and fighter.thrown_s() >= 0.0:
+		return smoothstep(0.1, 0.4, fighter.thrown_s()) * (1.0 - smoothstep(0.0, 0.4, _rising()))
+	return smoothstep(0.1, 0.5, _fall_down())
+
+
+func _lying() -> float:
+	return _limp() if fighter != null and fighter.thrown_s() >= 0.0 else 0.0
 
 
 func _step_squat(motor: PlayerMotor, delta: float) -> void:
@@ -341,6 +372,9 @@ func _pose_good_leg() -> void:
 	pitch = lerpf(pitch, lerpf(0.6, 0.25, _fall_pose), _air)
 	ball = ball.lerp(Vector3(0.1, 0.46, 0.42), _tuck)
 	pitch = lerpf(pitch, 0.5, _tuck)
+	# Mole, a perna fica esticada.
+	ball = ball.lerp(Vector3(0.15, -0.02, 0.04), _lying())
+	pitch = lerpf(pitch, 0.7, _lying())
 	ball = ball.lerp(Vector3(0.14, 0.02, -0.44), _kneel)
 	pitch = lerpf(pitch, 1.15, _kneel)
 	ball += Vector3(0.02, _step_lift(), _stance())
@@ -358,6 +392,7 @@ func _pose_peg_leg() -> void:
 	var tip := Vector3(-0.15, 0.0, -0.1).lerp(Vector3(lerpf(-0.11, -0.07, _run), step.y * 0.85, step.z - 0.05), _going)
 	tip = tip.lerp(Vector3(-0.17, lerpf(0.2, 0.06, _fall_pose), lerpf(-0.36, -0.2, _fall_pose)), _air)
 	tip = tip.lerp(Vector3(-0.14, 0.42, 0.4), _tuck)
+	tip = tip.lerp(Vector3(-0.2, 0.04, 0.02), _lying())
 	tip = tip.lerp(Vector3(-0.22, 0.02, 0.66), _kneel)
 	tip.z -= _stance() * 0.8
 	_bend_leg(&"leg_right", _to_hip(tip, -HIP_SIDE_M), PEG_SHIN_M)
@@ -513,7 +548,7 @@ func _hold(side: Fighter.Hand, aim: Vector3) -> void:
 		var shield := weapon != null and weapon.blocks and fighter.state != Fighter.State.USE
 		if not shield:
 			# Morto, a arma deita no chão ao lado do corpo.
-			aim = aim.slerp(Vector3(aim.x, -4.0, aim.z).normalized(), smoothstep(0.15, 0.5, _fall_down()))
+			aim = aim.slerp(Vector3(aim.x, -4.0, aim.z).normalized(), _limp())
 		hand.basis = holder.inverse() * (_strapped(holder * Vector3.DOWN, aim) if shield else gripped(holder * Vector3.DOWN, aim))
 		palm = hand.basis if shield else _palm(hand.basis)
 		hand.position = wrist + palm * Vector3(GRIP_M[side], 0.0, 0.0)
@@ -560,7 +595,7 @@ static func _strapped(forearm: Vector3, front: Vector3) -> Basis:
 ## Ombro e cotovelo; a junta da mão acompanha o antebraço da parte.
 func _set_arm(arm: StringName, turn: Quaternion, elbow: float, side: Fighter.Hand) -> void:
 	# Golpeado, os braços abrem; morto, caem moles.
-	var limp := smoothstep(0.1, 0.5, _fall_down())
+	var limp := _limp()
 	var out := 1.0 if side == Fighter.Hand.LEFT else -1.0
 	turn = turn.slerp(Quaternion(Vector3.BACK, 0.9 * out), limp)
 	rig.joint(arm).quaternion = Quaternion(Vector3.BACK, _knock.length() * 1.1 * out) * turn
@@ -622,7 +657,7 @@ func _pose_cloth(fall: float, delta: float) -> void:
 ## Cambalhota inteira na direção da esquiva, girando pelo meio do corpo.
 func _pose_roll(motor: PlayerMotor) -> void:
 	if motor.state != PlayerMotor.State.DODGE:
-		body.transform = _fallen()
+		body.transform = _thrown() if fighter != null and fighter.thrown_s() >= 0.0 else _fallen()
 		return
 	# Pelo giro do boneco, e não pela mira: ele ainda está virando para ela.
 	var direction := motor.dodge_direction.rotated(Vector3.UP, -rig.rotation.y)
@@ -642,6 +677,19 @@ func _fallen() -> Transform3D:
 	# Cai acelerando e quica de leve.
 	var angle := 1.5 * drop * drop - 0.09 * sin(PI * clampf((t - 0.52) / 0.2, 0.0, 1.0))
 	return Transform3D(Basis(Vector3.UP.cross(way).normalized(), angle), Vector3.UP * 0.16 * drop)
+
+
+## Jogado longe: sai do chão deitando no ar, bate, quica e fica; depois o
+## tronco sobe enquanto ele se apoia no joelho.
+func _thrown() -> Transform3D:
+	var t := fighter.thrown_s()
+	var way := fighter.direction.rotated(Vector3.UP, -rig.rotation.y)
+	var air := clampf(t / Fighter.FLY_S, 0.0, 1.0)
+	var bounce := clampf((t - Fighter.FLY_S) / 0.2, 0.0, 1.0)
+	var down := smoothstep(0.0, 0.75, air) * (1.0 - smoothstep(0.0, 0.5, _rising()))
+	var angle := 1.5 * down + 0.12 * sin(PI * bounce)
+	var up := LYING_M * down + FLY_HIGH_M * 4.0 * air * (1.0 - air) + 0.09 * sin(PI * bounce)
+	return Transform3D(Basis(Vector3.UP.cross(way).normalized(), angle), Vector3.UP * up)
 
 
 func _child(slot: StringName, path: NodePath) -> Node3D:

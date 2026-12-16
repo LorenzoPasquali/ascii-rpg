@@ -501,8 +501,12 @@ func _on_swung() -> void:
 func _on_struck(hit: Hit) -> void:
 	if not fighter.receive(hit, facing, motor.is_invulnerable()):
 		return
+	if fighter.state == Fighter.State.DOWN:
+		# Pego no fim da esquiva, ele não termina a cambalhota.
+		motor.stop()
+		facing = -hit.direction if facing.dot(hit.direction) <= 0.0 else hit.direction
 	freeze(hit.freeze_s)
-	impact.emit(0.3 if fighter.state == Fighter.State.BLOCK else 0.6)
+	impact.emit(1.0 if hit.launch_m > 0.0 else 0.3 if fighter.state == Fighter.State.BLOCK else 0.6)
 
 
 func _on_blocked(hit: Hit) -> void:

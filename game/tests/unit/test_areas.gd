@@ -1,7 +1,7 @@
 extends GutTest
 # As áreas de verdade: montadas sem erro e possíveis de atravessar a pé.
 
-const NAMES: Array[StringName] = [&"prologue", &"hub", &"main_1"]
+const NAMES: Array[StringName] = [&"prologue", &"hub", &"main_1", &"main_1_boss"]
 const PATH := "user://test_save.json"
 
 func after_each():
@@ -148,8 +148,10 @@ func test_the_piece_goes_to_the_altar_and_returns_the_arm():
 	await wait_physics_frames(3)
 	assert_eq(world.area.id, &"prologue")
 	assert_false(world.player.abilities.second_hand)
+	world.area.arenas()[0].boss.slain.emit(world.area.arenas()[0].boss)
 	for node in world.area.pieces():
 		if node is DemonPiece:
+			node.appear()
 			node.interact(world.player)
 	world.go_to(&"hub", &"from_prologue")
 	await wait_seconds(Fade.FADE_S * 2.0 + Fade.DARK_S + 0.2)
@@ -164,6 +166,81 @@ func test_the_piece_goes_to_the_altar_and_returns_the_arm():
 	assert_false(world.player.in_menu)
 	var saved := SaveFile.new(PATH).read()
 	assert_eq(saved.altars, [&"boss_0"] as Array[StringName])
+
+
+func test_the_village_gate_leads_to_the_dragon():
+	var area := await _area(&"main_1")
+	var start := area.place_named(&"start")
+	var gate := _gate(area, &"main_1_boss")
+	var beyond := _find(area, "ToBoss").global_position
+	assert_false(_reaches(area, start, beyond), "fechado até ele abrir")
+	gate.open()
+	await wait_physics_frames(2)
+	AreaPaths.build(area)
+	await wait_seconds(0.4)
+	assert_true(_reaches(area, start, beyond))
+
+
+func test_the_arena_is_wide_enough():
+	var area := await _area(&"main_1_boss")
+	var arena := area.arenas()[0]
+	assert_true(_reaches(area, area.place_named(&"start"), arena.global_position))
+	var space := area.get_world_3d().direct_space_state
+	for i in 24:
+		var way := Vector3.BACK.rotated(Vector3.UP, TAU * i / 24.0)
+		var ray := PhysicsRayQueryParameters3D.create(Vector3(0, 1, 0) + way * 4.5, Vector3(0, 1, 0) + way * 12.0, 1)
+		assert_true(space.intersect_ray(ray).is_empty(), "livre a %d°" % (i * 15))
+	assert_false(arena.holds(arena.door.global_position + Vector3(0, 0, -1.5)), "a porta não fecha em cima de ninguém")
+
+
+func test_the_way_back_opens_after_the_win():
+	var progress := Progress.new()
+	var area := await _area(&"main_1_boss", progress)
+	var arena := area.arenas()[0]
+	arena.door.shut()
+	arena._on_slain(arena.boss)
+	assert_true(arena.door.is_open)
+	assert_false(_gate(area, &"main_1_boss_end").is_open)
+	progress.take_piece(&"boss_1")
+	_gate(area, &"main_1_boss_end").refresh()
+	assert_true(_gate(area, &"main_1_boss_end").is_open)
+
+
+func test_the_broken_bridge_needs_the_jump():
+	var progress := Progress.new()
+	progress.take_piece(&"boss_1")
+	var area := await _area(&"main_1_boss", progress)
+	var edge := Vector3(0, 0, -21.5)
+	var start := area.place_named(&"start")
+	assert_true(_reaches(area, start, edge))
+	assert_false(_reaches(area, start, _find(area, "ChestFar").global_position + Vector3(0, 0, 1.5)))
+	assert_true(_reaches(area, Vector3(-6, -3, -24.5), edge), "quem cai consegue voltar")
+	# O vão cabe num pulo correndo, com folga.
+	var tuning := PlayerTuning.new()
+	var flight := 2.0 * sqrt(2.0 * tuning.jump_m / tuning.gravity) * tuning.run_mps
+	assert_lt(3.0, flight - 0.8)
+
+
+func test_the_knee_goes_to_the_altar_and_returns_the_jump():
+	SaveFile.new(PATH).erase()
+	var saved := Progress.new()
+	saved.altars = [&"boss_0"]
+	saved.pieces = []
+	saved.take_piece(&"boss_1")
+	SaveFile.new(PATH).write(saved)
+	var world: World = load("res://world/world.tscn").instantiate()
+	world.save_path = PATH
+	world.first_area = &"hub"
+	add_child_autofree(world)
+	await wait_physics_frames(3)
+	assert_false(world.player.abilities.jump)
+	world.go_to(&"hub", &"from_main_1")
+	await wait_seconds(Fade.FADE_S * 2.0 + Fade.DARK_S + 0.2)
+	for node in world.area.pieces():
+		if node is Altar and node.demon == &"boss_1":
+			node.interact(world.player)
+	await wait_seconds(World.OFFER_S + 0.2)
+	assert_true(world.player.abilities.jump)
 
 
 func test_nobody_waits_next_to_a_rest_point():

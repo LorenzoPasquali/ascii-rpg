@@ -19,7 +19,7 @@ ambient_light_source = 2
 ambient_light_color = Color(0.06275, 0.08627, 0.1098, 1)
 ambient_light_energy = 2.0
 
-[node name="World" type="Node3D" node_paths=PackedStringArray("content", "stage", "camera", "stamina_bar", "health_bar", "fade", "lock_ring", "prompt", "money", "slots", "notice", "level_panel", "inventory", "hands", "gain", "dropped", "letters", "player", "rain", "moon", "world_environment", "ascii")]
+[node name="World" type="Node3D" node_paths=PackedStringArray("content", "stage", "camera", "stamina_bar", "health_bar", "fade", "lock_ring", "prompt", "money", "slots", "notice", "level_panel", "inventory", "hands", "gain", "boss_bar", "dropped", "letters", "player", "rain", "moon", "world_environment", "ascii")]
 script = ExtResource("1")
 style = ExtResource("4")
 content = NodePath("Content")
@@ -37,6 +37,7 @@ level_panel = NodePath("Hud/LevelPanel")
 inventory = NodePath("Hud/InventoryPanel")
 hands = [NodePath("Hud/HandLeft"), NodePath("Hud/HandRight")]
 gain = NodePath("Hud/Gain")
+boss_bar = NodePath("Hud/BossBar")
 dropped = NodePath("Content/DroppedMoney")
 letters = NodePath("MoneyLetters")
 player = NodePath("Content/Player")
