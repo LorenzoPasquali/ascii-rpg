@@ -20,7 +20,7 @@ esquiva; **Espaço** pula; o personagem olha para o **cursor do mouse**.
 na mão esquerda, no laboratório. **Esc** (ou **Start**) abre o inventário;
 **F2**, a tela de controles.
 
-### Fase 9a: baú e inventário (esperando o teste)
+### Fase 9a: baú e inventário (aprovada; ajustes finos quando quiser)
 
 1. Andando, as letras das lajotas e das paredes ficam paradas no lugar? Ainda
    dá tontura?
