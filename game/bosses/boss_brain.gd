@@ -8,9 +8,12 @@ signal swung
 signal phase_changed
 signal died
 
-enum State { SLEEP, WALK, WINDUP, ACTIVE, RECOVER, ROAR, DEAD }
+enum State { SLEEP, WALK, WINDUP, ACTIVE, RECOVER, ROAR, DEAD, STAGGER }
 
 const ROAR_S := 1.5
+## Golpe aparado: guarda aberta, e o próximo golpe nele vale mais.
+const STAGGER_S := 1.3
+const RIPOSTE := 2.0
 const DEAD_S := 4.0
 ## Antes do primeiro golpe da luta.
 const WAKE_S := 1.2
@@ -52,6 +55,7 @@ var _angle := 0.0
 var _cooldowns := {}
 ## Os dois últimos golpes.
 var _last: Array[BossMove] = []
+var _riposted := false
 
 
 func _init(data: BossData, health: Health, rng: RandomNumberGenerator) -> void:
@@ -106,7 +110,7 @@ func step(distance_m: float, angle_deg: float, delta: float) -> void:
 			swing_progress = progress
 			_moved = progress - before
 			if _done():
-				if attack.next != null:
+				if attack.next != null and attack.next.from_phase <= phase:
 					attack = attack.next
 					_enter(State.WINDUP, attack.windup_s, true)
 				else:
@@ -117,7 +121,7 @@ func step(distance_m: float, angle_deg: float, delta: float) -> void:
 				_start(next)
 			elif _done():
 				_rest()
-		State.ROAR:
+		State.ROAR, State.STAGGER:
 			if _done():
 				_rest()
 
@@ -127,6 +131,9 @@ func receive(hit: Hit, on_head: bool) -> bool:
 	if state in [State.SLEEP, State.ROAR, State.DEAD]:
 		return false
 	var damage := hit.damage * (1.0 + _data.head_bonus if on_head else 1.0)
+	if state == State.STAGGER and not _riposted:
+		_riposted = true
+		damage *= RIPOSTE
 	var half := _data.life * _data.phase_2_at
 	if phase == 1 and half > 0.0 and _health.current - damage <= half:
 		# Por mais forte que seja o golpe, a segunda parte sempre acontece.
@@ -140,6 +147,15 @@ func receive(hit: Hit, on_head: bool) -> bool:
 		_enter(State.DEAD, DEAD_S)
 		died.emit()
 	return true
+
+
+## O escudo devolveu o golpe: a combinação para aqui.
+func parried() -> void:
+	if state in [State.SLEEP, State.ROAR, State.DEAD]:
+		return
+	swing_progress = -1.0
+	_riposted = false
+	_enter(State.STAGGER, STAGGER_S)
 
 
 func is_fighting() -> bool:

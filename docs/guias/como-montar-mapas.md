@@ -90,6 +90,7 @@ deixe-a dentro do grupo que combina com ela (só organização).
 | `altar`, `demon_piece` | **Demon**: de qual demônio é |
 | `world/swamp/swamp_water` | **Size M**: tamanho da água rasa e barrenta; deixa o passo mais lento |
 | `world/swamp/boardwalk`, `hut`, `reeds`, `swamp_tree` | peças do Pântano (passarela, cabana afundada, juncos, árvore torta) |
+| `world/ruins/arch_broken`, `rubble`, `bell_fallen`, `altar_stone`, `statue` | peças das Ruínas. A `statue` é só enfeite, igual ao inimigo **Sentinela** parado: misture as duas |
 | `ground` (lama) | marque **Mud** para lama escura |
 | `ground_item` | **Id**: um nome que nenhum outro tenha. **Gear** (equipamento, como `mail_head`) ou **Item** (utilizável, como `strength_potion`) e **Count**. O nome aparece em letras quando o personagem chega a 3 m |
 | `enemy_spot` (presente) | **Gift** e **Gift Id**: equipamento que cai na primeira morte desse inimigo, uma vez só |

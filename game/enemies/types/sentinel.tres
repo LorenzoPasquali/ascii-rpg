@@ -1,0 +1,50 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3]
+
+[ext_resource type="Script" path="res://enemies/enemy_data.gd" id="data"]
+[ext_resource type="Script" path="res://combat/attack_data.gd" id="attack"]
+
+[sub_resource type="Resource" id="a"]
+script = ExtResource("attack")
+pose = &"hammer_down"
+windup_s = 0.95
+active_s = 0.18
+recover_s = 1.1
+damage = 30.0
+stamina_cost = 0.0
+reach_m = 2.1
+arc_deg = 60.0
+step_m = 0.6
+freeze_s = 0.1
+from_right = true
+
+[sub_resource type="Resource" id="b"]
+script = ExtResource("attack")
+pose = &"hammer_sweep"
+windup_s = 0.75
+active_s = 0.24
+recover_s = 1.1
+damage = 24.0
+stamina_cost = 0.0
+reach_m = 2.2
+arc_deg = 170.0
+step_m = 0.4
+freeze_s = 0.06
+from_right = true
+
+[resource]
+script = ExtResource("data")
+life = 110.0
+buried = true
+rise_m = 4.0
+bury_m = 0.0
+drops = Array[StringName]([&"stamina_potion", &"strength_potion"])
+drop_chance = 0.2
+money = 80
+walk_mps = 1.0
+chase_mps = 2.2
+needs_heavy_to_stagger = true
+radius_m = 0.46
+height_m = 2.0
+turn_deg_per_s = 150.0
+attacks = Array[ExtResource("attack")]([SubResource("a"), SubResource("b")])
+attack_ranges_m = Array[float]([2.1, 2.1])

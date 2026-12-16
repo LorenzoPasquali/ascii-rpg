@@ -1,0 +1,109 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://world/ruins/meshes/sentinel_arm.res" id="arm"]
+[ext_resource type="ArrayMesh" path="res://world/ruins/meshes/sentinel_forearm.res" id="forearm"]
+[ext_resource type="ArrayMesh" path="res://world/ruins/meshes/sentinel_head.res" id="head"]
+[ext_resource type="Material" path="res://materials/painted.tres" id="painted"]
+[ext_resource type="ArrayMesh" path="res://world/ruins/meshes/sentinel_rags.res" id="rags"]
+[ext_resource type="ArrayMesh" path="res://world/ruins/meshes/sentinel_shin.res" id="shin"]
+[ext_resource type="ArrayMesh" path="res://world/ruins/meshes/sentinel_thigh.res" id="thigh"]
+[ext_resource type="ArrayMesh" path="res://world/ruins/meshes/sentinel_torso.res" id="torso"]
+[ext_resource type="ArrayMesh" path="res://world/ruins/meshes/sentinel_weapon.res" id="weapon"]
+
+[sub_resource type="BoxShape3D" id="s0"]
+size = Vector3(1.3, 2.2, 1.3)
+
+[node name="Statue" type="Node3D" unique_id=263911841 groups=["ascii_character"]]
+
+[node name="Body" type="Node3D" parent="." unique_id=976271375]
+
+[node name="Hips" type="Node3D" parent="Body" unique_id=1213319419]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.88, 0)
+
+[node name="Rags" type="MeshInstance3D" parent="Body/Hips" unique_id=1962001463]
+material_override = ExtResource("painted")
+mesh = ExtResource("rags")
+
+[node name="LegLeft" type="Node3D" parent="Body/Hips" unique_id=933138841]
+transform = Transform3D(0.99638784, -0.081578985, -0.023583362, 0.08491941, 0.95719355, 0.2767115, 0, -0.27771464, 0.9606636, 0.15, 0, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="Body/Hips/LegLeft" unique_id=848241751]
+material_override = ExtResource("painted")
+mesh = ExtResource("thigh")
+
+[node name="Shin" type="Node3D" parent="Body/Hips/LegLeft" unique_id=1976830593]
+transform = Transform3D(1, 0, 0, 0, 0.95045865, -0.31085104, 0, 0.31085104, 0.95045865, 0, -0.42, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="Body/Hips/LegLeft/Shin" unique_id=1893482577]
+material_override = ExtResource("painted")
+mesh = ExtResource("shin")
+
+[node name="LegRight" type="Node3D" parent="Body/Hips" unique_id=1685750277]
+transform = Transform3D(0.99638784, 0.08478666, 0.0047464655, -0.08491941, 0.99483025, 0.055691868, 0, -0.055893764, 0.99843675, -0.15, 0, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="Body/Hips/LegRight" unique_id=1443334582]
+material_override = ExtResource("painted")
+mesh = ExtResource("thigh")
+
+[node name="Shin" type="Node3D" parent="Body/Hips/LegRight" unique_id=1055477124]
+transform = Transform3D(1, 0, 0, 0, 0.95045865, -0.31085104, 0, 0.31085104, 0.95045865, 0, -0.42, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="Body/Hips/LegRight/Shin" unique_id=925473873]
+material_override = ExtResource("painted")
+mesh = ExtResource("shin")
+
+[node name="Torso" type="Node3D" parent="Body" unique_id=74712254]
+transform = Transform3D(0.9994163, -0.011583477, 0.03213802, 0.013642642, 0.9978172, -0.06461149, -0.031319443, 0.06501222, 0.99739283, 0, 0.88594997, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="Body/Torso" unique_id=956754784]
+material_override = ExtResource("painted")
+mesh = ExtResource("torso")
+
+[node name="Head" type="Node3D" parent="Body/Torso" unique_id=150749773]
+transform = Transform3D(0.9969264, -0.07398533, -0.02576584, 0.07398182, 0.997259, -0.0010908459, 0.025775922, -0.00081871066, 0.9996674, 0, 0.7, 0.05)
+
+[node name="Mesh" type="MeshInstance3D" parent="Body/Torso/Head" unique_id=1925183715]
+material_override = ExtResource("painted")
+mesh = ExtResource("head")
+
+[node name="ArmLeft" type="Node3D" parent="Body/Torso" unique_id=835608579]
+transform = Transform3D(0.92550635, 0.13914722, -0.35224426, 0.060410876, 0.8639158, 0.5, 0.373883, -0.48403257, 0.79115355, 0.4, 0.54, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="Body/Torso/ArmLeft" unique_id=1494217366]
+material_override = ExtResource("painted")
+mesh = ExtResource("arm")
+
+[node name="Forearm" type="Node3D" parent="Body/Torso/ArmLeft" unique_id=175066458]
+transform = Transform3D(1, 0, 0, 0, 0.52991927, 0.8480481, 0, -0.8480481, 0.52991927, 0, -0.35, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="Body/Torso/ArmLeft/Forearm" unique_id=755350184]
+material_override = ExtResource("painted")
+mesh = ExtResource("forearm")
+
+[node name="ArmRight" type="Node3D" parent="Body/Torso" unique_id=1320753960]
+transform = Transform3D(0.92550635, -0.13914722, 0.35224426, -0.060410876, 0.8639158, 0.5, -0.373883, -0.48403257, 0.79115355, -0.4, 0.54, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="Body/Torso/ArmRight" unique_id=2053400666]
+material_override = ExtResource("painted")
+mesh = ExtResource("arm")
+
+[node name="Forearm" type="Node3D" parent="Body/Torso/ArmRight" unique_id=2112801641]
+transform = Transform3D(1, 0, 0, 0, 0.52991927, 0.8480481, 0, -0.8480481, 0.52991927, 0, -0.35, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="Body/Torso/ArmRight/Forearm" unique_id=135703646]
+material_override = ExtResource("painted")
+mesh = ExtResource("forearm")
+
+[node name="Weapon" type="Node3D" parent="Body/Torso/ArmRight/Forearm" unique_id=729993753]
+transform = Transform3D(0.74235183, -0.116456956, 0.65981174, 0.6686959, 0.19043148, -0.7187362, -0.04194715, 0.9747686, 0.21924146, 0, -0.4, 0.015)
+
+[node name="Mesh" type="MeshInstance3D" parent="Body/Torso/ArmRight/Forearm/Weapon" unique_id=2077267560]
+material_override = ExtResource("painted")
+mesh = ExtResource("weapon")
+
+[node name="Solid" type="StaticBody3D" parent="." unique_id=1831724122]
+collision_mask = 0
+
+[node name="Shape0" type="CollisionShape3D" parent="Solid" unique_id=569934158]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
+shape = SubResource("s0")

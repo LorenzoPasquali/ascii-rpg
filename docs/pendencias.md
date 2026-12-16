@@ -239,6 +239,16 @@ Nenhuma atrapalha o teste; ficam para quando a pessoa quiser.
 - **FPS da luta com a névoa** não foi medido no navegador (só a área: 89 a
   124 FPS).
 
+## Fase 11b: as Ruínas (esperando teste)
+
+- **Nomes provisórios**: "Ruínas", "sentinela", "CAVALEIRO DO SINO".
+- **Cavaleiro mais fraco que no plano**: vida 1100 (era 1500), danos de 13 a
+  30 (eram 20 a 42) e esperas maiores. Com os números do plano a simulação
+  dava 0% de vitória; agora 34% com a roupa inicial e 70% com malha. Ela não
+  conta o aparo, que nele funciona e facilita a luta.
+- **FPS da luta com o cavaleiro** não foi medido no navegador (área e luta
+  com sentinela: 88 a 154 FPS).
+
 ## Decisões que tomei sozinho
 
 Todas dão para desfazer.
@@ -284,3 +294,5 @@ Todas dão para desfazer.
   poder sairia de graça.
 - **Atalho do Pântano** é uma grade no muro velho do meio, que abre do lado do
   descanso e encurta a volta à entrada (não leva direto ao HUB).
+- **O cavaleiro é o único chefe que se apara** (cortes e estocada): é um
+  duelo de espada e devolve justo os ouvidos, que aumentam o aparo.

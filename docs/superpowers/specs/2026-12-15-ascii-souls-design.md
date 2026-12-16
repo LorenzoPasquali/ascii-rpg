@@ -313,7 +313,8 @@ responsável pelo projeto arrastar no editor, sem configuração especial (ver 8
     libera a próxima região da história. Tem itens bons, porém mais
     fracos e mais fáceis de conseguir.
   - **Pântano** → opcional.
-  - **Mais um lugar opcional** → **[a definir]** (ex.: ruínas).
+  - **Ruínas** → opcional; o demônio é um cavaleiro sem cabeça com um
+    sino no lugar. **[usuário, 2026-12-16]**
   - **Catacumbas** → opcional, o caminho **mais difícil**, com os
     **melhores itens**.
 - **Atalhos** que voltam para o HUB, como no DS1 (abrir uma porta ou

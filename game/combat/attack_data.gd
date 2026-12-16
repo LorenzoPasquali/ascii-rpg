@@ -20,6 +20,11 @@ extends Resource
 @export var freeze_s := 0.05
 ## Joga quem apanha até esta distância.
 @export var launch_m := 0.0
+## Num chefe: escudo levantado na hora devolve este golpe. Inimigo comum se
+## apara sempre.
+@export var parryable := false
+## Numa combinação de chefe, só sai desta parte da luta em diante.
+@export var from_phase := 1
 ## A lâmina sai da direita de quem bate.
 @export var from_right := true
 

@@ -6,7 +6,8 @@ extends Resource
 ## enquanto dura.
 ## GROUND sai do chão onde o jogador estava; MIST solta uma névoa; DIVE
 ## mergulha e sobe em outro ponto.
-enum Kind { SWING, SPIN, FIRE, GROUND, MIST, DIVE }
+## WAVE é uma onda que se abre em volta dele.
+enum Kind { SWING, SPIN, FIRE, GROUND, MIST, DIVE, WAVE }
 
 @export var id: StringName
 @export var kind := Kind.SWING

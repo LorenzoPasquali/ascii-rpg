@@ -1,7 +1,7 @@
 extends GutTest
 # As áreas de verdade: montadas sem erro e possíveis de atravessar a pé.
 
-const NAMES: Array[StringName] = [&"prologue", &"hub", &"main_1", &"main_1_boss", &"swamp"]
+const NAMES: Array[StringName] = [&"prologue", &"hub", &"main_1", &"main_1_boss", &"swamp", &"ruins"]
 const PATH := "user://test_save.json"
 
 func after_each():
@@ -354,3 +354,41 @@ func test_the_piece_lies_inside_the_pool():
 	var piece: DemonPiece = _find(area, "MudPiece")
 	assert_true(_reaches(area, area.place_named(&"start"), piece.global_position + Vector3(0, 0, 1.0)))
 	assert_lt(piece.global_position.distance_to(area.arenas()[0].global_position), 1.0)
+
+
+func test_the_hub_gate_leads_to_the_ruins():
+	var area := await _area(&"hub")
+	var start := area.place_named(&"from_prologue")
+	var beyond := _find(area, "ToRuins").global_position
+	assert_false(_reaches(area, start, beyond))
+	_gate(area, &"hub_optional_3").open()
+	await wait_physics_frames(2)
+	AreaPaths.build(area)
+	await wait_seconds(0.4)
+	assert_true(_reaches(area, start, beyond))
+
+
+func test_the_ruins_can_be_crossed_to_the_boss():
+	var area := await _area(&"ruins")
+	var start := area.place_named(&"start")
+	assert_true(_reaches(area, start, area.rest_point(&"ruins_rest").seat()))
+	assert_true(_reaches(area, start, area.arenas()[0].global_position + Vector3(0, 0, 5)))
+	assert_true(_reaches(area, start, _find(area, "KnightPiece").global_position))
+	for node in area.pieces():
+		if node is EnemySpot or node is GroundItem:
+			assert_true(_reaches(area, start, node.global_position), node.name)
+		elif node is Chest:
+			assert_true(_reaches(area, start, node.global_position + node.global_basis.z * 1.1), node.name)
+
+
+func test_the_ruins_shortcut_joins_the_start():
+	var area := await _area(&"ruins")
+	var rest := area.rest_point(&"ruins_rest").seat()
+	var start := area.place_named(&"start")
+	var map := area.get_world_3d().navigation_map
+	var before := _length(NavigationServer3D.map_get_path(map, rest, start, true))
+	_gate(area, &"ruins_shortcut").open()
+	await wait_physics_frames(2)
+	AreaPaths.build(area)
+	await wait_seconds(0.4)
+	assert_lt(_length(NavigationServer3D.map_get_path(map, rest, start, true)), before - 10.0)

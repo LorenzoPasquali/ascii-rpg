@@ -10,6 +10,7 @@ const AREAS := {
 	&"main_1": "res://world/areas/main_1.tscn",
 	&"main_1_boss": "res://world/areas/main_1_boss.tscn",
 	&"swamp": "res://world/areas/swamp.tscn",
+	&"ruins": "res://world/areas/ruins.tscn",
 	&"lab": "res://lab/lab_area.tscn",
 }
 ## Primeiro se vê o gesto de ajoelhar; depois a tela escurece.
@@ -23,6 +24,7 @@ const OFFER_LETTERS := 160
 const ARM_DEMON := &"boss_0"
 const KNEE_DEMON := &"boss_1"
 const SWAMP_DEMON := &"boss_swamp"
+const RUINS_DEMON := &"boss_optional_3"
 ## Até onde se vê no escuro com os olhos.
 const EYES_VIEW_M := 20.0
 ## Dentro da névoa do chefe do Pântano.
@@ -58,6 +60,7 @@ const LAB := "res://lab/lab.tscn"
 @export var hands: Array[HandBox] = []
 @export var gain: GainNotice
 @export var boss_bar: BossBar
+@export var threat_marks: ThreatMarks
 @export var dropped: DroppedMoney
 @export var letters: MoneyLetters
 @export var player: Player
@@ -493,6 +496,7 @@ func _give_back() -> void:
 	player.abilities.second_hand = ARM_DEMON in altars
 	player.abilities.jump = KNEE_DEMON in altars
 	player.abilities.eyes = SWAMP_DEMON in altars
+	player.abilities.ears = RUINS_DEMON in altars
 
 
 ## Se a tela já estava escurecendo por outro motivo, faz na hora: o que tem
@@ -514,6 +518,7 @@ func _begin(progress: Progress) -> void:
 	money.watch(progress)
 	for i in slots.size():
 		slots[i].watch(player.belt, i)
+	threat_marks.watch(player)
 	hands[0].watch(player, Fighter.Hand.LEFT)
 	hands[1].watch(player, Fighter.Hand.RIGHT)
 	_fallen.clear()

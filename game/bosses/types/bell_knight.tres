@@ -1,0 +1,144 @@
+[gd_resource type="Resource" script_class="BossData" format=3]
+
+[ext_resource type="Script" path="res://bosses/boss_data.gd" id="data"]
+[ext_resource type="Script" path="res://bosses/boss_move.gd" id="move"]
+[ext_resource type="Script" path="res://combat/attack_data.gd" id="attack"]
+
+[sub_resource type="Resource" id="cut_c"]
+script = ExtResource("attack")
+pose = &"knight_in"
+windup_s = 0.45
+recover_s = 1.1
+damage = 15.0
+from_phase = 2
+active_s = 0.2
+reach_m = 3.5
+arc_deg = 150.0
+step_m = 0.9
+freeze_s = 0.07
+parryable = true
+stamina_cost = 0.0
+
+[sub_resource type="Resource" id="cut_b"]
+script = ExtResource("attack")
+pose = &"knight_out"
+windup_s = 0.4
+recover_s = 1.0
+damage = 15.0
+from_right = false
+active_s = 0.2
+reach_m = 3.5
+arc_deg = 150.0
+step_m = 0.9
+freeze_s = 0.07
+parryable = true
+stamina_cost = 0.0
+next = SubResource("cut_c")
+
+[sub_resource type="Resource" id="cut_a"]
+script = ExtResource("attack")
+pose = &"knight_in"
+windup_s = 0.55
+recover_s = 1.0
+damage = 13.0
+active_s = 0.2
+reach_m = 3.5
+arc_deg = 150.0
+step_m = 0.9
+freeze_s = 0.07
+parryable = true
+stamina_cost = 0.0
+next = SubResource("cut_b")
+
+[sub_resource type="Resource" id="thrust_a"]
+script = ExtResource("attack")
+pose = &"knight_thrust"
+windup_s = 0.6
+active_s = 0.26
+recover_s = 1.0
+damage = 18.0
+reach_m = 3.6
+arc_deg = 34.0
+step_m = 3.0
+freeze_s = 0.08
+parryable = true
+stamina_cost = 0.0
+
+[sub_resource type="Resource" id="over_a"]
+script = ExtResource("attack")
+pose = &"knight_over"
+windup_s = 0.9
+active_s = 0.18
+recover_s = 1.3
+damage = 30.0
+reach_m = 3.7
+arc_deg = 56.0
+step_m = 0.8
+freeze_s = 0.12
+stamina_cost = 0.0
+
+[sub_resource type="Resource" id="toll_a"]
+script = ExtResource("attack")
+pose = &"knight_toll"
+windup_s = 1.3
+active_s = 0.4
+recover_s = 1.2
+damage = 14.0
+reach_m = 6.0
+arc_deg = 360.0
+step_m = 0.0
+freeze_s = 0.05
+launch_m = 4.0
+stamina_cost = 0.0
+
+[sub_resource type="Resource" id="cuts"]
+script = ExtResource("move")
+id = &"cuts"
+attack = SubResource("cut_a")
+range_max_m = 3.8
+front_deg = 120.0
+weight = 1.5
+
+[sub_resource type="Resource" id="thrust"]
+script = ExtResource("move")
+id = &"thrust"
+attack = SubResource("thrust_a")
+range_min_m = 3.0
+range_max_m = 6.4
+front_deg = 50.0
+weight = 1.3
+
+[sub_resource type="Resource" id="overhead"]
+script = ExtResource("move")
+id = &"overhead"
+attack = SubResource("over_a")
+range_max_m = 3.8
+front_deg = 70.0
+weight = 1.0
+
+[sub_resource type="Resource" id="toll"]
+script = ExtResource("move")
+id = &"toll"
+kind = 6
+attack = SubResource("toll_a")
+range_max_m = 6.0
+front_deg = 360.0
+weight = 0.8
+cooldown_s = 8.0
+
+[resource]
+script = ExtResource("data")
+title = "CAVALEIRO DO SINO"
+life = 1100.0
+money = 1800
+walk_mps = 2.2
+turn_deg_per_s = 150.0
+stop_m = 2.4
+wait_min_s = 0.9
+wait_max_s = 1.7
+phase_2_at = 0.5
+phase_2_wait = 0.5
+phase_2_windup = 0.85
+radius_m = 0.75
+height_m = 3.2
+moves = Array[ExtResource("move")]([SubResource("cuts"), SubResource("thrust"), SubResource("overhead"), SubResource("toll")])

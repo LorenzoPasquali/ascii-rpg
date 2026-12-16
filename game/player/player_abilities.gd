@@ -17,6 +17,13 @@ signal changed_ability(ability: StringName)
 			return
 		eyes = value
 		changed_ability.emit(&"eyes")
+## Os ouvidos das Ruínas: aviso de golpe pelas costas e aparo maior.
+@export var ears := false:
+	set(value):
+		if value == ears:
+			return
+		ears = value
+		changed_ability.emit(&"ears")
 @export var jump := false:
 	set(value):
 		if value == jump:

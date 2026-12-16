@@ -39,6 +39,8 @@ const BLOCK_WALK := 0.45
 const SWAP_S := 0.35
 ## Janela do aparo, contada de quando o escudo sobe.
 const PARRY_S := 0.18
+## Com os ouvidos, ele escuta o golpe vindo.
+const PARRY_EARS_S := 0.25
 ## O escudo precisa ter ficado baixado este tempo para aparar de novo.
 const PARRY_REST_S := 0.5
 const STAGGER_MPS := 3.0
@@ -66,6 +68,7 @@ var _power_before := 0.0
 var _grounded := true
 var _power := 0.0
 var _power_s := 0.0
+var parry_s := PARRY_S
 var _lowered_s := 99.0
 var _parry_ready := false
 var defense := 0.0
@@ -210,7 +213,7 @@ func receive(hit: Hit, facing: Vector3, invulnerable: bool) -> bool:
 	# A armadura tira a parte dela antes de tudo, até do fogo.
 	var taken := LoadRules.absorbed(hit.damage, defense)
 	if state == State.BLOCK and _covers(hit, facing) and hit.parryable and _parry_ready \
-			and _time <= PARRY_S and weapon(hand).blocks:
+			and _time <= parry_s and weapon(hand).blocks:
 		_parry_ready = false
 		parried.emit(hit)
 		return true

@@ -10,9 +10,12 @@ const STATES := {
 	BossBrain.State.RECOVER: EnemyBrain.State.RECOVER,
 	BossBrain.State.ROAR: EnemyBrain.State.ALERT,
 	BossBrain.State.DEAD: EnemyBrain.State.DEAD,
+	BossBrain.State.STAGGER: EnemyBrain.State.PARRIED,
 }
 
 
 func advance_boss(brain: BossBrain, velocity: Vector3, facing: Vector3, delta: float) -> void:
 	# Pesado demais para o golpe o empurrar: morto, cai para a frente.
-	show_state(STATES[brain.state], brain.progress, brain.attack, facing, velocity, facing, delta)
+	# Aparado, a guarda abre para trás.
+	var shove := -facing if brain.state == BossBrain.State.STAGGER else facing
+	show_state(STATES[brain.state], brain.progress, brain.attack, shove, velocity, facing, delta)

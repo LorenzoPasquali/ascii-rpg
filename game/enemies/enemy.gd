@@ -5,8 +5,7 @@ extends CharacterBody3D
 
 signal gone
 
-## Quanto o enterrado fica abaixo da lama, e até onde os olhos o veem.
-const BURY_M := 1.8
+## Até onde os olhos veem o contorno de um enterrado.
 const OUTLINE_M := 12.0
 const HURTBOX_LAYER := 0b0100
 const WORLD_MASK := 0b0001
@@ -66,6 +65,7 @@ var _path_step := Vector3.ZERO
 ## O contorno frio do enterrado, que os olhos enxergam.
 @export var outline_mark: Node3D
 var _layer := 0
+var _posed := false
 
 
 func _ready() -> void:
@@ -80,6 +80,9 @@ func _ready() -> void:
 	brain.died.connect(_on_died)
 	hurtbox.struck.connect(_on_struck)
 	life_bar.watch(health)
+	if data.buried and data.bury_m <= 0.0:
+		# Todas as estátuas na mesma pose, iguais às de enfeite.
+		animator.still()
 	_home = global_position
 	_stuck_from = _home
 	facing = Vector3(global_basis.z.x, 0.0, global_basis.z.z).normalized()
@@ -113,6 +116,13 @@ func _physics_process(delta: float) -> void:
 	if data.buried:
 		_show_buried()
 	rig.rotation.y = atan2(facing.x, facing.z) - rotation.y
+	# Estátua não respira: uma pose só, até acordar.
+	if brain.state == EnemyBrain.State.BURIED and data.bury_m <= 0.0:
+		if not _posed:
+			animator.advance(brain, Vector3.ZERO, facing, 1.0)
+			_posed = true
+		return
+	_posed = false
 	animator.advance(brain, velocity, facing, delta)
 
 
@@ -133,9 +143,10 @@ func _show_buried() -> void:
 		down = 1.0
 	elif brain.state == EnemyBrain.State.RISING:
 		down = 1.0 - smoothstep(0.0, 1.0, brain.progress)
-	rig.position.y = -BURY_M * down
+	rig.position.y = -data.bury_m * down
 	hurtbox.collision_layer = 0 if buried else HURTBOX_LAYER
-	if buried and collision_layer != 0:
+	# Só quem está debaixo da terra sai do caminho; a estátua é sólida.
+	if buried and collision_layer != 0 and data.bury_m > 0.0:
 		_layer = collision_layer
 		collision_layer = 0
 	elif not buried and collision_layer == 0 and brain.state != EnemyBrain.State.DEAD and brain.state != EnemyBrain.State.GRABBED and _layer != 0:

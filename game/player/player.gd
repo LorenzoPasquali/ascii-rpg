@@ -671,6 +671,8 @@ func _raise_dust() -> void:
 
 
 func _on_ability_changed(ability: StringName) -> void:
+	if ability == &"ears":
+		fighter.parry_s = Fighter.PARRY_EARS_S if abilities.ears else Fighter.PARRY_S
 	if ability == &"second_hand":
 		rig.set_part(&"arm_left", ARM_DEMON if abilities.second_hand else ARM_STUMP)
 		_dress()

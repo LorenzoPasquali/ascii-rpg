@@ -181,7 +181,7 @@ func _sweep() -> void:
 		var hit := Hit.new(attack.damage, away.normalized() if away.length() > 0.05 else facing, attack.damage >= HEAVY, self)
 		hit.freeze_s = attack.freeze_s
 		hit.launch_m = attack.launch_m
-		hit.parryable = false
+		hit.parryable = attack.parryable
 		box.strike(hit)
 		_freeze_s = hit.freeze_s
 
@@ -206,6 +206,11 @@ func _on_swung() -> void:
 	_swing.begin()
 	if brain.move.kind in [BossMove.Kind.SWING, BossMove.Kind.SPIN]:
 		shook.emit(clampf(brain.attack.damage / 70.0, 0.0, 0.6))
+
+
+## O escudo do jogador devolveu o golpe.
+func parried() -> void:
+	brain.parried()
 
 
 func _on_struck(hit: Hit, box: Hurtbox) -> void:

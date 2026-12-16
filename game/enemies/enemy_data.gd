@@ -6,6 +6,8 @@ extends Resource
 ## Fica enterrado na lama até chegarem a `rise_m` metros (o afogado).
 @export var buried := false
 @export var rise_m := 3.0
+## Quanto fica abaixo do chão; zero, fica de pé como estátua (o sentinela).
+@export var bury_m := 1.8
 ## Quanto paga ao morrer.
 @export var money := 0
 @export var walk_mps := 1.2

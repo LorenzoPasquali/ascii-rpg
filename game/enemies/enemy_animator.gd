@@ -64,6 +64,11 @@ func _ready() -> void:
 	_time = randf() * 10.0
 
 
+## Sem o balanço sorteado de cada um.
+func still() -> void:
+	_time = 0.0
+
+
 func advance(brain: EnemyBrain, velocity: Vector3, facing: Vector3, delta: float) -> void:
 	show_state(brain.state, brain.progress, brain.attack, brain.push, velocity, facing, delta)
 

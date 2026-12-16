@@ -1,0 +1,51 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://ui/threat_marks.gd" id="1"]
+[ext_resource type="FontFile" path="res://ascii/fonts/JetBrainsMono-Bold.ttf" id="2"]
+
+[node name="ThreatMarks" type="Control" node_paths=PackedStringArray("marks")]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("1")
+marks = [NodePath("Mark1"), NodePath("Mark2"), NodePath("Mark3")]
+
+[node name="Mark1" type="Label" parent="."]
+visible = false
+size = Vector2(48, 48)
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.72, 0.86, 1, 0.9)
+theme_override_colors/font_outline_color = Color(0.02, 0.03, 0.04, 1)
+theme_override_constants/outline_size = 8
+theme_override_fonts/font = ExtResource("2")
+theme_override_font_sizes/font_size = 40
+text = "»"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Mark2" type="Label" parent="."]
+visible = false
+size = Vector2(48, 48)
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.72, 0.86, 1, 0.9)
+theme_override_colors/font_outline_color = Color(0.02, 0.03, 0.04, 1)
+theme_override_constants/outline_size = 8
+theme_override_fonts/font = ExtResource("2")
+theme_override_font_sizes/font_size = 40
+text = "»"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Mark3" type="Label" parent="."]
+visible = false
+size = Vector2(48, 48)
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.72, 0.86, 1, 0.9)
+theme_override_colors/font_outline_color = Color(0.02, 0.03, 0.04, 1)
+theme_override_constants/outline_size = 8
+theme_override_fonts/font = ExtResource("2")
+theme_override_font_sizes/font_size = 40
+text = "»"
+horizontal_alignment = 1
+vertical_alignment = 1

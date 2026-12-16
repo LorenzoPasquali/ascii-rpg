@@ -536,7 +536,17 @@ id = &"from_swamp"
 position = Vector3(16, 0, 7)
 rotation_degrees = Vector3(0, -90, 0)
 id = &"hub_optional_3"
-opens = 2
+
+[node name="ToRuins" parent="Passages" instance=ExtResource("area_exit")]
+position = Vector3(18.8, 0, 7)
+rotation_degrees = Vector3(0, 90, 0)
+target_area = &"ruins"
+target_entrance = &"start"
+
+[node name="EntranceRuins" parent="Passages" instance=ExtResource("entrance")]
+position = Vector3(13.5, 0, 7)
+rotation_degrees = Vector3(0, 90, 0)
+id = &"from_ruins"
 
 [node name="Gate4" parent="Passages" instance=ExtResource("gate")]
 position = Vector3(-9, 0, 14.5)
@@ -561,8 +571,24 @@ position = Vector3(16.3, 0, -12.5)
 size_m = Vector3(1, 6, 9)
 
 [node name="Limit2b" parent="Limits" instance=ExtResource("limit")]
-position = Vector3(16.3, 0, 6.5)
-size_m = Vector3(1, 6, 21)
+position = Vector3(16.3, 0, 0.5)
+size_m = Vector3(1, 6, 9)
+
+[node name="Limit2c" parent="Limits" instance=ExtResource("limit")]
+position = Vector3(16.3, 0, 13)
+size_m = Vector3(1, 6, 8)
+
+[node name="LimitRuinsA" parent="Limits" instance=ExtResource("limit")]
+position = Vector3(18, 0, 4.9)
+size_m = Vector3(3.6, 6, 1)
+
+[node name="LimitRuinsB" parent="Limits" instance=ExtResource("limit")]
+position = Vector3(18, 0, 9.1)
+size_m = Vector3(3.6, 6, 1)
+
+[node name="LimitRuinsC" parent="Limits" instance=ExtResource("limit")]
+position = Vector3(20.4, 0, 7)
+size_m = Vector3(1, 6, 5)
 
 [node name="LimitSwampA" parent="Limits" instance=ExtResource("limit")]
 position = Vector3(18, 0, -8.1)

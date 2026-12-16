@@ -65,3 +65,12 @@ func test_dying_in_the_mist_restores_the_view():
 	await wait_seconds(Fighter.DEATH_S + Fade.FADE_S * 2.0 + Fade.DARK_S + 0.3)
 	assert_eq(world.player.blind_s, 0.0)
 	assert_eq(world.view_m(), 8.0)
+
+
+func test_the_ears_come_from_the_ruins_altar():
+	var saved := Progress.new()
+	saved.altars = [&"boss_optional_3"] as Array[StringName]
+	world.player.progress = saved
+	world._give_back()
+	assert_true(world.player.abilities.ears)
+	assert_false(world.player.abilities.eyes)

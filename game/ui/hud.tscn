@@ -13,6 +13,7 @@
 [ext_resource type="Script" path="res://ui/hand_box.gd" id="hand"]
 [ext_resource type="Script" path="res://ui/gain_notice.gd" id="gain"]
 [ext_resource type="Script" path="res://ui/boss_bar.gd" id="boss"]
+[ext_resource type="PackedScene" path="res://ui/threat_marks.tscn" id="threat"]
 
 [node name="Hud" type="CanvasLayer"]
 
@@ -140,6 +141,8 @@ theme_override_font_sizes/font_size = 22
 horizontal_alignment = 1
 vertical_alignment = 2
 script = ExtResource("gain")
+
+[node name="ThreatMarks" parent="." instance=ExtResource("threat")]
 
 [node name="BossBar" type="VBoxContainer" parent="." node_paths=PackedStringArray("title", "bar")]
 anchor_left = 0.5

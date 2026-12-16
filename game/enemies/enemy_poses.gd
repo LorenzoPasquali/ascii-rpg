@@ -27,6 +27,23 @@ const POSES := {
 	&"hammer_sweep": [
 		{torso = Vector3(10, -62, -4), right = Vector3(-58, -58, -8), right_elbow = -30.0, left = Vector3(-76, -54, 0), left_elbow = -56.0, blade = Vector2(4, -158), crouch = 0.08, lift = 0.0},
 		{torso = Vector3(18, 60, 4), right = Vector3(-70, 44, 0), right_elbow = -10.0, left = Vector3(-56, 34, 10), left_elbow = -46.0, blade = Vector2(10, 128), crouch = 0.12, lift = 0.0}],
+	# O cavaleiro do sino: espadão numa mão, corpo ereto, golpes compridos.
+	&"knight_in": [
+		{torso = Vector3(2, -56, -6), right = Vector3(-76, -70, -14), right_elbow = -52.0, left = Vector3(-30, 0, 26), left_elbow = -44.0, blade = Vector2(-20, -150), crouch = 0.04, lift = 0.0},
+		{torso = Vector3(20, 48, 4), right = Vector3(-80, 48, 0), right_elbow = -8.0, left = Vector3(26, 0, 40), left_elbow = -24.0, blade = Vector2(12, 108), crouch = 0.12, lift = 0.0}],
+	&"knight_out": [
+		{torso = Vector3(6, 50, 6), right = Vector3(-84, 58, 0), right_elbow = -58.0, left = Vector3(10, 0, 30), left_elbow = -40.0, blade = Vector2(-10, 142), crouch = 0.06, lift = 0.0},
+		{torso = Vector3(18, -46, -4), right = Vector3(-72, -62, -10), right_elbow = -8.0, left = Vector3(-40, 0, 34), left_elbow = -30.0, blade = Vector2(12, -112), crouch = 0.12, lift = 0.0}],
+	&"knight_thrust": [
+		{torso = Vector3(8, -48, -4), right = Vector3(24, -20, -22), right_elbow = -104.0, left = Vector3(-74, 14, 10), left_elbow = -20.0, blade = Vector2(-4, 6), crouch = 0.16, lift = 0.0},
+		{torso = Vector3(30, 24, 0), right = Vector3(-92, 4, 0), right_elbow = -4.0, left = Vector3(34, 0, 30), left_elbow = -30.0, blade = Vector2(4, 0), crouch = 0.2, lift = 0.0}],
+	&"knight_over": [
+		{torso = Vector3(-18, -12, 0), right = Vector3(-160, -14, 0), right_elbow = -44.0, left = Vector3(-146, 32, 0), left_elbow = -52.0, blade = Vector2(-140, -4), crouch = 0.0, lift = 0.0},
+		{torso = Vector3(46, 8, 0), right = Vector3(-98, 10, 0), right_elbow = -6.0, left = Vector3(-96, -34, 0), left_elbow = -18.0, blade = Vector2(32, 2), crouch = 0.24, lift = 0.0}],
+	# Abre os braços e joga o peito: o sino balança para trás, e bate.
+	&"knight_toll": [
+		{torso = Vector3(-24, 0, 0), right = Vector3(-30, -10, -62), right_elbow = -26.0, left = Vector3(-30, 10, 62), left_elbow = -26.0, blade = Vector2(70, -40), crouch = 0.0, lift = 0.0},
+		{torso = Vector3(34, 0, 0), right = Vector3(26, 0, -54), right_elbow = -14.0, left = Vector3(26, 0, 54), left_elbow = -14.0, blade = Vector2(74, -60), crouch = 0.16, lift = 0.0}],
 	# O demônio do prólogo: tudo sai do braço esquerdo, e o corpo vai atrás.
 	&"arm_slam": [
 		{torso = Vector3(-14, 22, 8), right = Vector3(-20, 0, -40), right_elbow = -20.0, left = Vector3(-168, 6, 14), left_elbow = -46.0, blade = Vector2.ZERO, crouch = 0.0, lift = 0.0},

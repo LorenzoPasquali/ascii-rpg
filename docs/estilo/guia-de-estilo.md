@@ -194,6 +194,18 @@ detalhe miúdo. O manto e as pontas do cachecol têm ossos (`ClothChain`), e a s
   seguem o jogador (metade só abre na segunda parte), boca de dentes tortos,
   braços de tendão. Névoa em letras escuras `@ % : .`.
 
+## As Ruínas
+
+- Templo caído sob luar forte, sem chuva: pedra clara com veios, rachaduras
+  e musgo em cima. Modelos em `dev/models/ruin_models.gd` (`-- ruinas`).
+- Sentinela e estátua de enfeite usam as mesmas malhas, a mesma pose e as
+  mesmas letras: não pode dar para distinguir parado.
+- Cavaleiro do sino: placas antigas, tabardo rasgado, sino de bronze
+  esverdeado no lugar da cabeça, que balança com o corpo. A badalada é um
+  anel de letras `O o ° .` claras e frias.
+- Aviso dos ouvidos: `»` azul-pálido em volta do meio da tela, longe das
+  barras, no máximo três.
+
 ## Ciclo souls
 
 | Efeito | Letras | Cor |

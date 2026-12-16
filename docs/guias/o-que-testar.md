@@ -55,3 +55,17 @@ http://localhost:8000. Laboratório: `/?lab` ou F4.
 5. **Os olhos:** entregar no altar do HUB. **Observar:** a vista vai longe
    no escuro e os afogados enterrados aparecem como `( ~ ~ )`.
 
+## Fase 11b — As Ruínas
+
+1. **Chegar:** no HUB, o outro portão do leste (mais ao sul) abre e leva às
+   Ruínas.
+2. **Estátuas:** algumas acordam quando você chega a 4 m. **Observar:** dá
+   para confundir com as de enfeite? O susto é justo?
+3. **Caminho:** sobe-se pela escada da direita; o descanso fica em cima, à
+   esquerda; a grade ao lado abre o atalho pela outra escada.
+4. **O cavaleiro:** dois cortes e estocada (dá para aparar com o escudo),
+   golpe de cima, e a badalada em volta (sair do círculo ou pular).
+   **Observar:** dá vontade de aparar? A badalada se lê antes de bater?
+5. **Os ouvidos:** entregar no altar do HUB. **Observar:** a marca `»`
+   aparece do lado certo quando alguém vai bater pelas costas? Ajuda ou
+   atrapalha a tela?
