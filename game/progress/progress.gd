@@ -4,6 +4,8 @@ extends RefCounted
 ## quem grava é o `SaveFile`.
 
 signal changed
+## Só quando muda o que ele veste ou segura.
+signal equipment_changed
 
 const FULL_LIFE := 100.0
 
@@ -31,11 +33,25 @@ var opened: Array[StringName] = []
 ## Pedaços de demônio no bolso, e os já entregues.
 var pieces: Array[StringName] = []
 var altars: Array[StringName] = []
-## Equipamento que ele tem, e o que está em cada mão (ver `GearCatalog`).
+## Equipamento que ele tem (ver `GearCatalog`).
 var gear: Array[StringName] = [GearCatalog.FIRST_RIGHT, GearCatalog.FIRST_LEFT]
-var in_right := GearCatalog.FIRST_RIGHT
-var in_left := GearCatalog.FIRST_LEFT
+## Duas armas por mão; vazio é `&""`. A da vez é a de `active`.
+var hands := {Fighter.Hand.RIGHT: [GearCatalog.FIRST_RIGHT, &""], Fighter.Hand.LEFT: [GearCatalog.FIRST_LEFT, &""]}
+var active := {Fighter.Hand.RIGHT: 0, Fighter.Hand.LEFT: 0}
+## Espaço do corpo -> peça; vazio é `&""`.
+var worn := GearCatalog.FIRST_WORN.duplicate()
+## O que está nos espaços C e V (ver `ItemCatalog`). Vazio: o de começo.
+var belt: Array[StringName] = []
+## A arma da vez em cada mão.
+var in_right: StringName:
+	get: return hands[Fighter.Hand.RIGHT][active[Fighter.Hand.RIGHT]]
+var in_left: StringName:
+	get: return hands[Fighter.Hand.LEFT][active[Fighter.Hand.LEFT]]
 
+
+func _init() -> void:
+	for id: StringName in GearCatalog.FIRST_WORN.values():
+		gear.append(id)
 
 func earn(amount: int) -> void:
 	money += maxi(amount, 0)
@@ -109,35 +125,90 @@ func gain(id: StringName) -> bool:
 	return true
 
 
-## Põe na mão algo que ele tem. Há um de cada: se estava na outra mão, as duas
-## trocam. A direita nunca fica vazia; sem o que pôr nela, nada muda.
+## Põe na mão da vez algo que ele tem (ver `hold`).
 func equip(hand: Fighter.Hand, id: StringName) -> bool:
-	if id not in gear or not GearCatalog.fits(id, hand):
+	return hold(hand, active[hand], id)
+
+
+## Põe algo num dos dois lugares de uma mão. Há um de cada: se estava em outro
+## lugar, os dois trocam. A arma da vez na direita nunca fica vazia, e o que
+## não cabe num lugar não vai para lá: nesses casos nada muda.
+func hold(hand: Fighter.Hand, index: int, id: StringName) -> bool:
+	if index < 0 or index > 1 or (id != &"" and (id not in gear or not GearCatalog.fits(id, hand))):
 		return false
-	var right := in_right
-	var left := in_left
-	if hand == Fighter.Hand.RIGHT:
-		if id == left:
-			left = right
-		right = id
-	else:
-		if id == right:
-			right = left if GearCatalog.fits(left, Fighter.Hand.RIGHT) else _spare_right(id)
-			if right == &"":
-				return false
-		left = id
-	in_right = right
-	in_left = left
+	var before: StringName = hands[hand][index]
+	if before == id:
+		return true
+	var from := _where_held(id)
+	if not _may_hold(hand, index, id):
+		return false
+	if not from.is_empty() and not _may_hold(from[0], from[1], before):
+		# Saiu da direita e o que estava aqui não cabe lá: entra outra que ele tem.
+		before = _spare_right(id)
+		if before == &"" or not _may_hold(from[0], from[1], before):
+			return false
+	hands[hand][index] = id
+	if not from.is_empty():
+		hands[from[0]][from[1]] = before
 	changed.emit()
+	equipment_changed.emit()
 	return true
 
 
+## A outra arma da mão passa a ser a da vez. Sem outra, nada muda.
+func swap(hand: Fighter.Hand) -> bool:
+	var other := 1 - int(active[hand])
+	if hands[hand][other] == &"":
+		return false
+	active[hand] = other
+	changed.emit()
+	equipment_changed.emit()
+	return true
+
+
+## Veste uma peça que ele tem, no espaço dela.
+func wear(id: StringName) -> bool:
+	var piece := GearCatalog.find(id)
+	if id not in gear or piece == null or not GearCatalog.fits_body(id, piece.slot):
+		return false
+	worn[piece.slot] = id
+	changed.emit()
+	equipment_changed.emit()
+	return true
+
+
+func take_off(slot: StringName) -> bool:
+	if slot not in worn or worn[slot] == &"":
+		return false
+	worn[slot] = &""
+	changed.emit()
+	equipment_changed.emit()
+	return true
+
+
+## Mão e lugar onde está, ou vazio.
+func _where_held(id: StringName) -> Array:
+	if id == &"":
+		return []
+	for hand: Fighter.Hand in hands:
+		for i in 2:
+			if hands[hand][i] == id:
+				return [hand, i]
+	return []
+
+
+## Uma arma para a direita que não está em mão nenhuma.
 func _spare_right(taken: StringName) -> StringName:
 	for id in gear:
-		if id != taken and GearCatalog.fits(id, Fighter.Hand.RIGHT):
+		if id != taken and _where_held(id).is_empty() and GearCatalog.fits(id, Fighter.Hand.RIGHT):
 			return id
 	return &""
 
+
+func _may_hold(hand: Fighter.Hand, index: int, id: StringName) -> bool:
+	if id == &"":
+		return not (hand == Fighter.Hand.RIGHT and index == active[hand])
+	return GearCatalog.fits(id, hand)
 
 func to_dict() -> Dictionary:
 	var plain_counts := {}
@@ -164,8 +235,10 @@ func to_dict() -> Dictionary:
 		"pieces": pieces.map(func(id: StringName) -> String: return String(id)),
 		"altars": altars.map(func(id: StringName) -> String: return String(id)),
 		"gear": gear.map(func(id: StringName) -> String: return String(id)),
-		"in_right": String(in_right),
-		"in_left": String(in_left),
+		"hands": {"right": hands[Fighter.Hand.RIGHT].map(func(id: StringName) -> String: return String(id)), "left": hands[Fighter.Hand.LEFT].map(func(id: StringName) -> String: return String(id))},
+		"active": {"right": active[Fighter.Hand.RIGHT], "left": active[Fighter.Hand.LEFT]},
+		"worn": _plain(worn),
+		"belt": belt.map(func(id: StringName) -> String: return String(id)),
 	}
 
 
@@ -195,16 +268,55 @@ static func from_dict(data: Dictionary) -> Progress:
 	made.altars = _names(data.get("altars"))
 	for id in _names(data.get("gear")):
 		made.gain(id)
-	var right := _name(data.get("in_right"))
-	if right in made.gear and GearCatalog.fits(right, Fighter.Hand.RIGHT):
-		made.in_right = right
-	var left := _name(data.get("in_left"))
-	if left in made.gear and left != made.in_right:
-		made.in_left = left
+	for id: StringName in GearCatalog.FIRST_WORN.values():
+		made.gain(id)
+	made._read_hands(data)
+	var saved_belt := _names(data.get("belt"))
+	if saved_belt.size() == ItemCatalog.FIRST_BELT.size() and saved_belt.all(func(id: StringName) -> bool: return ItemCatalog.find(id) != null):
+		made.belt = saved_belt
+	var saved_worn: Variant = data.get("worn")
+	if saved_worn is Dictionary:
+		for slot: StringName in made.worn:
+			var id := _name(saved_worn.get(String(slot)))
+			made.worn[slot] = id if id in made.gear and GearCatalog.fits_body(id, slot) else &""
 	var at: Variant = data.get("dropped_at")
 	if at is Array and at.size() == 3 and at.all(_is_number):
 		made.dropped_at = Vector3(at[0], at[1], at[2])
 		made.dropped_money = _count(data.get("dropped_money"))
+	return made
+
+
+## Arquivo novo: duas por mão. Antigo (até a Fase 9a): só `in_right` e `in_left`.
+func _read_hands(data: Dictionary) -> void:
+	var saved: Variant = data.get("hands")
+	var places := {Fighter.Hand.RIGHT: [_name(data.get("in_right")), &""], Fighter.Hand.LEFT: [_name(data.get("in_left")), &""]}
+	if saved is Dictionary:
+		for hand: Fighter.Hand in places:
+			var pair: Variant = saved.get("right" if hand == Fighter.Hand.RIGHT else "left")
+			if pair is Array:
+				for i in mini(pair.size(), 2):
+					places[hand][i] = _name(pair[i])
+	var saved_active: Variant = data.get("active")
+	for hand: Fighter.Hand in places:
+		var key := "right" if hand == Fighter.Hand.RIGHT else "left"
+		var index := int(_number(saved_active.get(key), 0.0)) if saved_active is Dictionary else 0
+		active[hand] = 0
+		hands[hand] = [hands[hand][0], &""]
+		# Primeiro a da vez, para a direita nunca ficar vazia.
+		for i in [index, 1 - index] if index in [0, 1] else [0, 1]:
+			var id: StringName = places[hand][i]
+			if id != &"" and _where_held(id).is_empty() and id in gear and GearCatalog.fits(id, hand):
+				hands[hand][i] = id
+		if hands[hand][index if index in [0, 1] else 0] != &"":
+			active[hand] = index if index in [0, 1] else 0
+		if hands[hand][active[hand]] == &"" and hand == Fighter.Hand.LEFT:
+			hands[hand][active[hand]] = GearCatalog.FIRST_LEFT if _where_held(GearCatalog.FIRST_LEFT).is_empty() else &""
+
+
+static func _plain(names: Dictionary) -> Dictionary:
+	var made := {}
+	for key: StringName in names:
+		made[String(key)] = String(names[key])
 	return made
 
 

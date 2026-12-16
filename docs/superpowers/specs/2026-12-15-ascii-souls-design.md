@@ -285,8 +285,10 @@ responsável pelo projeto arrastar no editor, sem configuração especial (ver 8
 - **Consumíveis** coletáveis no mapa (poções de vida, de aumento de dano,
   de recuperação de stamina, etc.), usados pelos espaços C e V.
   **[usuário]**
-- Armas escalam com atributos. Peso, durabilidade e troca rápida de
-  armas: **[a definir]** na fase de itens.
+- Armas escalam com atributos. **[usuário]** (2026-12-16): **peso como no
+  Dark Souls** (a carga vestida muda a esquiva; o Fôlego aumenta o
+  limite), **sem durabilidade** (nada se gasta) e **duas armas por mão**,
+  com troca rápida por tecla.
 - **Equipamento muda a aparência do personagem.** **[usuário]** Armas e
   escudos aparecem nas mãos; armaduras aparecem no corpo. O visual de
   cada armadura é desenhado na fase de itens, mas o **boneco do

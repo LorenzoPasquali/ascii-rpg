@@ -6,6 +6,7 @@ extends Node3D
 
 signal enemy_spawned(enemy: Enemy)
 signal enemy_killed(enemy: Enemy)
+signal item_dropped(found: GroundItem)
 
 ## Nome da área no arquivo do progresso. Não pode mudar depois de o jogo sair.
 @export var id: StringName
@@ -21,6 +22,8 @@ signal enemy_killed(enemy: Enemy)
 
 var groups: Array[EnemyGroup] = []
 
+var _progress: Progress
+
 
 ## Prepara as peças para este progresso. `fallen`: postos de quem já morreu
 ## desde o último descanso.
@@ -28,7 +31,10 @@ func begin(progress: Progress, fallen: Array[StringName] = []) -> void:
 	for node in pieces():
 		if node is Gate or node is Altar or node is DemonPiece or node is Chest:
 			node.begin(progress)
+		elif node is GroundItem:
+			node.begin(progress, null)
 	# Depois de todas: a arena esconde o pedaço que a peça mostrou.
+	_progress = progress
 	for arena in arenas():
 		arena.begin(progress)
 	_gather_enemies()
@@ -43,6 +49,41 @@ func reset_enemies() -> void:
 		group.reset()
 	for arena in arenas():
 		arena.reset()
+	# O que caiu de inimigo e ninguém pegou some; presente fica.
+	for node in find_children("*", "Node3D", true, false):
+		if node is GroundItem and node.id == &"" and not node.is_queued_for_deletion():
+			node.queue_free()
+
+
+## Larga um item no chão desta área. Sem `id`, some no próximo descanso.
+func drop(at: Vector3, gear: StringName, item: StringName, id: StringName) -> GroundItem:
+	var made: GroundItem = preload("res://world/kit/ground_item.tscn").instantiate()
+	made.gear = gear
+	made.item = item
+	made.id = id
+	add_child(made)
+	made.global_position = at
+	made.begin(_progress, null)
+	item_dropped.emit(made)
+	return made
+
+
+## O que cai de quem morreu no posto `post`: o presente dele, uma vez, ou às
+## vezes um utilizável. `null`: nada.
+func drop_from(post: StringName, at: Vector3, rng: RandomNumberGenerator, data: EnemyData = null) -> GroundItem:
+	var spot := get_node_or_null(NodePath(post)) as EnemySpot
+	if spot != null and spot.gift != &"" and not _progress.is_opened(spot.gift_id) and not _gift_lying(spot.gift_id):
+		return drop(at, spot.gift, &"", spot.gift_id)
+	if data != null and not data.drops.is_empty() and rng.randf() < data.drop_chance:
+		return drop(at, &"", data.drops[rng.randi() % data.drops.size()], &"")
+	return null
+
+
+func _gift_lying(gift_id: StringName) -> bool:
+	for node in find_children("*", "Node3D", true, false):
+		if node is GroundItem and node.id == gift_id and not node.is_queued_for_deletion():
+			return true
+	return false
 
 
 func arenas() -> Array[BossArena]:
@@ -55,7 +96,7 @@ func arenas() -> Array[BossArena]:
 func pieces() -> Array[Node]:
 	return find_children("*", "Node3D", true, false).filter(func(node: Node) -> bool:
 		return node is Entrance or node is AreaExit or node is RestPoint or node is EnemySpot \
-				or node is Gate or node is Altar or node is DemonPiece or node is Chest or node is BossArena)
+				or node is Gate or node is Altar or node is DemonPiece or node is Chest or node is BossArena or node is GroundItem)
 
 
 ## A entrada ou o descanso com este nome; sem ele, a primeira entrada.
@@ -88,7 +129,10 @@ func problems(known_areas: Array = []) -> PackedStringArray:
 		var id_of: Variant = node.get(&"id")
 		if node is Entrance:
 			entrances += 1
-		if node is Entrance or node is RestPoint or node is Gate or node is Chest:
+		if node is GroundItem:
+			if node.gear != &"" and GearCatalog.find(node.gear) == null or node.item != &"" and ItemCatalog.find(node.item) == null:
+				found.append("%s é algo que não existe." % node.name)
+		if node is Entrance or node is RestPoint or node is Gate or node is Chest or node is GroundItem:
 			if id_of == &"":
 				found.append("%s está sem id." % node.name)
 			elif owner_of.has(id_of):

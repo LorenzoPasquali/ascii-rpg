@@ -5,6 +5,9 @@
 [resource]
 script = ExtResource("1")
 id = &"stamina_potion"
+title = "poção de fôlego"
+text = "O fôlego volta mais rápido
+por 20 segundos."
 glyph = "Y"
 start_count = 2
 stamina_boost = 2.0

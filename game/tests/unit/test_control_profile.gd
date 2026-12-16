@@ -77,3 +77,11 @@ func test_sensitivity_is_clamped_and_serialized():
 	var restored := ControlProfile.from_dict(p.to_dict())
 	assert_almost_eq(restored.camera_sensitivity, ControlProfile.SENSITIVITY_MIN, 0.001)
 	assert_true(restored.invert_camera_y)
+
+
+func test_the_pad_uses_up_and_left_to_swap():
+	var p := ControlProfile.dark_souls_default()
+	assert_eq(p.label_for(&"swap_right"), "D-Pad ↑")
+	assert_eq(p.label_for(&"swap_left"), "D-Pad ←")
+	assert_true(InputMap.has_action(&"swap_right"))
+	assert_true(InputMap.has_action(&"swap_left"))

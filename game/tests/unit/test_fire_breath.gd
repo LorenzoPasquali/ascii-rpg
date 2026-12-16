@@ -116,7 +116,7 @@ func test_the_fire_burns_without_locking_the_player():
 	await wait_physics_frames(3)
 	fire.start(attack, source)
 	assert_eq(fire.burn(_mouth(), _way(0.5), 0.01).size(), 1)
-	assert_almost_eq(player.health.current, player.health.maximum - attack.damage, 0.01)
+	assert_almost_eq(player.health.current, player.health.maximum - LoadRules.absorbed(attack.damage, player.fighter.defense), 0.01)
 	assert_eq(player.fighter.state, Fighter.State.FREE)
 
 

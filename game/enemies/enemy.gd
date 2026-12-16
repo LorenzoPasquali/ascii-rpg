@@ -254,6 +254,12 @@ func _sweep() -> void:
 		_freeze_s = hit.freeze_s
 
 
+## O escudo do jogador devolveu o golpe: cambaleia para trás.
+func parried() -> void:
+	brain.push = -facing
+	brain.parried()
+
+
 func _on_struck(hit: Hit) -> void:
 	if brain.receive(hit):
 		_freeze_s = hit.freeze_s

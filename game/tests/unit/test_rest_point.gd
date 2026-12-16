@@ -133,7 +133,7 @@ func test_a_hit_mid_drink_keeps_the_dose():
 	player.hurtbox.strike(Hit.new(10.0, Vector3.BACK, false, null))
 	await wait_seconds(1.2)
 	assert_eq(player.belt.count(0), 3)
-	assert_eq(player.health.current, 30.0)
+	assert_almost_eq(player.health.current, 40.0 - LoadRules.absorbed(10.0, player.fighter.defense), 0.001)
 
 
 func test_an_empty_flask_does_nothing():

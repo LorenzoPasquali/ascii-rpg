@@ -13,6 +13,7 @@ const SETS := {
 	"hub": "res://dev/models/hub_models.gd",
 	"chefes": "res://dev/models/boss_models.gd",
 	"dragao": "res://dev/models/dragon_models.gd",
+	"armaduras": "res://dev/models/armor_models.gd",
 }
 
 

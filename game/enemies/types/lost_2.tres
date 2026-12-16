@@ -49,6 +49,8 @@ from_right = true
 [resource]
 script = ExtResource("data")
 life = 36.0
+drops = Array[StringName]([&"stamina_potion", &"strength_potion"])
+drop_chance = 0.08
 money = 25
 walk_mps = 1.6
 chase_mps = 5.0

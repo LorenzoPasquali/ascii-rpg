@@ -181,6 +181,7 @@ func _sweep() -> void:
 		var hit := Hit.new(attack.damage, away.normalized() if away.length() > 0.05 else facing, attack.damage >= HEAVY, self)
 		hit.freeze_s = attack.freeze_s
 		hit.launch_m = attack.launch_m
+		hit.parryable = false
 		box.strike(hit)
 		_freeze_s = hit.freeze_s
 

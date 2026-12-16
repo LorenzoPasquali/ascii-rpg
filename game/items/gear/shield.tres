@@ -9,5 +9,6 @@ id = &"shield"
 title = "escudo"
 text = "Tábuas e ferro. Segure o botão\npara aparar golpes de frente."
 glyph = "◊"
+weight = 5.0
 weapon = ExtResource("weapon")
 left_only = false

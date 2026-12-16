@@ -39,6 +39,9 @@ const DRINK := {torso = Vector3(-9, 6, 0), shoulder = Vector3(-51, 78, -65), elb
 ## Onde o pulso para, com o gargalo na boca.
 const DRINK_HAND := Vector3(-0.04, 0.63, 0.24)
 const DRINK_TILT := -78.0
+## Trocar de arma: a mão desce ao quadril, guarda uma e volta com a outra.
+const SHEATHE := {torso = Vector3(6, -16, 0), shoulder = Vector3(20, 10, -24), elbow = -30.0, blade = Vector2(95, 0), crouch = 0.05}
+const SHEATHE_HAND := Vector3(-0.27, 0.06, -0.12)
 const KEYS := [&"torso", &"shoulder", &"elbow", &"blade", &"crouch", &"stance"]
 const IN_METRES := [&"crouch", &"stance"]
 ## O quanto a mão se afasta do corpo no meio do corte, para fazer um arco.
@@ -124,6 +127,22 @@ static func mirrored(pose: Dictionary) -> Dictionary:
 			other[key] = Vector3(-pose[key].x, pose[key].y, pose[key].z)
 	other[&"blade"] = Vector2(pose[&"blade"].x, -pose[&"blade"].y)
 	return other
+
+
+## Pose da troca, com `weight`: sobe e desce num arco só.
+static func sheathe(progress: float) -> Dictionary:
+	return {
+		&"torso": SHEATHE.torso * PI / 180.0,
+		&"shoulder": SHEATHE.shoulder * PI / 180.0,
+		&"elbow": deg_to_rad(SHEATHE.elbow),
+		&"blade": Vector2(deg_to_rad(SHEATHE.blade.x), 0.0),
+		&"crouch": SHEATHE.crouch,
+		&"stance": 0.0,
+		&"reach": 1.0,
+		&"hand": SHEATHE_HAND,
+		&"pole": Vector3(-0.6, 0.2, -0.6),
+		&"weight": sin(PI * clampf(progress, 0.0, 1.0)),
+	}
 
 
 ## Pose do gole, com `weight` e `sip`: quanto a cabeça já virou para trás.

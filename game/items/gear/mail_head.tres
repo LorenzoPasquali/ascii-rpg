@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="GearData" format=3]
+
+[ext_resource type="Script" path="res://items/gear_data.gd" id="gear"]
+[ext_resource type="ArrayMesh" path="res://player/rig/parts/meshes/armor/mail_hood.res" id="mail_hood"]
+
+[resource]
+script = ExtResource("gear")
+id = &"mail_head"
+title = "coifa de malha"
+text = "Anéis miúdos em volta da cabeça."
+glyph = "^"
+slot = &"head"
+weight = 2.0
+defense = 3.0
+looks = {
+"head/Hood": ExtResource("mail_hood")
+}

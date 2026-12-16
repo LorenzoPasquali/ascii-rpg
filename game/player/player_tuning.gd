@@ -15,6 +15,10 @@ extends Resource
 ## Janela em que nenhum golpe acerta, contada do começo da esquiva.
 @export var dodge_safe_from_s := 0.05
 @export var dodge_safe_to_s := 0.30
+## Leve e pesada: distância, tempo, e de quando a quando passa pelos golpes.
+## A média é a de cima.
+@export var dodge_light := Vector4(4.6, 0.40, 0.04, 0.32)
+@export var dodge_heavy := Vector4(2.8, 0.55, 0.08, 0.30)
 
 @export_group("Pulo")
 @export var jump_m := 1.2

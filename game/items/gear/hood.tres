@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="GearData" format=3]
+
+[ext_resource type="Script" path="res://items/gear_data.gd" id="gear"]
+
+[resource]
+script = ExtResource("gear")
+id = &"hood"
+title = "capuz"
+text = "Pano grosso. Esconde o rosto
+e pouco mais."
+glyph = "^"
+slot = &"head"
+weight = 0.5
+defense = 1.0

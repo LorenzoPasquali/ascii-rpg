@@ -3,6 +3,10 @@ extends Resource
 ## Um utilizável, em números.
 
 @export var id: StringName
+## Nome na tela.
+@export var title := ""
+## Até duas linhas curtas.
+@export_multiline var text := ""
 ## Letra que o representa na tela.
 @export var glyph := "?"
 @export var start_count := 1
@@ -18,4 +22,6 @@ extends Resource
 @export var heal := 0.0
 ## Por quanto a recuperação de stamina é multiplicada; zero, não mexe.
 @export var stamina_boost := 0.0
+## Quanto o dano cresce: 0.25 é 25%. Dura `boost_s`.
+@export var damage_boost := 0.0
 @export var boost_s := 0.0

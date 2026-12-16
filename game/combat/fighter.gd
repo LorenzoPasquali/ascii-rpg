@@ -9,12 +9,16 @@ extends RefCounted
 signal attack_started
 signal swung
 signal blocked(hit: Hit)
+## No meio do gesto de trocar: a arma desta mão muda agora.
+signal weapons_swapped(which: Hand)
+## Escudo levantado na hora: o golpe voltou para quem bateu.
+signal parried(hit: Hit)
 signal hurt(hit: Hit)
 signal guard_broken
 ## O gole desceu: é aqui que a dose sai e o efeito vale.
 signal item_taken(item: ItemData)
 
-enum State { FREE, WINDUP, CHARGE, ACTIVE, RECOVER, BLOCK, STAGGER, DEAD, USE, REST, DOWN }
+enum State { FREE, WINDUP, CHARGE, ACTIVE, RECOVER, BLOCK, STAGGER, DEAD, USE, REST, DOWN, SWAP }
 enum Hand { LEFT, RIGHT }
 
 ## Parte da volta a partir da qual o próximo golpe pode emendar.
@@ -29,6 +33,12 @@ const POISE_S := 0.3
 const DEATH_S := 1.2
 const ATTACK_WALK := 0.25
 const BLOCK_WALK := 0.45
+## Guardar uma arma e sacar a outra.
+const SWAP_S := 0.35
+## Janela do aparo, contada de quando o escudo sobe.
+const PARRY_S := 0.18
+## O escudo precisa ter ficado baixado este tempo para aparar de novo.
+const PARRY_REST_S := 0.5
 const STAGGER_MPS := 3.0
 const USE_WALK := 0.35
 ## Tempo do gesto de ajoelhar.
@@ -46,6 +56,13 @@ const SHIELD_PUSH_S := 0.3
 ## Antes disto ninguém levanta: dá tempo de a tela escurecer e voltar.
 const REST_S := 2.1
 
+## Porcentagem tirada de cada golpe, pela armadura vestida.
+## Há quanto tempo o escudo está baixado, e se a próxima subida apara.
+var _power := 0.0
+var _power_s := 0.0
+var _lowered_s := 99.0
+var _parry_ready := false
+var defense := 0.0
 var state := State.FREE
 var hand := Hand.RIGHT
 var attack: AttackData
@@ -102,6 +119,9 @@ func weapon(which: Hand) -> WeaponData:
 func step(input: PlayerInput, grounded: bool, delta: float) -> void:
 	_time += delta
 	_shove_time += delta
+	tick_boost(delta)
+	if state != State.BLOCK:
+		_lowered_s += delta
 	_poise_wait = maxf(_poise_wait - delta, 0.0)
 	var before := maxf(swing_progress, 0.0)
 	swing_progress = -1.0
@@ -147,6 +167,11 @@ func step(input: PlayerInput, grounded: bool, delta: float) -> void:
 				item_taken.emit(item)
 			if _done():
 				_enter(State.FREE, 0.0)
+		State.SWAP:
+			if _time - delta < SWAP_S * 0.5 and _time >= SWAP_S * 0.5:
+				weapons_swapped.emit(hand)
+			if _done():
+				_enter(State.FREE, 0.0)
 		State.STAGGER, State.DOWN:
 			if _done():
 				_enter(State.FREE, 0.0)
@@ -157,11 +182,18 @@ func step(input: PlayerInput, grounded: bool, delta: float) -> void:
 func receive(hit: Hit, facing: Vector3, invulnerable: bool) -> bool:
 	if invulnerable or is_untouchable():
 		return false
+	# A armadura tira a parte dela antes de tudo, até do fogo.
+	var taken := LoadRules.absorbed(hit.damage, defense)
+	if state == State.BLOCK and _covers(hit, facing) and hit.parryable and _parry_ready \
+			and _time <= PARRY_S and weapon(hand).blocks:
+		_parry_ready = false
+		parried.emit(hit)
+		return true
 	if state == State.BLOCK and _covers(hit, facing):
 		_stamina.drain(hit.damage * (1.0 - hit.pierces) * weapon(hand).block_cost_per_damage)
 		blocked.emit(hit)
 		if hit.pierces > 0.0:
-			_health.take(hit.damage * hit.pierces)
+			_health.take(taken * hit.pierces)
 			if _health.is_dead():
 				_die(hit)
 				return true
@@ -172,7 +204,7 @@ func receive(hit: Hit, facing: Vector3, invulnerable: bool) -> bool:
 			_stagger(hit, GUARD_BREAK_S)
 			guard_broken.emit()
 		return true
-	_health.take(hit.damage)
+	_health.take(taken)
 	if _health.is_dead():
 		_die(hit)
 	elif hit.launch_m > 0.0:
@@ -185,7 +217,19 @@ func receive(hit: Hit, facing: Vector3, invulnerable: bool) -> bool:
 
 
 func damage() -> float:
-	return attack.damage_for(attributes, charge)
+	return attack.damage_for(attributes, charge) * (1.0 + _power)
+
+
+## Poção de força: `extra` a mais de dano por `seconds`.
+func strengthen(extra: float, seconds: float) -> void:
+	_power = extra
+	_power_s = seconds
+
+
+func tick_boost(delta: float) -> void:
+	_power_s = maxf(_power_s - delta, 0.0)
+	if _power_s <= 0.0:
+		_power = 0.0
 
 
 func is_heavy() -> bool:
@@ -197,7 +241,7 @@ func move_scale() -> float:
 	match state:
 		State.FREE: return 1.0
 		State.BLOCK: return BLOCK_WALK
-		State.USE: return USE_WALK
+		State.USE, State.SWAP: return USE_WALK
 		State.WINDUP, State.CHARGE, State.RECOVER: return ATTACK_WALK
 	return 0.0
 
@@ -265,6 +309,15 @@ func use(p_item: ItemData, which := Hand.RIGHT) -> bool:
 	return true
 
 
+## Guarda a arma desta mão e saca a outra. Só de mãos livres.
+func swap(which: Hand) -> bool:
+	if not is_free():
+		return false
+	hand = which
+	_enter(State.SWAP, SWAP_S)
+	return true
+
+
 ## `shift`: quanto andar, ajoelhando, até a distância certa do fogo.
 func rest(shift := Vector3.ZERO) -> bool:
 	if not is_free():
@@ -290,6 +343,8 @@ func revive() -> void:
 	_poise_wait = 0.0
 	charge = 0.0
 	_force_heavy = false
+	_power = 0.0
+	_power_s = 0.0
 	_enter(State.FREE, 0.0)
 
 
@@ -307,6 +362,8 @@ func _step_free(input: PlayerInput, grounded: bool) -> void:
 	if guard >= 0:
 		if state != State.BLOCK:
 			hand = guard as Hand
+			_parry_ready = _lowered_s >= PARRY_REST_S
+			_lowered_s = 0.0
 			_enter(State.BLOCK, 0.0)
 	elif state == State.BLOCK:
 		_enter(State.FREE, 0.0)

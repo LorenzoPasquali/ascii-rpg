@@ -5,6 +5,8 @@
 [resource]
 script = ExtResource("1")
 id = &"heal_flask"
+title = "frasco de cura"
+text = "Volta cheio a cada descanso."
 glyph = "U"
 start_count = 3
 refills_at_rest = true

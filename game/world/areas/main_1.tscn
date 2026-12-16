@@ -38,6 +38,7 @@
 [ext_resource type="PackedScene" path="res://world/props/bush_b.tscn" id="bush_b"]
 [ext_resource type="PackedScene" path="res://world/props/bush_a.tscn" id="bush_a"]
 [ext_resource type="PackedScene" path="res://world/kit/chest.tscn" id="chest"]
+[ext_resource type="PackedScene" path="res://world/kit/ground_item.tscn" id="ground_item"]
 
 [node name="Main1" type="Node3D"]
 script = ExtResource("area_script")
@@ -1233,6 +1234,8 @@ group = &"terrace"
 position = Vector3(9.6, 3, -11.6)
 rotation_degrees = Vector3(0, -50, 0)
 type = 2
+gift = &"mail_legs"
+gift_id = &"main_1_gift_mail_legs"
 
 [node name="EnemySpot8" parent="Enemies" instance=ExtResource("enemy_spot")]
 position = Vector3(3, 6, -24.5)
@@ -1342,3 +1345,70 @@ position = Vector3(13, 0, 9.5)
 
 [node name="PavingChest3" parent="Scenery" instance=ExtResource("paving")]
 position = Vector3(-12.5, 6, -32)
+
+[node name="Terrace1" parent="Ground" instance=ExtResource("ground")]
+position = Vector3(15.5, 0.9, 33)
+size_m = Vector2(5, 5)
+depth_m = 0.9
+
+[node name="PavingTerrace1" parent="Scenery" instance=ExtResource("paving")]
+position = Vector3(15.5, 0.9, 33)
+
+[node name="Terrace2" parent="Ground" instance=ExtResource("ground")]
+position = Vector3(-15, 3.9, -0.5)
+size_m = Vector2(5, 5)
+depth_m = 0.9
+
+[node name="PavingTerrace2" parent="Scenery" instance=ExtResource("paving")]
+position = Vector3(-15, 3.9, -0.5)
+
+[node name="Terrace3" parent="Ground" instance=ExtResource("ground")]
+position = Vector3(15, 6.9, -33)
+size_m = Vector2(5, 5)
+depth_m = 0.9
+
+[node name="PavingTerrace3" parent="Scenery" instance=ExtResource("paving")]
+position = Vector3(15, 6.9, -33)
+
+[node name="Items" type="Node3D" parent="."]
+
+[node name="MailHead" parent="Items" instance=ExtResource("ground_item")]
+position = Vector3(-8.5, 0, 26.5)
+id = &"main_1_mail_head"
+gear = &"mail_head"
+
+[node name="MailHands" parent="Items" instance=ExtResource("ground_item")]
+position = Vector3(11.5, 0, 14.5)
+id = &"main_1_mail_hands"
+gear = &"mail_hands"
+
+[node name="PlateHelm" parent="Items" instance=ExtResource("ground_item")]
+position = Vector3(15.5, 0.9, 33)
+id = &"main_1_plate_helm"
+gear = &"plate_helm"
+
+[node name="PlateHands" parent="Items" instance=ExtResource("ground_item")]
+position = Vector3(-15, 3.9, -0.5)
+id = &"main_1_plate_hands"
+gear = &"plate_hands"
+
+[node name="PlateLegs" parent="Items" instance=ExtResource("ground_item")]
+position = Vector3(15, 6.9, -33)
+id = &"main_1_plate_legs"
+gear = &"plate_legs"
+
+[node name="Strength1" parent="Items" instance=ExtResource("ground_item")]
+position = Vector3(2.5, 0, 33)
+id = &"main_1_strength_1"
+item = &"strength_potion"
+
+[node name="Strength2" parent="Items" instance=ExtResource("ground_item")]
+position = Vector3(-11, 3, -11)
+id = &"main_1_strength_2"
+item = &"strength_potion"
+
+[node name="ChestMail" parent="." instance=ExtResource("chest")]
+position = Vector3(6, 3, -1.8)
+rotation_degrees = Vector3(0, 180, 0)
+id = &"main_1_mail_chest"
+gear = &"mail_chest"

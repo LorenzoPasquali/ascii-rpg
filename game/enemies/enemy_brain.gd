@@ -7,10 +7,13 @@ signal attack_started
 signal swung
 signal died
 
-enum State { PATROL, ALERT, CHASE, CIRCLE, WINDUP, ACTIVE, RECOVER, STAGGER, RETURN, DEAD }
+enum State { PATROL, ALERT, CHASE, CIRCLE, WINDUP, ACTIVE, RECOVER, STAGGER, RETURN, DEAD, PARRIED }
 
 const ALERT_S := 0.35
 const STAGGER_S := 0.4
+## Golpe aparado: cambaleia de guarda aberta, e o próximo golpe vale mais.
+const PARRIED_S := 1.6
+const RIPOSTE := 3.0
 const POISE_S := 0.5
 const DEAD_S := 2.5
 ## Perto assim, quem não pode atacar rodeia.
@@ -87,7 +90,7 @@ func step(sees: bool, distance_m: float, from_home_m: float, may_attack: bool, d
 			if _done():
 				_rest()
 				_enter(State.CHASE, 0.0, true)
-		State.STAGGER:
+		State.STAGGER, State.PARRIED:
 			if _done():
 				_enter(State.CHASE, 0.0, true)
 		State.RETURN:
@@ -101,16 +104,27 @@ func receive(hit: Hit) -> bool:
 		return false
 	_unseen = 0.0
 	push = hit.direction
-	_health.take(hit.damage)
+	var riposte := state == State.PARRIED
+	_health.take(hit.damage * (RIPOSTE if riposte else 1.0))
 	if _health.is_dead():
 		_enter(State.DEAD, DEAD_S)
 		died.emit()
+	elif riposte:
+		_enter(State.STAGGER, STAGGER_S)
 	elif _poise <= 0.0 and (hit.heavy or not _data.needs_heavy_to_stagger):
 		_poise = STAGGER_S + POISE_S
 		_enter(State.STAGGER, STAGGER_S)
 	elif state == State.PATROL:
 		_enter(State.ALERT, ALERT_S)
 	return true
+
+
+## O escudo devolveu o golpe.
+func parried() -> void:
+	if state == State.DEAD:
+		return
+	swing_progress = -1.0
+	_enter(State.PARRIED, PARRIED_S)
 
 
 ## Quer a vez de atacar?
@@ -129,7 +143,7 @@ func is_hunting() -> bool:
 func can_turn() -> bool:
 	if state == State.WINDUP:
 		return progress < AIM_UNTIL
-	return state not in [State.ACTIVE, State.RECOVER, State.STAGGER, State.DEAD]
+	return state not in [State.ACTIVE, State.RECOVER, State.STAGGER, State.DEAD, State.PARRIED]
 
 
 func speed() -> float:
@@ -146,6 +160,7 @@ func forced_velocity(delta: float) -> Variant:
 	match state:
 		State.RECOVER: return direction * -_data.back_off_m * _moved / delta
 		State.STAGGER: return push * STAGGER_MPS * pow(1.0 - progress, 2.0)
+		State.PARRIED: return push * STAGGER_MPS * 0.6 * pow(1.0 - minf(progress * 2.0, 1.0), 2.0)
 		State.DEAD: return push * STAGGER_MPS * pow(1.0 - minf(progress * 3.0, 1.0), 2.0)
 	return null
 

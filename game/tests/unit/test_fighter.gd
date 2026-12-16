@@ -42,7 +42,8 @@ func _raise_shield() -> void:
 	fighter.set_weapon(L, load("res://combat/weapons/shield.tres"))
 	input.left.update(true, true, DT)
 	fighter.step(input, true, DT)
-	_go(0.1, true, input.left)
+	# Além da janela do aparo: aqui se testa a defesa comum.
+	_go(Fighter.PARRY_S + 0.05, true, input.left)
 	assert_eq(fighter.state, Fighter.State.BLOCK)
 
 
@@ -399,3 +400,97 @@ func test_a_killing_launch_still_kills():
 	assert_eq(fighter.state, Fighter.State.DEAD)
 	fighter.revive()
 	assert_eq(fighter.state, Fighter.State.FREE)
+
+
+func test_armor_takes_its_share_of_the_blow():
+	fighter.defense = 34.0
+	fighter.receive(Hit.new(30.0, Vector3.BACK, false, null), Vector3.FORWARD, false)
+	assert_almost_eq(health.current, 100.0 - 19.8, 0.001)
+
+
+func test_fire_is_reduced_too():
+	fighter.defense = 18.0
+	var fire := Hit.new(10.0, Vector3.BACK, false, null)
+	fire.pierces = 0.5
+	fire.staggers = false
+	fighter.receive(fire, Vector3.FORWARD, false)
+	assert_almost_eq(health.current, 100.0 - 8.2, 0.001)
+
+
+func test_a_swap_takes_its_time_and_trades_halfway():
+	var traded := []
+	fighter.weapons_swapped.connect(func(which: Fighter.Hand): traded.append([which, fighter.progress]))
+	assert_true(fighter.swap(R))
+	assert_eq(fighter.state, Fighter.State.SWAP)
+	_go(Fighter.SWAP_S * 0.4)
+	assert_eq(traded.size(), 0)
+	_go(Fighter.SWAP_S * 0.2)
+	assert_eq(traded.size(), 1)
+	_go(Fighter.SWAP_S * 0.5)
+	assert_eq(fighter.state, Fighter.State.FREE)
+	assert_eq(traded.size(), 1)
+
+
+func test_no_swap_mid_blow_down_or_drinking():
+	input.right.update(true, true, DT)
+	fighter.step(input, true, DT)
+	assert_ne(fighter.state, Fighter.State.FREE)
+	assert_false(fighter.swap(R))
+	_go(2.0)
+	fighter.use(load("res://items/types/heal_flask.tres"))
+	assert_false(fighter.swap(R))
+
+
+func _with_shield() -> void:
+	fighter.set_weapon(L, load("res://combat/weapons/shield.tres"))
+
+
+## Segura o escudo por `seconds` e devolve se o golpe que chega no fim foi aparado.
+func _raise_and_get_hit(seconds: float, hit: Hit) -> bool:
+	var parried := [false]
+	fighter.parried.connect(func(_h: Hit): parried[0] = true, CONNECT_ONE_SHOT)
+	_go(seconds, true, input.left)
+	fighter.receive(hit, Vector3.FORWARD, false)
+	return parried[0]
+
+
+func _blow() -> Hit:
+	return Hit.new(20.0, Vector3.BACK, false, null)
+
+
+func test_raising_the_shield_in_time_parries():
+	_with_shield()
+	_go(1.0)
+	var before := stamina.current
+	assert_true(_raise_and_get_hit(Fighter.PARRY_S * 0.5, _blow()))
+	assert_eq(health.current, 100.0)
+	assert_eq(stamina.current, before, "aparar não gasta fôlego")
+
+
+func test_holding_the_shield_does_not_parry():
+	_with_shield()
+	_go(1.0)
+	assert_false(_raise_and_get_hit(Fighter.PARRY_S + 0.2, _blow()))
+	assert_eq(health.current, 100.0, "mas defende")
+
+
+func test_no_parry_twice_in_a_row():
+	_with_shield()
+	_go(1.0)
+	_go(0.1, true, input.left)
+	_go(0.1, false, input.left)
+	assert_false(_raise_and_get_hit(Fighter.PARRY_S * 0.5, _blow()), "baixou faz pouco")
+
+
+func test_bosses_and_fire_cannot_be_parried():
+	_with_shield()
+	_go(1.0)
+	var boss := _blow()
+	boss.parryable = false
+	assert_false(_raise_and_get_hit(Fighter.PARRY_S * 0.5, boss))
+
+
+func test_the_claw_does_not_parry():
+	fighter.set_weapon(L, load("res://combat/weapons/claw.tres"))
+	_go(1.0)
+	assert_false(_raise_and_get_hit(Fighter.PARRY_S * 0.5, _blow()))

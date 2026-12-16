@@ -18,5 +18,7 @@ func watch(player: Player, hand: Fighter.Hand) -> void:
 
 func _write() -> void:
 	var gear := _player.worn(_hand)
-	text = "╭%s╮\n│ %s │\n╰───╯" % ["esq" if _hand == Fighter.Hand.LEFT else "dir", gear.glyph if gear != null else " "]
+	var spare := _player.equipment.spare(_hand) if gear != null else null
+	# A reserva fica embaixo, apagada: é a que a troca rápida põe na mão.
+	text = "╭%s╮\n│ %s │\n╰─%s─╯" % ["esq" if _hand == Fighter.Hand.LEFT else "dir", gear.glyph if gear != null else " ", spare.glyph if spare != null else "─"]
 	modulate.a = 1.0 if gear != null else EMPTY_ALPHA

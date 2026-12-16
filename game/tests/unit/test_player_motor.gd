@@ -202,3 +202,61 @@ func test_shift_held_does_not_run_while_blocking():
 		motor.step(input, true, DT)
 	assert_false(motor.running)
 	assert_almost_eq(motor.velocity.x, 4.0 * 0.45, 0.01)
+
+
+## Distância e tempo de uma esquiva inteira, na faixa pedida.
+func _dodge_in(band: LoadRules.Band) -> Vector2:
+	motor.band = band
+	input.dodge = true
+	var moved := Vector3.ZERO
+	var time := 0.0
+	moved += motor.step(input, true, DT) * DT
+	input.dodge = false
+	while motor.state == PlayerMotor.State.DODGE:
+		time += DT
+		var step := motor.step(input, true, DT) * DT
+		# O quadro em que ela acaba já é passo de andar.
+		if motor.state == PlayerMotor.State.DODGE:
+			moved += step
+	return Vector2(moved.length(), time)
+
+
+func test_light_dodge_goes_further():
+	var light := _dodge_in(LoadRules.Band.LIGHT)
+	assert_almost_eq(light.x, tuning.dodge_light.x, 0.08)
+	assert_almost_eq(light.y, tuning.dodge_light.y, DT * 1.5)
+	stamina.refill()
+	var medium := _dodge_in(LoadRules.Band.MEDIUM)
+	assert_almost_eq(medium.x, tuning.dodge_m, 0.08)
+	assert_gt(light.x, medium.x)
+
+
+func test_heavy_dodge_is_short_and_safe_less_long():
+	var heavy := _dodge_in(LoadRules.Band.HEAVY)
+	assert_almost_eq(heavy.x, tuning.dodge_heavy.x, 0.08)
+	assert_almost_eq(heavy.y, tuning.dodge_heavy.y, DT * 1.5)
+	motor.band = LoadRules.Band.HEAVY
+	stamina.refill()
+	input.dodge = true
+	var safe := 0.0
+	motor.step(input, true, DT)
+	input.dodge = false
+	while motor.state == PlayerMotor.State.DODGE:
+		if motor.is_invulnerable():
+			safe += DT
+		motor.step(input, true, DT)
+	assert_almost_eq(safe, tuning.dodge_heavy.w - tuning.dodge_heavy.z, DT * 1.5)
+
+
+func test_overloaded_cannot_dodge_nor_run():
+	motor.band = LoadRules.Band.OVER
+	input.dodge = true
+	motor.step(input, true, DT)
+	assert_ne(motor.state, PlayerMotor.State.DODGE)
+	assert_eq(stamina.current, 100.0)
+	input.dodge = false
+	input.move = Vector3.RIGHT
+	input.run = true
+	_run(0.5)
+	assert_false(motor.running)
+	assert_almost_eq(motor.velocity.x, tuning.walk_mps * PlayerMotor.OVER_WALK, 0.01)

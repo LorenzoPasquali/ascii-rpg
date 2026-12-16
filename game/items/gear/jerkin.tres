@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="GearData" format=3]
+
+[ext_resource type="Script" path="res://items/gear_data.gd" id="gear"]
+
+[resource]
+script = ExtResource("gear")
+id = &"jerkin"
+title = "peitoral gasto"
+text = "Placas velhas sobre o gibão."
+glyph = "#"
+slot = &"chest"
+weight = 1.5
+defense = 3.0

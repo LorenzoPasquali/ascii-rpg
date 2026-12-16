@@ -16,6 +16,7 @@
 [ext_resource type="PackedScene" path="res://world/kit/cart.tscn" id="cart"]
 [ext_resource type="PackedScene" path="res://world/kit/brazier.tscn" id="brazier"]
 [ext_resource type="PackedScene" path="res://world/kit/paving.tscn" id="paving"]
+[ext_resource type="PackedScene" path="res://world/kit/ground_item.tscn" id="ground_item"]
 [ext_resource type="PackedScene" path="res://world/kit/enemy_spot.tscn" id="enemy_spot"]
 [ext_resource type="PackedScene" path="res://world/kit/demon_piece.tscn" id="demon_piece"]
 [ext_resource type="PackedScene" path="res://world/kit/gate.tscn" id="gate"]
@@ -671,3 +672,10 @@ size_m = Vector3(1, 6, 4)
 [node name="Limit10" parent="Limits" instance=ExtResource("limit")]
 position = Vector3(10, 0, -16)
 size_m = Vector3(6, 6, 1)
+
+[node name="Items" type="Node3D" parent="."]
+
+[node name="Strength1" parent="Items" instance=ExtResource("ground_item")]
+position = Vector3(-5.5, 0, 2)
+id = &"prologue_strength"
+item = &"strength_potion"

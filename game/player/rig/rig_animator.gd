@@ -224,6 +224,10 @@ func _step_fight(facing: Vector3, delta: float) -> void:
 			_weights[side] = lerpf(_weights[side], 1.0, 1.0 - exp(-GUARD_PER_S * delta))
 			var guard := AttackPoses.guard()
 			_poses[side] = AttackPoses.mixed(_poses[side], AttackPoses.mirrored(guard) if mirrored else guard, _weights[side])
+		elif side == fighter.hand and fighter.state == Fighter.State.SWAP:
+			var turn := AttackPoses.sheathe(fighter.progress)
+			_weights[side] = turn[&"weight"]
+			_poses[side] = AttackPoses.mirrored(turn) if mirrored else turn
 		elif side == fighter.hand and fighter.state == Fighter.State.USE:
 			var gulp := AttackPoses.drink(fighter.progress)
 			_weights[side] = lerpf(_weights[side], gulp[&"weight"], 1.0 - exp(-GUARD_PER_S * delta))

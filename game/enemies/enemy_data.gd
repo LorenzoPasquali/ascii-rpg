@@ -14,6 +14,11 @@ extends Resource
 ## Quanto recua depois de bater.
 @export var back_off_m := 0.0
 
+@export_group("O que deixa cair")
+## Utilizáveis que às vezes caem dele (ver `ItemCatalog`).
+@export var drops: Array[StringName] = []
+@export_range(0.0, 1.0) var drop_chance := 0.0
+
 @export_group("Golpes")
 @export var attacks: Array[AttackData] = []
 ## A que distância cada golpe começa, na mesma ordem.

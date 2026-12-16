@@ -413,6 +413,7 @@ position = Vector3(20, 0, -26.3)
 position = Vector3(0, 0, -31.5)
 id = &"main_1_boss_far"
 money = 400
+gear = &"plate_chest"
 
 [node name="Brazier7" parent="Scenery" instance=ExtResource("brazier")]
 position = Vector3(-3.2, 0, -31)

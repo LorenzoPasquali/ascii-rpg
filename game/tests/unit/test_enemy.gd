@@ -113,7 +113,7 @@ func test_its_blow_hurts_the_player_once():
 	player.hurtbox.struck.connect(func(_hit: Hit) -> void: hits[0] += 1)
 	assert_true(await _until(func() -> bool: return enemy.brain.state == St.RECOVER))
 	assert_eq(hits[0], 1)
-	assert_almost_eq(player.health.current, 100.0 - enemy.brain.attack.damage, 0.01)
+	assert_almost_eq(player.health.current, 100.0 - LoadRules.absorbed(enemy.brain.attack.damage, player.fighter.defense), 0.01)
 
 
 func test_a_dodge_goes_through_it():

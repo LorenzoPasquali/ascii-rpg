@@ -74,6 +74,8 @@ var _unsaved := false
 ## Onde ele está descansando.
 var _resting_at: RestPoint
 var _moving := false
+## Sorteia o que cai dos inimigos.
+var _drops := RandomNumberGenerator.new()
 var _zoom_before := 0.0
 var _zoom_tween: Tween
 ## Área -> postos de quem morreu desde o último descanso.
@@ -267,6 +269,9 @@ func _open_area(wanted: StringName) -> void:
 			node.opened.connect(_on_gate_opened)
 		elif node is Chest:
 			node.looted.connect(_on_looted)
+		elif node is GroundItem:
+			node.picked.connect(_on_picked)
+	area.item_dropped.connect(func(found: GroundItem) -> void: found.picked.connect(_on_picked))
 	ascii.convert(area)
 	rain.set_enabled(area.rain)
 	moon.light_energy = area.moonlight
@@ -322,6 +327,7 @@ func _on_enemy_killed(enemy: Enemy) -> void:
 	if enemy.post != &"":
 		_fallen.get_or_add(area.id, []).append(enemy.post)
 	player.progress.earn(enemy.data.money)
+	area.drop_from(enemy.post, enemy.global_position, _drops, enemy.data)
 	letters.burst(enemy.global_position + Vector3.UP * 0.9, enemy.data.money)
 
 
@@ -414,6 +420,13 @@ func _on_piece_taken(piece: DemonPiece) -> void:
 	for node in area.pieces():
 		if node is Gate:
 			node.refresh()
+
+
+## Pegou do chão: grava já e avisa o que foi.
+func _on_picked(found: GroundItem) -> void:
+	player.belt.changed.emit()
+	_save()
+	gain.show_gain(found.title())
 
 
 func _on_looted(chest: Chest) -> void:

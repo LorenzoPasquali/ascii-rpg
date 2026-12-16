@@ -22,6 +22,9 @@ const JOINT_OF := {
 @export var starting_parts: Dictionary[StringName, PackedScene] = {}
 
 var _parts: Dictionary[StringName, Node3D] = {}
+## Malhas trocadas pela armadura, e as de antes, para devolver.
+var _looks: Dictionary[String, Mesh] = {}
+var _originals: Dictionary[String, Mesh] = {}
 
 
 func _ready() -> void:
@@ -41,11 +44,42 @@ func set_part(slot: StringName, scene: PackedScene) -> void:
 	var part: Node3D = scene.instantiate()
 	joint(slot).add_child(part)
 	_parts[slot] = part
+	for key in _originals.keys():
+		if key.get_slice("/", 0) == slot:
+			_originals.erase(key)
+	_show_looks()
 	part_changed.emit(part)
 
 
 func get_part(slot: StringName) -> Node3D:
 	return _parts.get(slot)
+
+
+## Veste: troca as malhas pedidas e devolve as que não estão mais pedidas.
+func wear_looks(looks: Dictionary[String, Mesh]) -> void:
+	_looks = looks
+	_show_looks()
+
+
+func _show_looks() -> void:
+	for key in _originals.keys():
+		if key not in _looks:
+			var target := _target(key)
+			if target != null:
+				target.mesh = _originals[key]
+			_originals.erase(key)
+	for key in _looks:
+		var target := _target(key)
+		if target == null:
+			continue
+		if key not in _originals:
+			_originals[key] = target.mesh
+		target.mesh = _looks[key]
+
+
+func _target(key: String) -> MeshInstance3D:
+	var part := get_part(StringName(key.get_slice("/", 0)))
+	return part.get_node_or_null(key.substr(key.find("/") + 1)) as MeshInstance3D if part != null else null
 
 
 func joint(slot: StringName) -> Node3D:

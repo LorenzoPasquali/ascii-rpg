@@ -210,6 +210,17 @@ Nenhuma atrapalha o teste; ficam para quando a pessoa quiser.
 - **Do outro lado da ponte partida** há um baú com 400 de moeda: o prêmio de
   quem volta com o pulo. A Região 2 ainda não existe.
 
+## Fase 9: equipamento (esperando teste)
+
+- **Roupa inicial**: o boneco de sempre (já com placas claras) virou a roupa
+  inicial, com nomes que combinam com ele: capuz, peitoral gasto,
+  braçadeiras gastas, perneiras gastas. Malha e placas aparecem por cima.
+- **Ninguém passa do limite de carga ainda**: com tudo o que existe, o
+  máximo é 37 de 40 (pesada). A faixa "pesada demais" fica pronta para armas
+  futuras.
+- **Dragão**: simulado, quem esquiva 7 de 10 golpes vence 56% com a roupa
+  inicial, 75% com malha e 64% com placas (placas pesam na esquiva).
+
 ## Decisões que tomei sozinho
 
 Todas dão para desfazer.
@@ -248,3 +259,6 @@ Todas dão para desfazer.
   jato até o fim.
 - **Primeira vez que o fogo aparece** pode dar um tranco curto (um quadro
   de 0,1 s): é o navegador preparando o efeito. Some nas vezes seguintes.
+- **Terraços de pedra na aldeia** (três, de 0,9 m): as peças de placas ficam
+  em cima, e só se sobe pulando.
+- **Aparo sem botão novo**: levantar o escudo na hora certa apara.

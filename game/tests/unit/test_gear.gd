@@ -20,7 +20,11 @@ func test_every_gear_is_complete():
 		var gear := GearCatalog.find(id)
 		assert_eq(gear.id, id)
 		assert_ne(gear.title, "")
-		assert_not_null(gear.weapon)
+		if gear.slot == &"hand":
+			assert_not_null(gear.weapon)
+		else:
+			assert_gt(gear.defense, 0.0, id)
+			assert_true(gear.slot in Equipment.BODY, id)
 		assert_lte(gear.text.split("\n").size(), InventoryPanel.TEXT_LINES)
 		for line in gear.text.split("\n"):
 			assert_lte(line.length(), InventoryPanel.INNER - 3, line)
@@ -29,7 +33,7 @@ func test_every_gear_is_complete():
 
 func test_a_new_game_has_the_rusty_sword_and_the_claw():
 	assert_eq(_hands(), [&"claw", &"rusty_sword"])
-	assert_eq(progress.gear.size(), 2)
+	assert_eq(progress.gear.size(), 6)
 
 
 func test_old_files_get_the_starting_gear():
@@ -47,7 +51,7 @@ func test_gear_survives_the_round_trip():
 	progress.equip(L, &"shield")
 	progress = Progress.from_dict(JSON.parse_string(JSON.stringify(progress.to_dict())))
 	assert_eq(_hands(), [&"shield", &"sword"])
-	assert_eq(progress.gear.size(), 4)
+	assert_eq(progress.gear.size(), 8)
 
 
 func test_broken_gear_in_the_file_is_dropped():

@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="GearData" format=3]
+
+[ext_resource type="Script" path="res://items/gear_data.gd" id="gear"]
+[ext_resource type="ArrayMesh" path="res://player/rig/parts/meshes/armor/mail_forearm.res" id="mail_forearm"]
+
+[resource]
+script = ExtResource("gear")
+id = &"mail_hands"
+title = "manoplas de malha"
+text = "Malha nas costas da mão,
+couro na palma."
+glyph = "%"
+slot = &"hands"
+weight = 1.5
+defense = 2.0
+looks = {
+"arm_right/Forearm": ExtResource("mail_forearm")
+}

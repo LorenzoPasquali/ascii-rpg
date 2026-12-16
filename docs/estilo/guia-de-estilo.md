@@ -159,6 +159,20 @@ detalhe miúdo. O manto e as pontas do cachecol têm ossos (`ClothChain`), e a s
 - Barra do chefe: embaixo, no centro, vermelha, 40 blocos, nome provisório
   em maiúsculas.
 
+## Armaduras
+
+- Feitas por código em `dev/models/armor_models.gd` (`-- armaduras` em
+  `dev/build_models.gd`). Cada peça troca a malha de uma parte do boneco
+  (`GearData.looks`, "encaixe/nó" → malha); o boneco de sempre é a roupa
+  inicial.
+- **Malha**: anéis miúdos cinza-foscos onde havia pano; coifa no rosto,
+  dentro do capuz.
+- **Placas**: aço escuro e batido, rebites claros, elmo fechado com fenda.
+  Mais escuro que as placas claras da roupa inicial: lê como "outro nível".
+- Sempre à mostra: o braço demoníaco, a perna de pau e a faixa vermelha.
+- Ícones na tela são letras: `^` cabeça, `#` peito, `%` mãos, `=` pernas,
+  `/` `†` armas, `◊` escudo, `ψ` garra, `!` poção de força.
+
 ## Ciclo souls
 
 | Efeito | Letras | Cor |

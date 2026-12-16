@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="GearData" format=3]
+
+[ext_resource type="Script" path="res://items/gear_data.gd" id="gear"]
+
+[resource]
+script = ExtResource("gear")
+id = &"trousers"
+title = "perneiras gastas"
+text = "Pano e couro. A prótese
+aparece por baixo."
+glyph = "="
+slot = &"legs"
+weight = 1.0
+defense = 2.0

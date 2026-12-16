@@ -408,3 +408,54 @@ func test_a_launch_at_the_end_of_a_dodge_stops_the_roll():
 	_launched(Vector3.FORWARD)
 	assert_eq(player.fighter.state, Fighter.State.DOWN)
 	assert_eq(player.motor.state, PlayerMotor.State.GROUND)
+
+
+func _two_swords() -> void:
+	player.progress.gain(&"sword")
+	player.equipment.hold(Fighter.Hand.RIGHT, 1, &"sword")
+
+
+func test_one_swaps_the_right_hand():
+	_two_swords()
+	await wait_physics_frames(10)
+	await _tap("swap_right")
+	await wait_seconds(Fighter.SWAP_S + 0.1)
+	assert_eq(player.worn(Fighter.Hand.RIGHT).id, &"sword")
+	assert_eq(player.fighter.weapon(Fighter.Hand.RIGHT), GearCatalog.find(&"sword").weapon)
+
+
+func test_swap_waits_for_the_blow():
+	_two_swords()
+	await wait_physics_frames(10)
+	await _tap("attack_right")
+	await _tap("swap_right")
+	assert_eq(player.worn(Fighter.Hand.RIGHT).id, &"rusty_sword")
+	await wait_seconds(1.2)
+	assert_eq(player.worn(Fighter.Hand.RIGHT).id, &"sword", "trocou quando o golpe acabou")
+
+
+func test_swap_is_refused_while_down():
+	_two_swords()
+	await wait_physics_frames(10)
+	var thrown := Hit.new(10.0, Vector3.FORWARD, true, null)
+	thrown.launch_m = 4.0
+	player.hurtbox.strike(thrown)
+	await _tap("swap_right")
+	await wait_seconds(Fighter.FLY_S + Fighter.LIE_S + Fighter.GET_UP_S + 0.6)
+	assert_eq(player.worn(Fighter.Hand.RIGHT).id, &"rusty_sword")
+
+
+func test_nothing_happens_without_a_spare():
+	await wait_physics_frames(10)
+	await _tap("swap_right")
+	await wait_physics_frames(3)
+	assert_eq(player.fighter.state, Fighter.State.FREE)
+
+
+func test_the_hand_box_shows_the_spare():
+	_two_swords()
+	var box := HandBox.new()
+	add_child_autofree(box)
+	box.watch(player, Fighter.Hand.RIGHT)
+	assert_string_contains(box.text, GearCatalog.find(&"sword").glyph)
+	assert_string_contains(box.text, GearCatalog.find(&"rusty_sword").glyph)

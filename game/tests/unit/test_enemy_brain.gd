@@ -184,3 +184,24 @@ func test_the_light_one_backs_off_after_the_blow():
 		moved += (push as Vector3).z * DT
 		_go(DT)
 	assert_almost_eq(moved, -2.0, 0.15)
+
+
+func test_a_parried_enemy_reels_and_takes_a_riposte():
+	_until(St.WINDUP)
+	brain.parried()
+	assert_eq(brain.state, St.PARRIED)
+	_go(EnemyBrain.PARRIED_S * 0.5)
+	assert_eq(brain.state, St.PARRIED)
+	var before := health.current
+	brain.receive(_hit(10.0))
+	assert_almost_eq(before - health.current, 10.0 * EnemyBrain.RIPOSTE, 0.001)
+	assert_ne(brain.state, St.PARRIED, "o contragolpe acaba com a guarda aberta")
+	brain.receive(_hit(10.0))
+	assert_almost_eq(before - health.current, 40.0, 0.001)
+
+
+func test_a_parry_ends_by_itself():
+	_until(St.WINDUP)
+	brain.parried()
+	_go(EnemyBrain.PARRIED_S + 0.05)
+	assert_ne(brain.state, St.PARRIED)

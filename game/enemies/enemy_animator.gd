@@ -87,9 +87,9 @@ func show_state(state: EnemyBrain.State, progress: float, attack: AttackData, sh
 	_twist = lerp_angle(_twist, twist, k)
 	_step_attack(state, progress, attack, delta)
 	var push := Vector2.ZERO
-	if state == EnemyBrain.State.STAGGER:
+	if state == EnemyBrain.State.STAGGER or state == EnemyBrain.State.PARRIED:
 		var way := shove.rotated(Vector3.UP, -atan2(facing.x, facing.z))
-		push = Vector2(way.x, way.z) * KNOCK_LEAN * (1.0 - progress)
+		push = Vector2(way.x, way.z) * KNOCK_LEAN * ((1.0 - progress) if state == EnemyBrain.State.STAGGER else 0.8)
 	_knock = _knock.lerp(push, 1.0 - exp(-26.0 * delta))
 	var dead := progress if state == EnemyBrain.State.DEAD else 0.0
 	_pose_body(dead)

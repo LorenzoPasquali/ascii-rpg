@@ -88,6 +88,10 @@ deixe-a dentro do grupo que combina com ela (só organização).
 | `bosses/boss_arena` | **Demon**, **Boss Scene** (o chefe, de `bosses/types/`), **Piece** (o `demon_piece` que ele deixa) e **Door** (uma grade do tipo "da arena"). O chefe nasce no centro, virado para a seta azul; a caixa vermelha é onde a luta começa. Deixe folga entre ela e a porta |
 | `chest` | **Id**: um nome que nenhum outro tenha. **Money**: quanto de moeda. **Gear**: `sword` ou `shield` (pode ficar vazio). A frente é a seta azul. Ponha um `paving` embaixo, para o capim não o esconder |
 | `altar`, `demon_piece` | **Demon**: de qual demônio é |
+| `ground_item` | **Id**: um nome que nenhum outro tenha. **Gear** (equipamento, como `mail_head`) ou **Item** (utilizável, como `strength_potion`) e **Count**. O nome aparece em letras quando o personagem chega a 3 m |
+| `enemy_spot` (presente) | **Gift** e **Gift Id**: equipamento que cai na primeira morte desse inimigo, uma vez só |
+
+**Lugar que só se alcança pulando**: um `ground` de 5 × 5 m com **Depth** 0,9, subido 0,9 m, com um `paving` em cima e a peça no meio. Da beira a mão não alcança; o pulo (1,2 m) sobe.
 
 O ponto de descanso fica em `world/interact/rest_point.tscn` e precisa de um
 **Id** que nenhum outro tenha.

@@ -15,6 +15,7 @@ const GAME_ACTIONS: Array[StringName] = [
 	&"move_forward", &"move_back", &"move_left", &"move_right",
 	&"attack_left", &"attack_right", &"attack_left_heavy", &"attack_right_heavy",
 	&"dodge", &"sprint", &"jump", &"use_slot_1", &"use_slot_2", &"interact",
+	&"swap_right", &"swap_left",
 ]
 const ARM_STUMP := preload("res://player/rig/parts/arm_left_stump.tscn")
 const ARM_DEMON := preload("res://player/rig/parts/arm_left_demon.tscn")
@@ -55,6 +56,8 @@ var fighter: Fighter
 var lock := LockOn.new()
 var progress := Progress.new()
 var belt: Belt
+## O que ele veste e segura: carga e defesa.
+var equipment: Equipment
 var interactor := Interactor.new()
 
 ## Com uma tela aberta, as teclas são dela, e não do corpo.
@@ -75,6 +78,8 @@ var _freeze_s := 0.0
 var _kept := false
 ## Item pedido um pouco antes de a mão ficar livre.
 var _wanted_slot := -1
+## Troca pedida no meio de um golpe: sai quando ele acabar.
+var _wanted_swap := -1
 var _wanted_wait := 0.0
 var _holds_flask := false
 ## As mãos já receberam alguma coisa.
@@ -99,7 +104,11 @@ func _ready() -> void:
 	fighter.swung.connect(_on_swung)
 	fighter.blocked.connect(_on_blocked)
 	fighter.item_taken.connect(_on_item_taken)
+	fighter.weapons_swapped.connect(_on_weapons_swapped)
+	fighter.parried.connect(_on_parried)
 	belt = Belt.new(progress, belt_items)
+	equipment = Equipment.new(progress)
+	equipment.changed.connect(_dress)
 	motor.fighter = fighter
 	animator.fighter = fighter
 	hurtbox.struck.connect(_on_struck)
@@ -185,6 +194,8 @@ func place(at: Vector3) -> void:
 func load_progress(saved: Progress) -> void:
 	progress = saved
 	belt = Belt.new(progress, belt_items)
+	equipment = Equipment.new(progress)
+	equipment.changed.connect(_dress)
 	abilities.second_hand = saved.second_hand
 	abilities.jump = saved.jump
 	_dress()
@@ -200,6 +211,8 @@ func apply_attributes() -> void:
 	fighter.attributes = progress.attributes
 	health.set_maximum(LevelRules.life(progress.attributes[&"vigor"]))
 	stamina.set_maximum(LevelRules.stamina(progress.attributes[&"endurance"]))
+	# O Fôlego também aumenta quanto ele aguenta carregar.
+	motor.band = equipment.band()
 
 
 ## Fecha a tela e levanta do descanso.
@@ -263,6 +276,24 @@ func wear(which: Fighter.Hand, id: StringName) -> bool:
 		return false
 	_dress()
 	return true
+
+
+## Põe algo num dos dois lugares de uma mão. Mesmas recusas de `wear`.
+func hold(which: Fighter.Hand, index: int, id: StringName) -> bool:
+	if not _may_change(which):
+		return false
+	return equipment.hold(which, index, id)
+
+
+## Veste uma peça, ou tira a do espaço (`id` vazio). Só de mãos livres.
+func put_on(slot: StringName, id: StringName) -> bool:
+	if not _may_change(Fighter.Hand.RIGHT):
+		return false
+	return equipment.take_off(slot) if id == &"" else equipment.wear(id)
+
+
+func _may_change(which: Fighter.Hand) -> bool:
+	return fighter.is_free() and not _holds_flask and (which == Fighter.Hand.RIGHT or abilities.second_hand)
 
 
 ## O equipamento nesta mão; `null` se não há mão, ou nada nela.
@@ -365,6 +396,7 @@ func _read_actions(delta: float) -> void:
 			fighter.rise()
 		return
 	_wanted_wait = maxf(_wanted_wait - delta, 0.0)
+	_read_swap()
 	for slot in USE_ACTIONS.size():
 		if Input.is_action_just_pressed(USE_ACTIONS[slot]):
 			_wanted_slot = slot
@@ -411,6 +443,8 @@ func _on_item_taken(item: ItemData) -> void:
 	health.heal(item.heal)
 	if item.stamina_boost > 0.0:
 		stamina.boost(item.stamina_boost, item.boost_s)
+	if item.damage_boost > 0.0:
+		fighter.strengthen(item.damage_boost, item.boost_s)
 
 
 func _cursor_facing(camera: Camera3D) -> Vector3:
@@ -479,6 +513,26 @@ func _sweep() -> void:
 		impact.emit(0.65 if fighter.is_heavy() else 0.35)
 
 
+func _read_swap() -> void:
+	for which: Fighter.Hand in [Fighter.Hand.RIGHT, Fighter.Hand.LEFT]:
+		var action := &"swap_right" if which == Fighter.Hand.RIGHT else &"swap_left"
+		if Input.is_action_just_pressed(action) and equipment.spare(which) != null \
+				and (which == Fighter.Hand.RIGHT or abilities.second_hand):
+			_wanted_swap = which
+	if _wanted_swap < 0:
+		return
+	# Tombo, gole, descanso ou morte desfazem o pedido; golpe só adia.
+	if fighter.state in [Fighter.State.STAGGER, Fighter.State.DOWN, Fighter.State.USE, Fighter.State.REST, Fighter.State.DEAD]:
+		_wanted_swap = -1
+	elif not _holds_flask and fighter.swap(_wanted_swap):
+		_wanted_swap = -1
+
+
+func _on_weapons_swapped(which: Fighter.Hand) -> void:
+	equipment.swap(which)
+	_dress()
+
+
 func _equip(which: Fighter.Hand, weapon: WeaponData) -> void:
 	if fighter.weapon(which) == weapon and _dressed:
 		return
@@ -490,6 +544,9 @@ func _equip(which: Fighter.Hand, weapon: WeaponData) -> void:
 func _dress() -> void:
 	_equip(Fighter.Hand.RIGHT, GearCatalog.find(progress.in_right).weapon.for_hand(Fighter.Hand.RIGHT))
 	_equip(Fighter.Hand.LEFT, GearCatalog.find(progress.in_left).weapon.for_hand(Fighter.Hand.LEFT) if abilities.second_hand else null)
+	fighter.defense = equipment.defense()
+	rig.wear_looks(equipment.looks())
+	motor.band = equipment.band()
 	_dressed = true
 	gear_changed.emit()
 
@@ -507,6 +564,13 @@ func _on_struck(hit: Hit) -> void:
 		facing = -hit.direction if facing.dot(hit.direction) <= 0.0 else hit.direction
 	freeze(hit.freeze_s)
 	impact.emit(1.0 if hit.launch_m > 0.0 else 0.3 if fighter.state == Fighter.State.BLOCK else 0.6)
+
+
+func _on_parried(hit: Hit) -> void:
+	sparks.burst(global_position + Vector3.UP * 1.05 - hit.direction * 0.5, -hit.direction, true)
+	freeze(0.12)
+	if is_instance_valid(hit.source) and hit.source.has_method(&"parried"):
+		hit.source.call(&"parried")
 
 
 func _on_blocked(hit: Hit) -> void:

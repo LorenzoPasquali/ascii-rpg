@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ItemData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://items/item_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"strength_potion"
+title = "poção de força"
+text = "Bate 25% mais forte\npor 30 segundos."
+glyph = "!"
+start_count = 0
+damage_boost = 0.25
+boost_s = 30.0

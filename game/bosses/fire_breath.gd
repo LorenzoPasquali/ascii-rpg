@@ -88,6 +88,7 @@ func burn(mouth: Transform3D, way: Vector3, delta: float) -> Array[Hurtbox]:
 			hit.freeze_s = 0.0
 			hit.pierces = PIERCES
 			hit.staggers = false
+			hit.parryable = false
 			box.strike(hit)
 			burned.append(box)
 	return burned

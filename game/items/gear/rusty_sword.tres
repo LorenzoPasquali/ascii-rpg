@@ -9,5 +9,6 @@ id = &"rusty_sword"
 title = "espada enferrujada"
 text = "Partida no meio. Ainda corta."
 glyph = "/"
+weight = 2.5
 weapon = ExtResource("weapon")
 left_only = false

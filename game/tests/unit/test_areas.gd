@@ -116,7 +116,7 @@ func test_main_1_can_be_crossed_without_jumping():
 		if node is Chest:
 			chests += 1
 			assert_true(_reaches(area, start, node.global_position + node.global_basis.z * 1.1), node.name)
-	assert_eq(chests, 3)
+	assert_eq(chests, 4)
 	for node in area.pieces():
 		if node is EnemySpot:
 			assert_true(_reaches(area, start, node.global_position), node.name)
@@ -255,3 +255,37 @@ func test_nobody_waits_next_to_a_rest_point():
 					places.append(Vector3.ZERO)
 					for step in places:
 						assert_gt((spot.global_position + step).distance_to(rest.global_position), 12.0, "%s: %s" % [area_name, spot.name])
+
+
+func _items(area: GameArea) -> Array:
+	return area.pieces().filter(func(n: Node) -> bool: return n is GroundItem)
+
+
+func test_the_mail_is_in_the_village_and_reachable():
+	var area := await _area(&"main_1")
+	var start := area.place_named(&"start")
+	var found := {}
+	for node in _items(area):
+		found[node.gear if node.gear != &"" else node.item] = node
+	for id in [&"mail_head", &"mail_hands"]:
+		assert_true(_reaches(area, start, found[id].global_position), id)
+	var chest := _find(area, "ChestMail")
+	assert_true(_reaches(area, start, chest.global_position + chest.global_basis.z * 1.1))
+	var heavy := _find(area, "EnemySpot7") as EnemySpot
+	assert_eq(heavy.gift, &"mail_legs")
+
+
+func test_the_plates_need_the_jump():
+	var area := await _area(&"main_1")
+	var start := area.place_named(&"start")
+	var tuning := PlayerTuning.new()
+	for id in [&"plate_helm", &"plate_hands", &"plate_legs"]:
+		var item: GroundItem = _items(area).filter(func(n: GroundItem) -> bool: return n.gear == id)[0]
+		assert_false(_reaches(area, start, item.global_position), "%s sem pulo" % id)
+		var space := area.get_world_3d().direct_space_state
+		var below := space.intersect_ray(PhysicsRayQueryParameters3D.create(item.global_position + Vector3.UP, item.global_position + Vector3.DOWN * 3.0, 1))
+		var ground := space.intersect_ray(PhysicsRayQueryParameters3D.create(item.global_position + Vector3(3.5, 1, 0), item.global_position + Vector3(3.5, -3, 0), 1))
+		var step: float = below.position.y - ground.position.y
+		assert_between(step, 0.5, tuning.jump_m - 0.2, "%s: degrau" % id)
+		# O terraço tem 5 m: da beira, a mão não alcança o meio; precisa subir.
+		assert_gt(2.5, Interactor.REACH_M, id)

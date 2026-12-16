@@ -15,6 +15,8 @@ var launch_m := 0.0
 var pierces := 0.0
 ## O fogo queima sem travar quem apanha: dá para correr para fora dele.
 var staggers := true
+## Escudo levantado na hora devolve o golpe. Chefe, fogo e rabo, não.
+var parryable := true
 
 
 func _init(p_damage: float, p_direction: Vector3, p_heavy: bool, p_source: Node3D) -> void:

@@ -10,6 +10,8 @@ enum State { GROUND, AIR, DODGE }
 
 ## A esquiva começa rápida e termina com esta fração da velocidade.
 const DODGE_END := 0.3
+## Com carga demais, anda só esta parte do passo.
+const OVER_WALK := 0.7
 
 var state := State.GROUND
 var velocity := Vector3.ZERO
@@ -19,6 +21,8 @@ var fighter: Fighter
 var dodge_direction := Vector3.ZERO
 ## 0 a 1 durante a esquiva; 0 fora dela.
 var dodge_progress := 0.0
+## Faixa de carga: muda a esquiva e, acima do limite, tira a corrida.
+var band := LoadRules.Band.MEDIUM
 
 var _tuning: PlayerTuning
 var _abilities: PlayerAbilities
@@ -30,6 +34,8 @@ var _off_floor_s := 0.0
 var _air_speed := 0.0
 var _dodge_wait := 0.0
 var _jump_wait := 0.0
+## A esquiva em curso: distância, tempo e janela segura (ver `PlayerTuning`).
+var _dodge := Vector4.ZERO
 
 
 func _init(tuning: PlayerTuning, abilities: PlayerAbilities, stamina: Stamina) -> void:
@@ -68,8 +74,7 @@ func step(input: PlayerInput, on_floor: bool, delta: float) -> Vector3:
 
 
 func is_invulnerable() -> bool:
-	return state == State.DODGE \
-			and _dodge_time >= _tuning.dodge_safe_from_s and _dodge_time <= _tuning.dodge_safe_to_s
+	return state == State.DODGE and _dodge_time >= _dodge.z and _dodge_time <= _dodge.w
 
 
 ## Para tudo: queda fora do mundo, troca de área.
@@ -94,7 +99,9 @@ func _step_ground(input: PlayerInput, delta: float) -> void:
 		_exhausted = false
 	var moving := input.move.length_squared() > 0.0001
 	var pace := fighter.move_scale() if fighter != null else 1.0
-	running = input.run and moving and not _exhausted and pace >= 1.0
+	if band == LoadRules.Band.OVER:
+		pace *= OVER_WALK
+	running = input.run and moving and not _exhausted and pace >= 1.0 and band != LoadRules.Band.OVER
 	if running:
 		_stamina.drain(_tuning.run_cost_per_s * delta)
 	var speed := _tuning.run_mps if running else _tuning.walk_mps
@@ -148,7 +155,7 @@ func _can_jump() -> bool:
 
 
 func _try_dodge(input: PlayerInput, on_floor: bool, delta: float) -> bool:
-	if _dodge_wait <= 0.0 or state != State.GROUND or (fighter != null and not fighter.can_dodge()):
+	if _dodge_wait <= 0.0 or state != State.GROUND or band == LoadRules.Band.OVER or (fighter != null and not fighter.can_dodge()):
 		return false
 	_dodge_wait = 0.0
 	if not _stamina.try_spend(_tuning.dodge_cost):
@@ -157,6 +164,7 @@ func _try_dodge(input: PlayerInput, on_floor: bool, delta: float) -> bool:
 		fighter.cancel()
 	state = State.DODGE
 	running = false
+	_dodge = dodge_for(band)
 	dodge_direction = input.move.normalized() if input.move.length_squared() > 0.0001 else input.facing
 	_dodge_time = 0.0
 	velocity.y = 0.0
@@ -166,7 +174,7 @@ func _try_dodge(input: PlayerInput, on_floor: bool, delta: float) -> bool:
 
 
 func _step_dodge(on_floor: bool, delta: float) -> void:
-	if _dodge_time >= _tuning.dodge_s - 0.0001:
+	if _dodge_time >= _dodge.y - 0.0001:
 		_end_dodge()
 		if on_floor:
 			state = State.GROUND
@@ -174,14 +182,22 @@ func _step_dodge(on_floor: bool, delta: float) -> void:
 			_leave_floor()
 		return
 	# Queda linear de v0 até DODGE_END * v0; a área dá a distância pedida.
-	var v0 := _tuning.dodge_m / (_tuning.dodge_s * (1.0 + DODGE_END) * 0.5)
-	var middle := (_dodge_time + delta * 0.5) / _tuning.dodge_s
+	var v0 := _dodge.x / (_dodge.y * (1.0 + DODGE_END) * 0.5)
+	var middle := (_dodge_time + delta * 0.5) / _dodge.y
 	var speed := v0 * lerpf(1.0, DODGE_END, clampf(middle, 0.0, 1.0))
 	velocity.x = dodge_direction.x * speed
 	velocity.z = dodge_direction.z * speed
 	velocity.y = 0.0 if on_floor else velocity.y - _tuning.gravity * delta
 	_dodge_time += delta
-	dodge_progress = clampf(_dodge_time / _tuning.dodge_s, 0.0, 1.0)
+	dodge_progress = clampf(_dodge_time / _dodge.y, 0.0, 1.0)
+
+
+## Distância, tempo e janela segura da esquiva nesta faixa.
+func dodge_for(which: LoadRules.Band) -> Vector4:
+	match which:
+		LoadRules.Band.LIGHT: return _tuning.dodge_light
+		LoadRules.Band.HEAVY: return _tuning.dodge_heavy
+	return Vector4(_tuning.dodge_m, _tuning.dodge_s, _tuning.dodge_safe_from_s, _tuning.dodge_safe_to_s)
 
 
 func _end_dodge() -> void:

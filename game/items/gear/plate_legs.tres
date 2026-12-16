@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="GearData" format=3]
+
+[ext_resource type="Script" path="res://items/gear_data.gd" id="gear"]
+[ext_resource type="ArrayMesh" path="res://player/rig/parts/meshes/armor/plate_thigh.res" id="plate_thigh"]
+[ext_resource type="ArrayMesh" path="res://player/rig/parts/meshes/armor/plate_shin.res" id="plate_shin"]
+[ext_resource type="ArrayMesh" path="res://player/rig/parts/meshes/armor/plate_foot.res" id="plate_foot"]
+[ext_resource type="ArrayMesh" path="res://player/rig/parts/meshes/armor/plate_prosthetic.res" id="plate_prosthetic"]
+
+[resource]
+script = ExtResource("gear")
+id = &"plate_legs"
+title = "grevas de placas"
+text = "Aço da coxa ao pé."
+glyph = "="
+slot = &"legs"
+weight = 7.0
+defense = 9.0
+looks = {
+"leg_left/Thigh": ExtResource("plate_thigh"),
+"leg_left/Shin": ExtResource("plate_shin"),
+"leg_left/Shin/Foot": ExtResource("plate_foot"),
+"leg_right/Leg": ExtResource("plate_prosthetic")
+}

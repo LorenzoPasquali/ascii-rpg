@@ -9,5 +9,6 @@ id = &"sword"
 title = "espada"
 text = "Inteira, com fio dos dois lados."
 glyph = "†"
+weight = 3.5
 weapon = ExtResource("weapon")
 left_only = false

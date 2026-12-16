@@ -15,6 +15,10 @@ const LOOKS: Array[Vector3] = [Vector3(0.6, 1.6, 0.5), Vector3(0.45, 1.35, 0.45)
 		_show_in_editor()
 ## Postos com o mesmo nome formam um bando e batem um de cada vez.
 @export var group: StringName
+## Equipamento que cai dele na primeira morte (ver `GearCatalog`), com um
+## nome que nenhum outro tenha em `gift_id`.
+@export var gift: StringName
+@export var gift_id: StringName
 
 var _ghost: MeshInstance3D
 
