@@ -1,7 +1,7 @@
 extends GutTest
 # As áreas de verdade: montadas sem erro e possíveis de atravessar a pé.
 
-const NAMES: Array[StringName] = [&"prologue", &"hub", &"main_1", &"main_1_boss"]
+const NAMES: Array[StringName] = [&"prologue", &"hub", &"main_1", &"main_1_boss", &"swamp"]
 const PATH := "user://test_save.json"
 
 func after_each():
@@ -301,3 +301,56 @@ func test_the_special_weapons_are_out_there():
 	var great: GroundItem = _items(arena).filter(func(n: GroundItem) -> bool: return n.gear == &"greatsword")[0]
 	assert_false(_reaches(arena, arena.place_named(&"start"), great.global_position), "do outro lado da ponte")
 	assert_lt(great.global_position.distance_to(_find(arena, "ChestFar").global_position), 6.0)
+
+
+func test_the_hub_gate_leads_to_the_swamp():
+	var area := await _area(&"hub")
+	var start := area.place_named(&"from_prologue")
+	var beyond := _find(area, "ToSwamp").global_position
+	assert_false(_reaches(area, start, beyond), "fechado até abrir")
+	var gate := _gate(area, &"hub_swamp")
+	assert_eq(gate.opens, Gate.Opens.FROM_INSIDE)
+	gate.open()
+	await wait_physics_frames(2)
+	AreaPaths.build(area)
+	await wait_seconds(0.4)
+	assert_true(_reaches(area, start, beyond))
+
+
+func test_the_swamp_can_be_crossed_to_the_boss():
+	var area := await _area(&"swamp")
+	var start := area.place_named(&"start")
+	assert_true(area.dark)
+	assert_true(_reaches(area, start, area.rest_point(&"swamp_rest").seat()))
+	assert_true(_reaches(area, start, area.arenas()[0].global_position))
+	var enemies := 0
+	for group in area.groups:
+		enemies += group.count()
+	assert_between(enemies, 10, 12)
+
+
+func test_the_swamp_shortcut_joins_the_start():
+	var area := await _area(&"swamp")
+	var rest := area.rest_point(&"swamp_rest").seat()
+	var start := area.place_named(&"start")
+	var before := NavigationServer3D.map_get_path(area.get_world_3d().navigation_map, rest, start, true)
+	_gate(area, &"swamp_shortcut").open()
+	await wait_physics_frames(2)
+	AreaPaths.build(area)
+	await wait_seconds(0.4)
+	var after := NavigationServer3D.map_get_path(area.get_world_3d().navigation_map, rest, start, true)
+	assert_lt(_length(after), _length(before) - 10.0, "o atalho encurta")
+
+
+func _length(path: PackedVector3Array) -> float:
+	var total := 0.0
+	for i in range(1, path.size()):
+		total += path[i].distance_to(path[i - 1])
+	return total
+
+
+func test_the_piece_lies_inside_the_pool():
+	var area := await _area(&"swamp")
+	var piece: DemonPiece = _find(area, "MudPiece")
+	assert_true(_reaches(area, area.place_named(&"start"), piece.global_position + Vector3(0, 0, 1.0)))
+	assert_lt(piece.global_position.distance_to(area.arenas()[0].global_position), 1.0)

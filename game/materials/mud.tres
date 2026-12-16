@@ -1,0 +1,23 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[sub_resource type="FastNoiseLite" id="noise"]
+noise_type = 3
+frequency = 0.045
+fractal_octaves = 3
+
+[sub_resource type="Gradient" id="noise_ramp"]
+offsets = PackedFloat32Array(0.25, 0.75)
+colors = PackedColorArray(0.35, 0.35, 0.35, 1, 1, 1, 1, 1)
+
+[sub_resource type="NoiseTexture2D" id="noise_tex"]
+width = 128
+height = 128
+seamless = true
+generate_mipmaps = true
+color_ramp = SubResource("noise_ramp")
+noise = SubResource("noise")
+
+[resource]
+albedo_color = Color(0.085, 0.08, 0.055, 1)
+albedo_texture = SubResource("noise_tex")
+uv1_scale = Vector3(14, 14, 14)

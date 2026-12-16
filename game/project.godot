@@ -228,6 +228,10 @@ ascii_moon_color={
 "type": "color",
 "value": Color(0.56, 0.64, 0.72, 1)
 }
+ascii_view={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
 ascii_ambient={
 "type": "color",
 "value": Color(0.06, 0.08, 0.11, 1)

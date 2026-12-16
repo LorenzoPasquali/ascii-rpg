@@ -7,7 +7,7 @@ signal attack_started
 signal swung
 signal died
 
-enum State { PATROL, ALERT, CHASE, CIRCLE, WINDUP, ACTIVE, RECOVER, STAGGER, RETURN, DEAD, PARRIED, GRABBED, DOWN }
+enum State { PATROL, ALERT, CHASE, CIRCLE, WINDUP, ACTIVE, RECOVER, STAGGER, RETURN, DEAD, PARRIED, GRABBED, DOWN, BURIED, RISING }
 
 const ALERT_S := 0.35
 const STAGGER_S := 0.4
@@ -16,6 +16,8 @@ const PARRIED_S := 1.6
 const RIPOSTE := 3.0
 ## Batido no chão pelo agarrão: caído este tempo, sem atacar.
 const DOWN_S := 1.2
+## Subindo da lama: é o aviso de que ele vai atacar.
+const RISE_S := 0.6
 const POISE_S := 0.5
 const DEAD_S := 2.5
 ## Perto assim, quem não pode atacar rodeia.
@@ -55,6 +57,8 @@ func _init(data: EnemyData, health: Health, rng: RandomNumberGenerator) -> void:
 	_health = health
 	_rng = rng
 	_choose()
+	if data.buried:
+		state = State.BURIED
 
 
 ## `may_attack`: está com a vez de atacar.
@@ -97,12 +101,19 @@ func step(sees: bool, distance_m: float, from_home_m: float, may_attack: bool, d
 				_enter(State.CHASE, 0.0, true)
 		State.RETURN:
 			if from_home_m <= HOME_M:
-				_enter(State.PATROL)
+				_enter(State.BURIED if _data.buried else State.PATROL)
+		State.BURIED:
+			# Não precisa ver: sente quem pisa perto.
+			if distance_m <= _data.rise_m:
+				_enter(State.RISING, RISE_S)
+		State.RISING:
+			if _done():
+				_enter(State.CHASE)
 
 
 ## Um golpe chegou. Devolve se contou: morto ou voltando ao posto, não conta.
 func receive(hit: Hit) -> bool:
-	if state in [State.DEAD, State.RETURN, State.GRABBED]:
+	if state in [State.DEAD, State.RETURN, State.GRABBED, State.BURIED]:
 		return false
 	_unseen = 0.0
 	push = hit.direction
@@ -170,7 +181,7 @@ func is_attacking() -> bool:
 
 
 func is_hunting() -> bool:
-	return state not in [State.PATROL, State.RETURN, State.DEAD]
+	return state not in [State.PATROL, State.RETURN, State.DEAD, State.BURIED]
 
 
 func can_turn() -> bool:

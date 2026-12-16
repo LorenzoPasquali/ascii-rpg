@@ -11,6 +11,8 @@ global uniform vec4 ascii_light_color_0;
 global uniform vec4 ascii_light_color_1;
 global uniform vec4 ascii_light_color_2;
 global uniform vec4 ascii_light_color_3;
+// Névoa das áreas escuras: centro no personagem e alcance da vista (0 = sem névoa).
+global uniform vec4 ascii_view;
 
 // `wrap` > 0 deixa a luz dar a volta (grama, névoa).
 vec3 ascii_point_light(vec4 place, vec4 color, vec3 pos, vec3 normal, float wrap) {
@@ -29,5 +31,9 @@ vec3 ascii_light_at(vec3 pos, vec3 normal, float wrap) {
 	light += ascii_point_light(ascii_light_1, ascii_light_color_1, pos, normal, wrap);
 	light += ascii_point_light(ascii_light_2, ascii_light_color_2, pos, normal, wrap);
 	light += ascii_point_light(ascii_light_3, ascii_light_color_3, pos, normal, wrap);
+	if (ascii_view.w > 0.0) {
+		float far = distance(pos.xz, ascii_view.xz);
+		light *= 1.0 - smoothstep(ascii_view.w, ascii_view.w + 3.0, far);
+	}
 	return light;
 }

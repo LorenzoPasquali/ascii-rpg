@@ -10,6 +10,13 @@ signal changed_ability(ability: StringName)
 			return
 		second_hand = value
 		changed_ability.emit(&"second_hand")
+## Os olhos do Pântano: ver longe no escuro e os afogados escondidos.
+@export var eyes := false:
+	set(value):
+		if value == eyes:
+			return
+		eyes = value
+		changed_ability.emit(&"eyes")
 @export var jump := false:
 	set(value):
 		if value == jump:

@@ -6,10 +6,11 @@ extends Marker3D
 
 const SCENES: Array[String] = [
 	"res://enemies/types/lost_1.tscn", "res://enemies/types/lost_2.tscn", "res://enemies/types/lost_3.tscn",
+	"res://enemies/types/drowned.tscn",
 ]
-const LOOKS: Array[Vector3] = [Vector3(0.6, 1.6, 0.5), Vector3(0.45, 1.35, 0.45), Vector3(0.95, 2.1, 0.8)]
+const LOOKS: Array[Vector3] = [Vector3(0.6, 1.6, 0.5), Vector3(0.45, 1.35, 0.45), Vector3(0.95, 2.1, 0.8), Vector3(0.6, 1.4, 0.6)]
 
-@export_enum("Arrastado", "Ligeiro", "Pesado") var type := 0:
+@export_enum("Arrastado", "Ligeiro", "Pesado", "Afogado") var type := 0:
 	set(value):
 		type = value
 		_show_in_editor()

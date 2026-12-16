@@ -6,10 +6,13 @@ signal stepped(position: Vector3)
 
 const STEP_M := 0.5
 const WATER_GROUP := "water_area"
+const SLOW_GROUP := "slow_water"
 
 @export var sensor: Area3D
 
 var in_water := false
+## Na água rasa do Pântano: anda mais devagar.
+var wading := false
 
 var _last := Vector3.ZERO
 var _walked_m := 0.0
@@ -39,3 +42,4 @@ func advance(position: Vector3, on_floor: bool) -> void:
 func _on_area_changed(area: Area3D, entered: bool) -> void:
 	if area.is_in_group(WATER_GROUP):
 		in_water = entered
+		wading = entered and area.is_in_group(SLOW_GROUP)

@@ -88,8 +88,13 @@ deixe-a dentro do grupo que combina com ela (só organização).
 | `bosses/boss_arena` | **Demon**, **Boss Scene** (o chefe, de `bosses/types/`), **Piece** (o `demon_piece` que ele deixa) e **Door** (uma grade do tipo "da arena"). O chefe nasce no centro, virado para a seta azul; a caixa vermelha é onde a luta começa. Deixe folga entre ela e a porta |
 | `chest` | **Id**: um nome que nenhum outro tenha. **Money**: quanto de moeda. **Gear**: `sword` ou `shield` (pode ficar vazio). A frente é a seta azul. Ponha um `paving` embaixo, para o capim não o esconder |
 | `altar`, `demon_piece` | **Demon**: de qual demônio é |
+| `world/swamp/swamp_water` | **Size M**: tamanho da água rasa e barrenta; deixa o passo mais lento |
+| `world/swamp/boardwalk`, `hut`, `reeds`, `swamp_tree` | peças do Pântano (passarela, cabana afundada, juncos, árvore torta) |
+| `ground` (lama) | marque **Mud** para lama escura |
 | `ground_item` | **Id**: um nome que nenhum outro tenha. **Gear** (equipamento, como `mail_head`) ou **Item** (utilizável, como `strength_potion`) e **Count**. O nome aparece em letras quando o personagem chega a 3 m |
 | `enemy_spot` (presente) | **Gift** e **Gift Id**: equipamento que cai na primeira morte desse inimigo, uma vez só |
+
+**Área escura** (como o Pântano): na raiz da área, em **Clima**, marque **Dark** e ajuste **View M** (até onde se vê sem os olhos). O `enemy_spot` do tipo **Afogado** fica enterrado até o personagem chegar perto.
 
 **Lugar que só se alcança pulando**: um `ground` de 5 × 5 m com **Depth** 0,9, subido 0,9 m, com um `paving` em cima e a peça no meio. Da beira a mão não alcança; o pulo (1,2 m) sobe.
 

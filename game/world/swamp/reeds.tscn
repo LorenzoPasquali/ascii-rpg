@@ -1,0 +1,11 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://materials/painted.tres" id="painted"]
+[ext_resource type="ArrayMesh" path="res://world/swamp/meshes/reeds.res" id="mesh"]
+
+[node name="Reeds" type="Node3D"]
+
+[node name="Mesh" type="MeshInstance3D" parent="."]
+material_override = ExtResource("painted")
+mesh = ExtResource("mesh")
+

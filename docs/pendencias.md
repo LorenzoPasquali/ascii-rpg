@@ -230,6 +230,15 @@ Nenhuma atrapalha o teste; ficam para quando a pessoa quiser.
   polimento.
 - **Ferreiro do HUB**: nome e jeito ainda por decidir (fase futura).
 
+## Fase 11a: o Pântano (esperando teste)
+
+- **Nomes provisórios**: "Pântano", "afogado", "DEMÔNIO DA LAMA".
+- **Chefe mais forte que no plano**: danos 34/40/8 (plano: 24/28/5) e
+  esperas menores; a simulação dava 85% de vitória, agora 41% (vida 124) a
+  66% (com malha). Os avisos não mudaram.
+- **FPS da luta com a névoa** não foi medido no navegador (só a área: 89 a
+  124 FPS).
+
 ## Decisões que tomei sozinho
 
 Todas dão para desfazer.
@@ -273,3 +282,5 @@ Todas dão para desfazer.
 - **Aparo sem botão novo**: levantar o escudo na hora certa apara.
 - **Poder pede o fôlego inteiro** (golpes comuns saem com pouco): senão o
   poder sairia de graça.
+- **Atalho do Pântano** é uma grade no muro velho do meio, que abre do lado do
+  descanso e encurta a volta à entrada (não leva direto ao HUB).

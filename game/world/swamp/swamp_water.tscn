@@ -1,0 +1,38 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://world/swamp/swamp_water.gd" id="1"]
+[ext_resource type="Shader" path="res://world/water/water.gdshader" id="3"]
+[ext_resource type="Resource" path="res://ascii/ascii_style.tres" id="5"]
+
+[sub_resource type="BoxShape3D" id="shape"]
+resource_local_to_scene = true
+size = Vector3(8, 1, 8)
+
+[sub_resource type="PlaneMesh" id="plane"]
+resource_local_to_scene = true
+size = Vector2(8, 8)
+
+[sub_resource type="ShaderMaterial" id="material"]
+resource_local_to_scene = true
+shader = ExtResource("3")
+shader_parameter/water_color = Color(0.11, 0.12, 0.08, 1)
+
+[node name="SwampWater" type="Area3D" node_paths=PackedStringArray("shape", "surface") groups=["ascii_skip", "lab_water", "water_area", "slow_water"]]
+collision_layer = 8
+collision_mask = 0
+monitoring = false
+script = ExtResource("1")
+shape = NodePath("Shape")
+style = ExtResource("5")
+surface = NodePath("Surface")
+
+[node name="Shape" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.3, 0)
+shape = SubResource("shape")
+
+[node name="Surface" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.04, 0)
+layers = 2
+cast_shadow = 0
+mesh = SubResource("plane")
+material_override = SubResource("material")

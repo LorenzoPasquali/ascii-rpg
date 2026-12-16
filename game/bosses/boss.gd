@@ -171,7 +171,7 @@ func _blocked(way: Vector3, angle: float) -> bool:
 
 
 func _sweep() -> void:
-	if brain.swing_progress < 0.0 or brain.move.kind == BossMove.Kind.FIRE:
+	if brain.swing_progress < 0.0 or brain.move.kind not in [BossMove.Kind.SWING, BossMove.Kind.SPIN]:
 		return
 	var attack := brain.attack
 	var chest := global_position + Vector3.UP * CHEST_M
@@ -204,7 +204,7 @@ func _burn(delta: float) -> void:
 
 func _on_swung() -> void:
 	_swing.begin()
-	if brain.move.kind != BossMove.Kind.FIRE:
+	if brain.move.kind in [BossMove.Kind.SWING, BossMove.Kind.SPIN]:
 		shook.emit(clampf(brain.attack.damage / 70.0, 0.0, 0.6))
 
 

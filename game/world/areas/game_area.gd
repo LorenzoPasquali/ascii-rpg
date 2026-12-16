@@ -16,6 +16,10 @@ signal item_dropped(found: GroundItem)
 @export_range(0.0, 2.0) var moonlight := 1.0
 @export_range(0.0, 4.0) var ambient := 2.0
 @export_range(0, 3) var grass_level := 1
+## Sem luar nem luz ambiente: só a luz em volta do personagem, e névoa além
+## de `view_m` metros (os olhos do Pântano levam a vista mais longe).
+@export var dark := false
+@export_range(3.0, 40.0) var view_m := 8.0
 @export_group("")
 ## Quem chega aqui já volta para cá se morrer, mesmo sem ter descansado.
 @export var haven := false

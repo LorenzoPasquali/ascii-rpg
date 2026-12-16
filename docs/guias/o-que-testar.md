@@ -40,3 +40,18 @@ http://localhost:8000. Laboratório: `/?lab` ou F4.
 4. **Montante:** do outro lado da ponte partida, na arena do dragão (precisa
    do pulo). **Observar:** o peso e o golpe pesado (chão treme).
 5. **Contra o dragão** com cada arma: ficou fácil ou difícil demais?
+
+## Fase 11a — O Pântano
+
+1. **Chegar:** no HUB, o portão do leste agora abre (de dentro) e leva ao
+   Pântano. **Observar:** o escuro e a névoa dão tensão sem irritar?
+2. **Afogados:** enterrados na lama, sobem quando você chega perto (aviso
+   curto). **Observar:** dá para reagir? Assustam no bom sentido?
+3. **Caminho:** o muro do meio se passa pela ponta leste; o descanso fica do
+   outro lado; o atalho é a grade no muro, aberta do lado do descanso.
+4. **O chefe** (poço ao sul): braço que sai do chão (ondas antes), varrida
+   de dois braços, névoa que cega e machuca, mergulho para outro ponto.
+   **Observar:** os avisos se leem? Difícil demais?
+5. **Os olhos:** entregar no altar do HUB. **Observar:** a vista vai longe
+   no escuro e os afogados enterrados aparecem como `( ~ ~ )`.
+

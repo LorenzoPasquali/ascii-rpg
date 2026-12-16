@@ -3,6 +3,9 @@ extends Resource
 ## Números de um tipo de inimigo.
 
 @export var life := 60.0
+## Fica enterrado na lama até chegarem a `rise_m` metros (o afogado).
+@export var buried := false
+@export var rise_m := 3.0
 ## Quanto paga ao morrer.
 @export var money := 0
 @export var walk_mps := 1.2

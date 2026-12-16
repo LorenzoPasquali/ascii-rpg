@@ -14,6 +14,8 @@ enum State { GROUND, AIR, DODGE, LEAP }
 const DODGE_END := 0.3
 ## Com carga demais, anda só esta parte do passo.
 const OVER_WALK := 0.7
+## Na água rasa, esta parte do passo.
+const WADE := 0.75
 ## No salto esmagador, de quando a quando nada o acerta.
 const LEAP_SAFE := Vector2(0.1, 0.3)
 
@@ -27,6 +29,8 @@ var dodge_direction := Vector3.ZERO
 var dodge_progress := 0.0
 ## Faixa de carga: muda a esquiva e, acima do limite, tira a corrida.
 var band := LoadRules.Band.MEDIUM
+## Dentro da água rasa.
+var wading := false
 
 var _tuning: PlayerTuning
 var _abilities: PlayerAbilities
@@ -112,6 +116,8 @@ func _step_ground(input: PlayerInput, delta: float) -> void:
 	var pace := fighter.move_scale() if fighter != null else 1.0
 	if band == LoadRules.Band.OVER:
 		pace *= OVER_WALK
+	if wading:
+		pace *= WADE
 	running = input.run and moving and not _exhausted and pace >= 1.0 and band != LoadRules.Band.OVER
 	if running:
 		_stamina.drain(_tuning.run_cost_per_s * delta)

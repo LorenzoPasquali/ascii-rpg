@@ -1,0 +1,40 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://world/areas/game_area.gd" id="area"]
+[ext_resource type="Script" path="res://world/kit/entrance.gd" id="entrance"]
+[ext_resource type="Script" path="res://world/kit/area_exit.gd" id="exit"]
+
+[sub_resource type="BoxShape3D" id="floor"]
+size = Vector3(40, 1, 40)
+
+[sub_resource type="BoxShape3D" id="door"]
+size = Vector3(2, 2, 1)
+
+[node name="Dark" type="Node3D"]
+script = ExtResource("area")
+id = &"test_dark"
+rain = false
+dark = true
+view_m = 8.0
+
+[node name="Floor" type="StaticBody3D" parent="."]
+
+[node name="Shape" type="CollisionShape3D" parent="Floor"]
+position = Vector3(0, -0.5, 0)
+shape = SubResource("floor")
+
+[node name="Start" type="Marker3D" parent="."]
+position = Vector3(0, 0, 0)
+script = ExtResource("entrance")
+id = &"start"
+
+[node name="Exit" type="Area3D" parent="."]
+position = Vector3(15, 1, 15)
+collision_layer = 0
+collision_mask = 2
+script = ExtResource("exit")
+target_area = &"test_a"
+target_entrance = &"back"
+
+[node name="Shape" type="CollisionShape3D" parent="Exit"]
+shape = SubResource("door")

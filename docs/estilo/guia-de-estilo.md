@@ -182,6 +182,18 @@ detalhe miúdo. O manto e as pontas do cachecol têm ossos (`ClothChain`), e a s
   reta; o pesado treme a câmera.
 - Modelos em `dev/models/weapon_models.gd` (`-- armas`).
 
+## O Pântano
+
+- Escuro e com névoa: sem os olhos, 8 m de vista; com eles, 20 m. A luz em
+  volta do personagem é a única fora dos braseiros.
+- Lama escura, água barrenta sem reflexo, juncos, árvores tortas com musgo
+  pendurado, passarelas podres, cabanas afundadas.
+- Afogado: corpo inchado, pele lavada, algas no cabelo. Enterrado, os olhos
+  o mostram como `( ~ ~ )` em azul-pálido.
+- Demônio da lama: monte de carne e lama com dobras, olhos saltados que
+  seguem o jogador (metade só abre na segunda parte), boca de dentes tortos,
+  braços de tendão. Névoa em letras escuras `@ % : .`.
+
 ## Ciclo souls
 
 | Efeito | Letras | Cor |

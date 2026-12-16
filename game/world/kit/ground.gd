@@ -5,6 +5,7 @@ extends StaticBody3D
 ## peça; para um andar de cima, suba a peça 3 m e deixe `depth_m` em 3.
 
 const MATERIAL := preload("res://materials/ground.tres")
+const MUD := preload("res://materials/mud.tres")
 ## O desenho do chão foi feito para 40 m: assim ele não estica.
 const PATTERN_M := 40.0
 
@@ -19,6 +20,13 @@ const PATTERN_M := 40.0
 		depth_m = value
 		_rebuild()
 
+## Lama escura, no lugar da terra (o Pântano).
+@export var mud := false:
+	set(value):
+		mud = value
+		if _mesh != null:
+			_mesh.material_override = MUD if mud else MATERIAL
+
 var _mesh: MeshInstance3D
 var _shape: CollisionShape3D
 
@@ -26,7 +34,7 @@ var _shape: CollisionShape3D
 ## Os filhos nascem aqui e não são gravados na cena.
 func _ready() -> void:
 	_mesh = MeshInstance3D.new()
-	_mesh.material_override = MATERIAL
+	_mesh.material_override = MUD if mud else MATERIAL
 	add_child(_mesh)
 	_shape = CollisionShape3D.new()
 	_shape.shape = BoxShape3D.new()

@@ -64,6 +64,8 @@ var belt: Belt
 var equipment: Equipment
 ## O que os poderes fazem no mundo.
 var powers: PlayerPowers
+## Cego pela névoa do chefe do Pântano: a vista encolhe enquanto durar.
+var blind_s := 0.0
 var interactor := Interactor.new()
 
 ## Com uma tela aberta, as teclas são dela, e não do corpo.
@@ -149,12 +151,14 @@ func _physics_process(delta: float) -> void:
 		return
 	fighter.step(_input, is_on_floor() and motor.state == PlayerMotor.State.GROUND, delta)
 	velocity = motor.step(_input, is_on_floor(), delta)
+	blind_s = maxf(blind_s - delta, 0.0)
 	powers.step()
 	move_and_slide()
 	# Devolve a velocidade real: encostado na parede, ele está parado.
 	motor.velocity = velocity
 	_remember_ground(delta)
 	water_steps.advance(global_position, is_on_floor())
+	motor.wading = water_steps.wading
 	dust.set_running(motor.running and is_on_floor() and not water_steps.in_water)
 	rig.rotation.y = lerp_angle(rig.rotation.y, atan2(facing.x, facing.z), 1.0 - exp(-TURN_PER_S * delta))
 	rig.position.y = move_toward(rig.position.y, -SINK_M if water_steps.in_water else 0.0, delta)
@@ -292,6 +296,11 @@ func wear(which: Fighter.Hand, id: StringName) -> bool:
 
 
 ## Põe algo num dos dois lugares de uma mão. Mesmas recusas de `wear`.
+## A névoa: a vista fica curta por `seconds`.
+func blind(seconds: float) -> void:
+	blind_s = maxf(blind_s, seconds)
+
+
 func hold(which: Fighter.Hand, index: int, id: StringName) -> bool:
 	if not _may_change(which):
 		return false
@@ -622,6 +631,8 @@ func _on_blocked(hit: Hit) -> void:
 
 
 func _on_died() -> void:
+	# Quem renasce enxerga de novo.
+	blind_s = 0.0
 	lock.release()
 	died.emit()
 

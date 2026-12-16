@@ -24,8 +24,13 @@ func _ready() -> void:
 		indices.append(float(style.glyph_ramp.index_of(ch)))
 	_material.set_shader_parameter("wave_glyphs", indices)
 	_material.set_shader_parameter("water_color", style.water)
-	_material.set_shader_parameter("reflection_texture", reflection.get_texture())
 	_material.set_shader_parameter("ripples", _ripples.to_uniform())
+	# Sem reflexo (água barrenta), nada a refletir: um quadrado preto.
+	if reflection == null:
+		var black := Image.create(2, 2, false, Image.FORMAT_RGB8)
+		_material.set_shader_parameter("reflection_texture", ImageTexture.create_from_image(black))
+		return
+	_material.set_shader_parameter("reflection_texture", reflection.get_texture())
 	on_screen.screen_entered.connect(reflection.set_active.bind(true))
 	on_screen.screen_exited.connect(reflection.set_active.bind(false))
 	reflection.set_active(on_screen.is_on_screen())

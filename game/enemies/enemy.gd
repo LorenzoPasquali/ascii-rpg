@@ -5,6 +5,10 @@ extends CharacterBody3D
 
 signal gone
 
+## Quanto o enterrado fica abaixo da lama, e até onde os olhos o veem.
+const BURY_M := 1.8
+const OUTLINE_M := 12.0
+const HURTBOX_LAYER := 0b0100
 const WORLD_MASK := 0b0001
 const PLAYER_MASK := 0b0010
 const CHEST_M := 0.95
@@ -59,6 +63,8 @@ var _stuck_from := Vector3.ZERO
 var _path_wait := 0.0
 var _path_goal := Vector3.INF
 var _path_step := Vector3.ZERO
+## O contorno frio do enterrado, que os olhos enxergam.
+@export var outline_mark: Node3D
 var _layer := 0
 
 
@@ -104,12 +110,40 @@ func _physics_process(delta: float) -> void:
 	_turn(delta)
 	_move(delta)
 	_sweep()
+	if data.buried:
+		_show_buried()
 	rig.rotation.y = atan2(facing.x, facing.z) - rotation.y
 	animator.advance(brain, velocity, facing, delta)
 
 
 func can_be_locked() -> bool:
-	return brain.state != EnemyBrain.State.DEAD
+	return brain.state not in [EnemyBrain.State.DEAD, EnemyBrain.State.BURIED]
+
+
+## O contorno frio do enterrado está à vista (só com os olhos).
+func outlined() -> bool:
+	return outline_mark != null and outline_mark.visible
+
+
+## Enterrado: some debaixo da lama e não esbarra em ninguém; subindo, aparece.
+func _show_buried() -> void:
+	var buried := brain.state == EnemyBrain.State.BURIED
+	var down := 0.0
+	if buried:
+		down = 1.0
+	elif brain.state == EnemyBrain.State.RISING:
+		down = 1.0 - smoothstep(0.0, 1.0, brain.progress)
+	rig.position.y = -BURY_M * down
+	hurtbox.collision_layer = 0 if buried else HURTBOX_LAYER
+	if buried and collision_layer != 0:
+		_layer = collision_layer
+		collision_layer = 0
+	elif not buried and collision_layer == 0 and brain.state != EnemyBrain.State.DEAD and brain.state != EnemyBrain.State.GRABBED and _layer != 0:
+		collision_layer = _layer
+	if outline_mark != null:
+		var sees := _player != null and _player.abilities.eyes \
+				and global_position.distance_to(_player.global_position) <= OUTLINE_M
+		outline_mark.visible = buried and sees
 
 
 func lock_point() -> Vector3:

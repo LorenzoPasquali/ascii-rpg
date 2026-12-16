@@ -9,6 +9,7 @@ const AREAS := {
 	&"hub": "res://world/areas/hub.tscn",
 	&"main_1": "res://world/areas/main_1.tscn",
 	&"main_1_boss": "res://world/areas/main_1_boss.tscn",
+	&"swamp": "res://world/areas/swamp.tscn",
 	&"lab": "res://lab/lab_area.tscn",
 }
 ## Primeiro se vê o gesto de ajoelhar; depois a tela escurece.
@@ -21,6 +22,13 @@ const OFFER_LETTERS := 160
 ## Demônio -> o que o altar dele devolve.
 const ARM_DEMON := &"boss_0"
 const KNEE_DEMON := &"boss_1"
+const SWAMP_DEMON := &"boss_swamp"
+## Até onde se vê no escuro com os olhos.
+const EYES_VIEW_M := 20.0
+## Dentro da névoa do chefe do Pântano.
+const BLIND_VIEW_M := 3.0
+## A luz do personagem passa um pouco da vista.
+const LANTERN_EXTRA_M := 2.0
 ## Tempo para apertar de novo a tecla que apaga tudo.
 const SURE_S := 3.0
 ## Quanto a câmera se afasta na luta contra um chefe.
@@ -76,6 +84,8 @@ var _resting_at: RestPoint
 var _moving := false
 ## Sorteia o que cai dos inimigos.
 var _drops := RandomNumberGenerator.new()
+## O que a névoa das letras recebeu neste quadro: centro e alcance.
+var view_now := Vector4.ZERO
 var _zoom_before := 0.0
 var _zoom_tween: Tween
 ## Área -> postos de quem morreu desde o último descanso.
@@ -139,6 +149,7 @@ static func _wants_lab() -> bool:
 
 
 func _process(delta: float) -> void:
+	_update_view()
 	if _file == null:
 		return
 	if _unsaved:
@@ -277,7 +288,9 @@ func _open_area(wanted: StringName) -> void:
 	ascii.convert(area)
 	rain.set_enabled(area.rain)
 	moon.light_energy = area.moonlight
-	world_environment.environment.ambient_light_energy = area.ambient
+	moon.visible = not area.dark
+	player.lantern.visible = area.dark
+	world_environment.environment.ambient_light_energy = 0.0 if area.dark else area.ambient
 	get_tree().call_group("lab_grass", "set_level", area.grass_level)
 	get_tree().call_group("lab_water", "set_cell_px", _scenery_px)
 	_place_dropped()
@@ -454,11 +467,32 @@ func _on_offered(altar: Altar) -> void:
 	player.in_menu = false
 
 
+## Até onde se vê aqui; zero onde não há escuro.
+func view_m() -> float:
+	if player.blind_s > 0.0:
+		return BLIND_VIEW_M
+	if area == null or not area.dark:
+		return 0.0
+	return EYES_VIEW_M if player.abilities.eyes else area.view_m
+
+
+## A névoa das letras anda com o personagem.
+func _update_view() -> void:
+	var view := view_m()
+	var at := player.global_position
+	view_now = Vector4(at.x, at.y, at.z, view)
+	RenderingServer.global_shader_parameter_set("ascii_view", view_now)
+	if view > 0.0:
+		player.lantern.omni_range = view + LANTERN_EXTRA_M
+	player.lantern.visible = (area != null and area.dark) or player.blind_s > 0.0
+
+
 ## O que os altares acesos devolveram ao corpo.
 func _give_back() -> void:
 	var altars := player.progress.altars
 	player.abilities.second_hand = ARM_DEMON in altars
 	player.abilities.jump = KNEE_DEMON in altars
+	player.abilities.eyes = SWAMP_DEMON in altars
 
 
 ## Se a tela já estava escurecendo por outro motivo, faz na hora: o que tem
