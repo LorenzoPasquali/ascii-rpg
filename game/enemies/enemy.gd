@@ -59,6 +59,7 @@ var _stuck_from := Vector3.ZERO
 var _path_wait := 0.0
 var _path_goal := Vector3.INF
 var _path_step := Vector3.ZERO
+var _layer := 0
 
 
 func _ready() -> void:
@@ -91,6 +92,11 @@ func _physics_process(delta: float) -> void:
 		distance = maxf(distance, EnemyBrain.ASK_M + 0.1)
 	_path_wait -= delta
 	brain.step(_sees, distance, _flat(_home - global_position).length(), _ask_turn(distance, delta), delta)
+	if brain.state == EnemyBrain.State.GRABBED:
+		# Quem segura o põe no lugar; ele só se mexe por dentro.
+		rig.rotation.y = atan2(facing.x, facing.z) - rotation.y
+		animator.advance(brain, Vector3.ZERO, facing, delta)
+		return
 	if brain.state == EnemyBrain.State.DEAD and brain.progress >= 1.0:
 		gone.emit()
 		queue_free()
@@ -252,6 +258,36 @@ func _sweep() -> void:
 		hit.freeze_s = brain.attack.freeze_s
 		box.strike(hit)
 		_freeze_s = hit.freeze_s
+
+
+## O agarrão: some do caminho dos outros enquanto está no ar.
+func grab() -> bool:
+	if brain.state in [EnemyBrain.State.DEAD, EnemyBrain.State.RETURN]:
+		return false
+	turns.release(self)
+	brain.grabbed()
+	_layer = collision_layer
+	collision_layer = 0
+	velocity = Vector3.ZERO
+	return true
+
+
+## Bate no chão em `at`.
+func slam(damage: float, at: Vector3) -> void:
+	_put_down(at)
+	brain.slammed(damage)
+
+
+func let_go(at: Vector3) -> void:
+	_put_down(at)
+	brain.released()
+
+
+func _put_down(at: Vector3) -> void:
+	global_position = at
+	if brain.state != EnemyBrain.State.DEAD:
+		collision_layer = _layer
+	reset_physics_interpolation()
 
 
 ## O escudo do jogador devolveu o golpe: cambaleia para trás.

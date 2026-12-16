@@ -289,3 +289,15 @@ func test_the_plates_need_the_jump():
 		assert_between(step, 0.5, tuning.jump_m - 0.2, "%s: degrau" % id)
 		# O terraço tem 5 m: da beira, a mão não alcança o meio; precisa subir.
 		assert_gt(2.5, Interactor.REACH_M, id)
+
+
+func test_the_special_weapons_are_out_there():
+	var village := await _area(&"main_1")
+	var spear: GroundItem = _items(village).filter(func(n: GroundItem) -> bool: return n.gear == &"spear")[0]
+	assert_true(_reaches(village, village.place_named(&"start"), spear.global_position))
+	village.get_parent().remove_child(village)
+	village.free()
+	var arena := await _area(&"main_1_boss")
+	var great: GroundItem = _items(arena).filter(func(n: GroundItem) -> bool: return n.gear == &"greatsword")[0]
+	assert_false(_reaches(arena, arena.place_named(&"start"), great.global_position), "do outro lado da ponte")
+	assert_lt(great.global_position.distance_to(_find(arena, "ChestFar").global_position), 6.0)

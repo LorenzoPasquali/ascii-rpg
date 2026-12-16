@@ -24,6 +24,34 @@ const POSES := {
 			stance = 0.1, hand = Vector3(-0.33, 0.7, -0.04), pole = Vector3(-0.7, 0.1, 0.7)},
 		{torso = Vector3(30, 34, 4), shoulder = Vector3.ZERO, elbow = 0.0, blade = Vector2(8, 30), crouch = 0.17,
 			stance = 0.34, hand = Vector3(-0.02, 0.16, 0.36), pole = Vector3(-0.7, -0.4, -0.3)}],
+	# Lança: estocadas retas, a ponta vai à frente; o pesado é uma investida.
+	&"thrust": [
+		{torso = Vector3(4, -28, -2), shoulder = Vector3.ZERO, elbow = 0.0, blade = Vector2(-4, 6), crouch = 0.08, stance = 0.04,
+			hand = Vector3(-0.26, 0.32, -0.04), pole = Vector3(-0.9, -0.4, -0.2)},
+		{torso = Vector3(14, 18, 2), shoulder = Vector3.ZERO, elbow = 0.0, blade = Vector2(2, 0), crouch = 0.12, stance = 0.22,
+			hand = Vector3(-0.08, 0.38, 0.6), pole = Vector3(-0.8, -0.5, 0.0)}],
+	&"thrust_high": [
+		{torso = Vector3(0, -32, -2), shoulder = Vector3.ZERO, elbow = 0.0, blade = Vector2(-12, 8), crouch = 0.06, stance = 0.04,
+			hand = Vector3(-0.28, 0.46, -0.06), pole = Vector3(-0.9, -0.2, -0.3)},
+		{torso = Vector3(12, 20, 2), shoulder = Vector3.ZERO, elbow = 0.0, blade = Vector2(-4, -2), crouch = 0.1, stance = 0.24,
+			hand = Vector3(-0.06, 0.5, 0.6), pole = Vector3(-0.8, -0.3, 0.0)}],
+	&"spear_lunge": [
+		{torso = Vector3(10, -44, -4), shoulder = Vector3.ZERO, elbow = 0.0, blade = Vector2(-6, 10), crouch = 0.18, stance = 0.0,
+			hand = Vector3(-0.32, 0.3, -0.18), pole = Vector3(-0.9, -0.4, -0.3)},
+		{torso = Vector3(26, 22, 2), shoulder = Vector3.ZERO, elbow = 0.0, blade = Vector2(4, 0), crouch = 0.22, stance = 0.44,
+			hand = Vector3(-0.04, 0.36, 0.66), pole = Vector3(-0.8, -0.5, 0.1)}],
+	# Montante: as mesmas varridas da espada, com o corpo inteiro atrás.
+	&"cleave_in": [
+		{torso = Vector3(6, -64, -6), shoulder = Vector3(-60, -70, -14), elbow = -46.0, blade = Vector2(-14, -150), crouch = 0.08, stance = 0.02},
+		{torso = Vector3(20, 54, 6), shoulder = Vector3(-70, 46, 0), elbow = -16.0, blade = Vector2(20, 112), crouch = 0.16, stance = 0.18}],
+	&"cleave_out": [
+		{torso = Vector3(8, 58, 6), shoulder = Vector3(-74, 58, 0), elbow = -60.0, blade = Vector2(-8, 140), crouch = 0.1, stance = 0.04},
+		{torso = Vector3(18, -56, -6), shoulder = Vector3(-64, -66, -12), elbow = -12.0, blade = Vector2(18, -116), crouch = 0.16, stance = 0.2}],
+	&"great_overhead": [
+		{torso = Vector3(-14, -40, -5), shoulder = Vector3.ZERO, elbow = 0.0, blade = Vector2(-160, 14), crouch = 0.12,
+			stance = 0.1, hand = Vector3(-0.3, 0.78, -0.08), pole = Vector3(-0.7, 0.1, 0.7)},
+		{torso = Vector3(38, 30, 4), shoulder = Vector3.ZERO, elbow = 0.0, blade = Vector2(18, 26), crouch = 0.24,
+			stance = 0.38, hand = Vector3(-0.02, 0.1, 0.38), pole = Vector3(-0.7, -0.4, -0.3)}],
 	&"claw_in": [
 		{torso = Vector3(10, -40, -6), shoulder = Vector3(-70, -72, -10), elbow = -78.0, blade = Vector2(20, -60), crouch = 0.08, stance = 0.04},
 		{torso = Vector3(20, 38, 4), shoulder = Vector3(-84, 40, 0), elbow = -16.0, blade = Vector2(20, 30), crouch = 0.12, stance = 0.16}],
@@ -33,6 +61,16 @@ const POSES := {
 	&"claw_lunge": [
 		{torso = Vector3(20, -50, -6), shoulder = Vector3(34, -30, -16), elbow = -118.0, blade = Vector2(20, -40), crouch = 0.17, stance = 0.1},
 		{torso = Vector3(34, 36, 2), shoulder = Vector3(-96, 6, 0), elbow = -6.0, blade = Vector2(10, 10), crouch = 0.16, stance = 0.34}],
+}
+## Poderes: a pose armada e a do golpe, na mão que o faz (o agarrão é da
+## esquerda, demoníaca; o salto usa o corpo todo).
+const POWER_POSES := {
+	&"grab": [
+		{torso = Vector3(18, 34, 4), shoulder = Vector3(-40, 50, 20), elbow = -95.0, blade = Vector2.ZERO, crouch = 0.14, stance = 0.12},
+		{torso = Vector3(30, -20, -2), shoulder = Vector3(-92, -6, 6), elbow = -12.0, blade = Vector2.ZERO, crouch = 0.1, stance = 0.38}],
+	&"leap": [
+		{torso = Vector3(38, 0, 0), shoulder = Vector3(30, 20, -30), elbow = -60.0, blade = Vector2.ZERO, crouch = 0.32, stance = 0.0},
+		{torso = Vector3(46, 0, 0), shoulder = Vector3(-150, 10, 10), elbow = -20.0, blade = Vector2.ZERO, crouch = 0.42, stance = 0.25}],
 }
 ## Beber: o frasco sobe até a boca e vira.
 const DRINK := {torso = Vector3(-9, 6, 0), shoulder = Vector3(-51, 78, -65), elbow = -87.0, blade = Vector2(-110, 0), crouch = 0.02}
@@ -56,8 +94,9 @@ const DELAY := {&"torso": 0.0, &"crouch": 0.0, &"stance": 0.0, &"shoulder": 0.1,
 ## Devolve a pose do momento, já em radianos, com `weight`: quanto ela vale
 ## sobre a pose de andar (0 a 1).
 static func at(pose: StringName, state: Fighter.State, progress: float, charge: float) -> Dictionary:
-	var wound: Dictionary = POSES[pose][0]
-	var through: Dictionary = POSES[pose][1]
+	var parts: Array = POSES[pose] if POSES.has(pose) else POWER_POSES[pose]
+	var wound: Dictionary = parts[0]
+	var through: Dictionary = parts[1]
 	var along := 0.0
 	var weight := 1.0
 	match state:

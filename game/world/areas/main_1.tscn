@@ -1412,3 +1412,8 @@ position = Vector3(6, 3, -1.8)
 rotation_degrees = Vector3(0, 180, 0)
 id = &"main_1_mail_chest"
 gear = &"mail_chest"
+
+[node name="Spear" parent="Items" instance=ExtResource("ground_item")]
+position = Vector3(-16.5, 0, 9.5)
+id = &"main_1_spear"
+gear = &"spear"

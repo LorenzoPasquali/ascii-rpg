@@ -260,3 +260,38 @@ func test_overloaded_cannot_dodge_nor_run():
 	_run(0.5)
 	assert_false(motor.running)
 	assert_almost_eq(motor.velocity.x, tuning.walk_mps * PlayerMotor.OVER_WALK, 0.01)
+
+
+func _leap_run(distance: float, seconds: float, wall_at := INF) -> Vector3:
+	var moved := Vector3.ZERO
+	var height := 0.0
+	var landed := [false]
+	motor.leap_landed.connect(func(): landed[0] = true, CONNECT_ONE_SHOT)
+	motor.leap(Vector3.BACK, distance, seconds)
+	for i in roundi(seconds / DT) + 20:
+		var on_floor := height <= 0.0 and i > 0
+		var step := motor.step(input, on_floor, DT) * DT
+		if moved.z + step.z > wall_at:
+			step.z = wall_at - moved.z
+		moved += Vector3(step.x, 0, step.z)
+		height = maxf(height + step.y, 0.0)
+		if landed[0]:
+			break
+	assert_true(landed[0], "caiu")
+	return moved
+
+
+func test_the_leap_travels_four_metres():
+	var moved := _leap_run(4.0, 0.5)
+	assert_almost_eq(moved.z, 4.0, 0.15)
+
+
+func test_the_leap_is_safe_only_up_high():
+	motor.leap(Vector3.BACK, 4.0, 0.5)
+	var safe := 0.0
+	var height := 0.0
+	for i in 30:
+		if motor.is_invulnerable():
+			safe += DT
+		height = maxf(height + motor.step(input, height <= 0.0 and i > 0, DT).y * DT, 0.0)
+	assert_almost_eq(safe, PlayerMotor.LEAP_SAFE.y - PlayerMotor.LEAP_SAFE.x, DT * 1.5)

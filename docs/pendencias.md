@@ -221,6 +221,15 @@ Nenhuma atrapalha o teste; ficam para quando a pessoa quiser.
 - **Dragão**: simulado, quem esquiva 7 de 10 golpes vence 56% com a roupa
   inicial, 75% com malha e 64% com placas (placas pesam na esquiva).
 
+## Fase 10: poderes e armas (esperando teste)
+
+- **Dano das armas novas**: subi para lança 30/32 e montante 60/65 (pesado
+  110 a 150). Com os números do plano, a simulação do dragão dava 38% e 26%
+  de vitória; agora as duas dão 65% (a espada, 56%).
+- **O montante ainda é segurado com uma mão**: as duas mãos ficam para o
+  polimento.
+- **Ferreiro do HUB**: nome e jeito ainda por decidir (fase futura).
+
 ## Decisões que tomei sozinho
 
 Todas dão para desfazer.
@@ -262,3 +271,5 @@ Todas dão para desfazer.
 - **Terraços de pedra na aldeia** (três, de 0,9 m): as peças de placas ficam
   em cima, e só se sobe pulando.
 - **Aparo sem botão novo**: levantar o escudo na hora certa apara.
+- **Poder pede o fôlego inteiro** (golpes comuns saem com pouco): senão o
+  poder sairia de graça.

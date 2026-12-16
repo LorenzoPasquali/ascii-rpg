@@ -21,7 +21,7 @@ func test_every_weapon_file_is_complete():
 			assert_ne(attack.pose, &"", file)
 		assert_gt(weapon.heavy.charge_max_s, weapon.heavy.charge_min_s, file)
 		assert_gt(weapon.heavy.damage_full, weapon.heavy.damage, file)
-	assert_eq(count, 4)
+	assert_eq(count, 6)
 
 
 func test_the_first_sword_matches_the_plan():

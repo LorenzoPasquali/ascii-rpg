@@ -42,6 +42,8 @@ var active := {Fighter.Hand.RIGHT: 0, Fighter.Hand.LEFT: 0}
 var worn := GearCatalog.FIRST_WORN.duplicate()
 ## O que está nos espaços C e V (ver `ItemCatalog`). Vazio: o de começo.
 var belt: Array[StringName] = []
+## Poder escolhido (ver `PowerCatalog`). Vazio: o primeiro que tiver.
+var power := &""
 ## A arma da vez em cada mão.
 var in_right: StringName:
 	get: return hands[Fighter.Hand.RIGHT][active[Fighter.Hand.RIGHT]]
@@ -210,6 +212,23 @@ func _may_hold(hand: Fighter.Hand, index: int, id: StringName) -> bool:
 		return not (hand == Fighter.Hand.RIGHT and index == active[hand])
 	return GearCatalog.fits(id, hand)
 
+## O poder que o botão usa: o escolhido, se a parte já voltou; senão o
+## primeiro que tiver; vazio sem nenhum.
+func chosen_power() -> StringName:
+	var open := PowerCatalog.unlocked(altars)
+	if power in open:
+		return power
+	return open[0] if not open.is_empty() else &""
+
+
+func choose_power(id: StringName) -> bool:
+	if id not in PowerCatalog.unlocked(altars):
+		return false
+	power = id
+	changed.emit()
+	return true
+
+
 func to_dict() -> Dictionary:
 	var plain_counts := {}
 	for id: StringName in counts:
@@ -238,6 +257,7 @@ func to_dict() -> Dictionary:
 		"hands": {"right": hands[Fighter.Hand.RIGHT].map(func(id: StringName) -> String: return String(id)), "left": hands[Fighter.Hand.LEFT].map(func(id: StringName) -> String: return String(id))},
 		"active": {"right": active[Fighter.Hand.RIGHT], "left": active[Fighter.Hand.LEFT]},
 		"worn": _plain(worn),
+		"power": String(power),
 		"belt": belt.map(func(id: StringName) -> String: return String(id)),
 	}
 
@@ -271,6 +291,7 @@ static func from_dict(data: Dictionary) -> Progress:
 	for id: StringName in GearCatalog.FIRST_WORN.values():
 		made.gain(id)
 	made._read_hands(data)
+	made.power = _name(data.get("power"))
 	var saved_belt := _names(data.get("belt"))
 	if saved_belt.size() == ItemCatalog.FIRST_BELT.size() and saved_belt.all(func(id: StringName) -> bool: return ItemCatalog.find(id) != null):
 		made.belt = saved_belt

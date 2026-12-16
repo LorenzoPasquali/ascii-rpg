@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="GearData" format=3]
+
+[ext_resource type="Script" path="res://items/gear_data.gd" id="gear"]
+[ext_resource type="Resource" path="res://combat/weapons/spear.tres" id="weapon"]
+
+[resource]
+script = ExtResource("gear")
+id = &"spear"
+title = "lança"
+text = "Haste longa e ponta em folha.
+Alcança longe, mas estreito."
+glyph = "↑"
+weight = 4.5
+weapon = ExtResource("weapon")

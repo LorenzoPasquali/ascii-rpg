@@ -276,7 +276,11 @@ responsável pelo projeto arrastar no editor, sem configuração especial (ver 8
   nível. Moeda vem de mobs e bosses. **[usuário]**
 - Atributos iniciais **[proposta]**: **Vigor** (vida), **Fôlego**
   (stamina), **Força** e **Destreza** (dano e requisitos de armas).
-  Atributos de magia (ex.: Fé, Intelecto) entram na fase de poderes.
+  Atributos de magia (ex.: Fé, Intelecto) entram quando a magia voltar.
+- **Poderes** **[usuário, 2026-12-16]**: cada parte demoníaca recuperada
+  traz um poder de luta, pago em fôlego (o braço agarra; o joelho salta e
+  esmaga). Armas especiais são achadas pelo mundo; um ferreiro no HUB, que
+  faz armas de restos de chefe, vem depois.
 
 ### 7.5 Itens e equipamento
 - Armas (por mão), escudos e peças de armadura (cabeça, peito, mãos,

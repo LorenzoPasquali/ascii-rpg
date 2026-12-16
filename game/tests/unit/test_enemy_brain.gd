@@ -205,3 +205,30 @@ func test_a_parry_ends_by_itself():
 	brain.parried()
 	_go(EnemyBrain.PARRIED_S + 0.05)
 	assert_ne(brain.state, St.PARRIED)
+
+
+func test_grabbed_and_slammed():
+	_until(St.CHASE, 2.0, false)
+	brain.grabbed()
+	assert_eq(brain.state, St.GRABBED)
+	assert_false(brain.receive(_hit(10.0)), "pendurado, não apanha de outro")
+	_go(3.0)
+	assert_eq(brain.state, St.GRABBED, "fica até soltarem")
+	var before := health.current
+	brain.slammed(20.0)
+	assert_almost_eq(before - health.current, 20.0, 0.001)
+	assert_eq(brain.state, St.DOWN)
+	_go(EnemyBrain.DOWN_S * 0.5)
+	assert_eq(brain.state, St.DOWN)
+	assert_eq(swings, 0)
+	_go(EnemyBrain.DOWN_S * 0.6)
+	assert_ne(brain.state, St.DOWN)
+
+
+func test_released_without_slam_only_reels():
+	_until(St.CHASE, 2.0, false)
+	brain.grabbed()
+	var before := health.current
+	brain.released()
+	assert_eq(brain.state, St.STAGGER)
+	assert_eq(health.current, before)

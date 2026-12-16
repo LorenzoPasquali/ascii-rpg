@@ -247,6 +247,8 @@ func _open_area(wanted: StringName) -> void:
 	SolidCollision.build(area)
 	area.enemy_spawned.connect(ascii.convert)
 	area.enemy_killed.connect(_on_enemy_killed)
+	if not player.shook.is_connected(camera.shake):
+		player.shook.connect(camera.shake)
 	var fallen: Array[StringName] = []
 	fallen.assign(_fallen.get(area.id, []))
 	for arena in area.arenas():

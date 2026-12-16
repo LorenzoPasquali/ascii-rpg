@@ -36,6 +36,11 @@ func drain(amount: float) -> void:
 
 
 ## Recupera `times` vezes mais rápido por um tempo. Outra dose recomeça a conta.
+## Devolve o que foi gasto num golpe que não saiu.
+func restore(amount: float) -> void:
+	_set_current(minf(current + maxf(amount, 0.0), maximum))
+
+
 func boost(times: float, seconds: float) -> void:
 	_boost = times
 	_boost_s = seconds

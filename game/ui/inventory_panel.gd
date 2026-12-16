@@ -14,7 +14,7 @@ const BODY_W := 32
 const GRID_W := 44
 const INFO_W := 36
 ## Linhas de dentro das colunas.
-const ROWS := 13
+const ROWS := 14
 const CELL := 4
 const PER_ROW := GRID_W / CELL
 const BRIGHT := "#e8f0ff"
@@ -34,6 +34,7 @@ const PLACES := [
 	{key = &"right_0", label = "direita"}, {key = &"right_1", label = "  reserva"},
 	{key = &"left_0", label = "esquerda"}, {key = &"left_1", label = "  reserva"},
 	{key = &"belt_0", label = "C"}, {key = &"belt_1", label = "V"},
+	{key = &"power", label = "poder"},
 	{key = &"controls", label = "controles"},
 ]
 
@@ -309,6 +310,8 @@ func _cells() -> Array[StringName]:
 			made.append(&"")
 		if key in Equipment.BODY:
 			made.append_array(_owned().filter(func(id: StringName) -> bool: return GearCatalog.fits_body(id, key)))
+		elif key == &"power":
+			made.append_array(PowerCatalog.unlocked(_player.progress.altars))
 		elif key.begins_with("belt"):
 			made.append_array(_items())
 		else:
@@ -357,6 +360,8 @@ func _current_id(place: int) -> StringName:
 		return progress.belt[int(String(key).right(1))]
 	if key == &"controls":
 		return &""
+	if key == &"power":
+		return progress.chosen_power()
 	var hand := Fighter.Hand.RIGHT if key.begins_with("right") else Fighter.Hand.LEFT
 	if hand == Fighter.Hand.LEFT and not _player.abilities.second_hand:
 		return &""
@@ -388,6 +393,8 @@ func _place_index(key: StringName) -> int:
 
 func _put(place: int, id: StringName) -> bool:
 	var key: StringName = PLACES[place].key
+	if key == &"power":
+		return _player.progress.choose_power(id)
 	if key in Equipment.BODY:
 		return _player.put_on(key, id)
 	if key.begins_with("belt"):
@@ -438,7 +445,10 @@ func _body_column() -> Array[String]:
 		var shown := ""
 		if key != &"controls":
 			var id := _current_id(i)
-			if key.begins_with("belt"):
+			if key == &"power":
+				var power := PowerCatalog.find(id)
+				shown = power.title if power != null else "—"
+			elif key.begins_with("belt"):
 				var item := ItemCatalog.find(id)
 				shown = "%s ×%d" % [item.title, ItemCatalog.count_of(_player.progress, id)] if item != null else "—"
 			elif key.begins_with("left") and not _player.abilities.second_hand:
@@ -495,6 +505,9 @@ func _info_column() -> Array[String]:
 	var id := _shown_id()
 	var gear := GearCatalog.find(id)
 	var item := ItemCatalog.find(id)
+	var power := PowerCatalog.find(id)
+	if power != null:
+		return _power_column(power)
 	if gear == null and item == null:
 		made.append(_pad(" —" if _in_grid else "", INFO_W, DIM))
 	else:
@@ -510,6 +523,19 @@ func _info_column() -> Array[String]:
 	while made.size() < ROWS:
 		made.append(" ".repeat(INFO_W))
 	return made.slice(0, ROWS)
+
+
+func _power_column(power: PowerData) -> Array[String]:
+	var made: Array[String] = [_pad(" " + power.title, INFO_W, BRIGHT), _pad(" poder · fôlego %d" % roundi(power.stamina_cost), INFO_W, DIM), " ".repeat(INFO_W)]
+	made.append(_pad(" dano     %d" % roundi(power.damage_for(_player.progress.attributes)), INFO_W, SOFT))
+	made.append(_pad(" aviso    %s s" % _num(power.windup_s), INFO_W, SOFT))
+	made.append(" ".repeat(INFO_W))
+	var texts := power.text.split("\n")
+	for i in TEXT_LINES:
+		made.append(_pad(" " + (texts[i] if i < texts.size() else ""), INFO_W, SOFT))
+	while made.size() < ROWS:
+		made.append(" ".repeat(INFO_W))
+	return made
 
 
 ## O que a coluna de detalhes mostra: o quadradinho escolhido, ou o que
@@ -587,6 +613,9 @@ func _is_in_use(id: StringName) -> bool:
 
 
 func _glyph(id: StringName) -> String:
+	var power := PowerCatalog.find(id)
+	if power != null:
+		return power.glyph
 	if id == &"":
 		return "—"
 	var gear := GearCatalog.find(id)

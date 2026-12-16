@@ -1,7 +1,7 @@
 extends GutTest
 # Com física de verdade: chão plano e uma parede a 2 m em +X.
 
-const ACTIONS := ["move_forward", "move_back", "move_left", "move_right", "dodge", "jump", "attack_left", "attack_right", "lock_target", "switch_target"]
+const ACTIONS := ["move_forward", "move_back", "move_left", "move_right", "dodge", "jump", "attack_left", "attack_right", "lock_target", "switch_target", "use_power", "swap_right"]
 
 var player: Player
 var world: Node3D
@@ -459,3 +459,74 @@ func test_the_hand_box_shows_the_spare():
 	box.watch(player, Fighter.Hand.RIGHT)
 	assert_string_contains(box.text, GearCatalog.find(&"sword").glyph)
 	assert_string_contains(box.text, GearCatalog.find(&"rusty_sword").glyph)
+
+
+func test_f_uses_the_chosen_power():
+	await wait_physics_frames(10)
+	await _tap("use_power")
+	await wait_physics_frames(2)
+	assert_eq(player.fighter.state, Fighter.State.FREE, "sem parte, sem poder")
+	player.progress.altars = [&"boss_0"] as Array[StringName]
+	await _tap("use_power")
+	await wait_physics_frames(2)
+	assert_eq(player.fighter.state, Fighter.State.POWER_WINDUP)
+	assert_eq(player.fighter.power.id, &"grab")
+
+
+func _leap_ready() -> void:
+	player.abilities.jump = true
+	player.progress.altars = [&"boss_1"] as Array[StringName]
+	await wait_physics_frames(10)
+	player.facing = Vector3.BACK
+
+
+func test_the_leap_stops_at_a_wall():
+	await _leap_ready()
+	player.global_position = Vector3(0.5, 0, 0)
+	player.facing = Vector3.RIGHT
+	assert_true(player.fighter.use_power(PowerCatalog.find(&"leap")))
+	await wait_seconds(1.5)
+	assert_lt(player.global_position.x, 2.1, "a parede em 2 m segura")
+
+
+func test_no_leap_off_the_map():
+	await _leap_ready()
+	player.global_position = Vector3(0, 0, 7.5)
+	assert_true(player.fighter.use_power(PowerCatalog.find(&"leap")))
+	await wait_seconds(1.5)
+	assert_lt(player.global_position.z, 10.0, "para na beira do chão")
+	assert_almost_eq(player.global_position.y, 0.0, 0.1)
+
+
+func test_the_landing_hurts_everyone_around_once():
+	await _leap_ready()
+	var near: Enemy = load("res://enemies/types/lost_1.tscn").instantiate()
+	near.position = Vector3(0.8, 0, 4.5)
+	world.add_child(near)
+	var far: Enemy = load("res://enemies/types/lost_1.tscn").instantiate()
+	far.position = Vector3(-7, 0, -7)
+	world.add_child(far)
+	await wait_physics_frames(5)
+	var life := near.health.current
+	player.global_position = Vector3.ZERO
+	assert_true(player.fighter.use_power(PowerCatalog.find(&"leap")))
+	await wait_seconds(1.6)
+	var damage := PowerCatalog.find(&"leap").damage_for(player.progress.attributes)
+	assert_almost_eq(life - near.health.current, minf(damage, life), 0.01)
+	assert_eq(far.health.current, far.health.maximum)
+	assert_gt(near.global_position.distance_to(Vector3(0, 0, 4)), 2.0, "jogado longe")
+
+
+func test_bosses_take_the_crush_but_stay():
+	await _leap_ready()
+	var boss: Boss = load("res://bosses/types/arm_demon.tscn").instantiate()
+	boss.position = Vector3(0, 0, 5.5)
+	world.add_child(boss)
+	await wait_physics_frames(5)
+	boss.begin(player)
+	var at := boss.global_position
+	player.global_position = Vector3.ZERO
+	assert_true(player.fighter.use_power(PowerCatalog.find(&"leap")))
+	await wait_seconds(1.0)
+	assert_lt(boss.health.current, boss.data.life)
+	assert_lt(boss.global_position.distance_to(at), 1.5)

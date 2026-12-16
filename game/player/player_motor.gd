@@ -5,13 +5,17 @@ extends RefCounted
 signal dodged
 signal jumped
 signal landed
+## O salto esmagador chegou ao chão.
+signal leap_landed
 
-enum State { GROUND, AIR, DODGE }
+enum State { GROUND, AIR, DODGE, LEAP }
 
 ## A esquiva começa rápida e termina com esta fração da velocidade.
 const DODGE_END := 0.3
 ## Com carga demais, anda só esta parte do passo.
 const OVER_WALK := 0.7
+## No salto esmagador, de quando a quando nada o acerta.
+const LEAP_SAFE := Vector2(0.1, 0.3)
 
 var state := State.GROUND
 var velocity := Vector3.ZERO
@@ -36,6 +40,8 @@ var _dodge_wait := 0.0
 var _jump_wait := 0.0
 ## A esquiva em curso: distância, tempo e janela segura (ver `PlayerTuning`).
 var _dodge := Vector4.ZERO
+var _leap_time := 0.0
+var _leap_s := 0.0
 
 
 func _init(tuning: PlayerTuning, abilities: PlayerAbilities, stamina: Stamina) -> void:
@@ -52,6 +58,9 @@ func step(input: PlayerInput, on_floor: bool, delta: float) -> Vector3:
 
 	if state == State.DODGE:
 		_step_dodge(on_floor, delta)
+		return velocity
+	if state == State.LEAP:
+		_step_leap(on_floor, delta)
 		return velocity
 
 	if on_floor and state == State.AIR and velocity.y <= 0.0:
@@ -74,6 +83,8 @@ func step(input: PlayerInput, on_floor: bool, delta: float) -> Vector3:
 
 
 func is_invulnerable() -> bool:
+	if state == State.LEAP:
+		return _leap_time >= LEAP_SAFE.x and _leap_time <= LEAP_SAFE.y
 	return state == State.DODGE and _dodge_time >= _dodge.z and _dodge_time <= _dodge.w
 
 
@@ -190,6 +201,27 @@ func _step_dodge(on_floor: bool, delta: float) -> void:
 	velocity.y = 0.0 if on_floor else velocity.y - _tuning.gravity * delta
 	_dodge_time += delta
 	dodge_progress = clampf(_dodge_time / _dodge.y, 0.0, 1.0)
+
+
+## Salta `distance_m` para a frente e cai depois de `seconds`.
+func leap(direction: Vector3, distance_m: float, seconds: float) -> void:
+	state = State.LEAP
+	running = false
+	_leap_time = 0.0
+	_leap_s = seconds
+	var flat := Vector3(direction.x, 0.0, direction.z).normalized() * distance_m / seconds
+	velocity = Vector3(flat.x, _tuning.gravity * seconds * 0.5, flat.z)
+
+
+func _step_leap(on_floor: bool, delta: float) -> void:
+	_leap_time += delta
+	if (on_floor and _leap_time > 0.05 and velocity.y <= 0.0) or _leap_time > _leap_s + 1.0:
+		state = State.GROUND
+		velocity = Vector3.ZERO
+		landed.emit()
+		leap_landed.emit()
+		return
+	velocity.y -= _tuning.gravity * delta
 
 
 ## Distância, tempo e janela segura da esquiva nesta faixa.

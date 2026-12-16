@@ -51,6 +51,7 @@ const ACTION_NAMES := {
 	&"use_slot_1": "Usar item 1 (Frasco)",
 	&"use_slot_2": "Usar item 2 (Poção)",
 	&"swap_right": "Trocar arma (dir.)",
+	&"use_power": "Poder (LB + RB)",
 	&"swap_left": "Trocar arma (esq.)",
 	&"lock_target": "Travar alvo",
 	&"switch_target": "Trocar alvo",
@@ -78,6 +79,7 @@ const KEYBOARD_HINTS := {
 	&"use_slot_1": "C",
 	&"use_slot_2": "V",
 	&"swap_right": "1",
+	&"use_power": "F",
 	&"swap_left": "2",
 	&"lock_target": "Q",
 	&"switch_target": "Tab",
@@ -138,7 +140,13 @@ func binding_for(action: StringName) -> GamepadBinding:
 	return bindings.get(action)
 
 
+## O poder sai dos dois ombros juntos: não se troca, nem aparece na lista.
+const COMBOS := {&"use_power": "LB + RB"}
+
+
 func label_for(action: StringName) -> String:
+	if action in COMBOS:
+		return COMBOS[action]
 	var b := binding_for(action)
 	return b.label() if b != null else "—"
 

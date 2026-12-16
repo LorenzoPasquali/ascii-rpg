@@ -5,6 +5,8 @@ extends Node
 ## parado no chão enquanto pisa. O resto segue a velocidade e o estado.
 
 ## Acima deste giro entre olhar e andar, ele anda de costas.
+## O poder é mostrado como um golpe: aviso, golpe e volta.
+const POWER_AS_ATTACK := {Fighter.State.POWER_WINDUP: Fighter.State.WINDUP, Fighter.State.POWER_ACTIVE: Fighter.State.ACTIVE, Fighter.State.POWER_RECOVER: Fighter.State.RECOVER}
 const MAX_LEG_TWIST := deg_to_rad(100.0)
 const SMOOTH_PER_S := 12.0
 ## Panos demoram mais para acompanhar o corpo.
@@ -199,7 +201,11 @@ func _step_fight(facing: Vector3, delta: float) -> void:
 	var attacking := fighter.state in [Fighter.State.WINDUP, Fighter.State.CHARGE, Fighter.State.ACTIVE, Fighter.State.RECOVER]
 	for side in 2:
 		var mirrored := side == Fighter.Hand.LEFT
-		if side == fighter.hand and attacking:
+		if side == fighter.hand and fighter.state in POWER_AS_ATTACK:
+			var power := AttackPoses.at(fighter.power.pose, POWER_AS_ATTACK[fighter.state], fighter.progress, 0.0)
+			_weights[side] = power[&"weight"]
+			_poses[side] = AttackPoses.mirrored(power) if mirrored else power
+		elif side == fighter.hand and attacking:
 			var pose := AttackPoses.at(fighter.attack.pose, fighter.state, fighter.progress, fighter.charge)
 			if fighter.state == Fighter.State.WINDUP and fighter.raising > 0.0:
 				var heavy := AttackPoses.at(fighter.weapon(side).heavy.pose, Fighter.State.WINDUP, fighter.progress, 0.0)

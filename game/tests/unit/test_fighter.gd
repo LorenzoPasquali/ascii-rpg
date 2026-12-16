@@ -494,3 +494,63 @@ func test_the_claw_does_not_parry():
 	fighter.set_weapon(L, load("res://combat/weapons/claw.tres"))
 	_go(1.0)
 	assert_false(_raise_and_get_hit(Fighter.PARRY_S * 0.5, _blow()))
+
+
+func _grab() -> PowerData:
+	return PowerCatalog.find(&"grab")
+
+
+func test_power_costs_its_stamina_once():
+	var struck := [0]
+	fighter.power_struck.connect(func(_p: PowerData): struck[0] += 1)
+	assert_true(fighter.use_power(_grab()))
+	assert_almost_eq(stamina.current, 100.0 - 40.0, 0.001)
+	_go(2.0)
+	assert_eq(struck[0], 1)
+	assert_eq(fighter.state, Fighter.State.FREE)
+
+
+func test_no_power_without_stamina_air_down_or_drinking():
+	stamina.drain(70.0)
+	assert_false(fighter.use_power(_grab()), "sem fôlego")
+	assert_almost_eq(stamina.current, 30.0, 0.001)
+	stamina.refill()
+	fighter.step(input, false, DT)
+	assert_false(fighter.use_power(_grab()), "no ar")
+	fighter.step(input, true, DT)
+	fighter.use(load("res://items/types/heal_flask.tres"))
+	assert_false(fighter.use_power(_grab()), "bebendo")
+	assert_eq(stamina.current, 100.0)
+
+
+func test_power_has_windup_and_a_slow_recovery():
+	var grab := _grab()
+	fighter.use_power(grab)
+	assert_eq(fighter.state, Fighter.State.POWER_WINDUP)
+	_go(grab.windup_s + DT)
+	assert_eq(fighter.state, Fighter.State.POWER_ACTIVE)
+	_go(grab.active_s + DT)
+	assert_eq(fighter.state, Fighter.State.POWER_RECOVER)
+	assert_false(fighter.can_dodge(), "a volta é para apanhar")
+	_go(grab.recover_s)
+	assert_eq(fighter.state, Fighter.State.FREE)
+
+
+func test_a_hit_in_the_windup_cancels_it_and_returns_the_stamina():
+	fighter.use_power(_grab())
+	_go(0.1)
+	fighter.receive(_hit(10.0), Vector3.BACK, false)
+	assert_eq(fighter.state, Fighter.State.STAGGER)
+	assert_gt(stamina.current, 95.0)
+
+
+func test_the_grab_steps_forward_its_distance_only():
+	var grab := _grab()
+	input.facing = Vector3.BACK
+	fighter.use_power(grab)
+	var moved := 0.0
+	for i in roundi((grab.windup_s + grab.active_s + grab.recover_s) / DT) + 5:
+		fighter.step(input, true, DT)
+		var push: Variant = fighter.forced_velocity(DT)
+		moved += push.length() * DT if push != null else 0.0
+	assert_almost_eq(moved, grab.travel_m, 0.05)

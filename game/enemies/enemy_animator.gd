@@ -87,11 +87,14 @@ func show_state(state: EnemyBrain.State, progress: float, attack: AttackData, sh
 	_twist = lerp_angle(_twist, twist, k)
 	_step_attack(state, progress, attack, delta)
 	var push := Vector2.ZERO
-	if state == EnemyBrain.State.STAGGER or state == EnemyBrain.State.PARRIED:
+	if state in [EnemyBrain.State.STAGGER, EnemyBrain.State.PARRIED, EnemyBrain.State.GRABBED]:
 		var way := shove.rotated(Vector3.UP, -atan2(facing.x, facing.z))
 		push = Vector2(way.x, way.z) * KNOCK_LEAN * ((1.0 - progress) if state == EnemyBrain.State.STAGGER else 0.8)
 	_knock = _knock.lerp(push, 1.0 - exp(-26.0 * delta))
 	var dead := progress if state == EnemyBrain.State.DEAD else 0.0
+	# Caído pelo agarrão: deita como na morte e se levanta, sem se desfazer.
+	if state == EnemyBrain.State.DOWN:
+		dead = FALL_PART * (1.0 - smoothstep(0.65, 1.0, progress))
 	_pose_body(dead)
 	_pose_leg(leg_left, phase, hip_side_m, 0.0)
 	_pose_leg(leg_right, fposmod(phase + 0.5, 1.0), -hip_side_m, limp)

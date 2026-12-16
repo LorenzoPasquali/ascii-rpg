@@ -173,6 +173,15 @@ detalhe miúdo. O manto e as pontas do cachecol têm ossos (`ClothChain`), e a s
 - Ícones na tela são letras: `^` cabeça, `#` peito, `%` mãos, `=` pernas,
   `/` `†` armas, `◊` escudo, `ψ` garra, `!` poção de força.
 
+## Poderes e armas especiais
+
+- Poderes das partes demoníacas: aviso com o brilho frio de sempre, golpe
+  curto e volta lenta. Ícones: `&` agarrão, `*` salto esmagador.
+- Lança (`↑`): haste de madeira clara o bastante para aparecer nas letras
+  (fina some), ponta em folha. Montante (`‡`): lâmina larga e gasta, guarda
+  reta; o pesado treme a câmera.
+- Modelos em `dev/models/weapon_models.gd` (`-- armas`).
+
 ## Ciclo souls
 
 | Efeito | Letras | Cor |

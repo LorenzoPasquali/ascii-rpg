@@ -14,6 +14,9 @@ extends Resource
 @export var trail_from_m := 0.6
 @export var trail_to_m := 1.28
 
+## Quanto a câmera treme quando o golpe pesado sai (o montante).
+@export var heavy_shake := 0.0
+
 @export_group("Escudo")
 @export var blocks := false
 @export var block_arc_deg := 140.0

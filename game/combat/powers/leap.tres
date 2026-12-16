@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="PowerData" format=3]
+
+[ext_resource type="Script" path="res://combat/power_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"leap"
+title = "salto esmagador"
+glyph = "*"
+text = "O joelho salta longe e cai\nesmagando em volta."
+part = &"boss_1"
+stamina_cost = 45.0
+windup_s = 0.35
+active_s = 0.5
+recover_s = 0.9
+damage = 45.0
+reach_m = 0.0
+arc_deg = 360.0
+travel_m = 4.0
+radius_m = 2.6
+launch_m = 3.0
+pose = &"leap"

@@ -24,6 +24,7 @@
 [ext_resource type="PackedScene" path="res://world/props/rock_b.tscn" id="rock_b"]
 [ext_resource type="PackedScene" path="res://world/props/rock_c.tscn" id="rock_c"]
 [ext_resource type="PackedScene" path="res://world/kit/chest.tscn" id="chest"]
+[ext_resource type="PackedScene" path="res://world/kit/ground_item.tscn" id="ground_item"]
 [ext_resource type="PackedScene" path="res://world/kit/demon_piece.tscn" id="demon_piece"]
 [ext_resource type="PackedScene" path="res://bosses/boss_arena.tscn" id="boss_arena"]
 [ext_resource type="PackedScene" path="res://bosses/types/dragon.tscn" id="dragon"]
@@ -639,3 +640,8 @@ size_m = Vector3(38, 7, 1)
 [node name="Limit33" parent="Limits" instance=ExtResource("limit")]
 position = Vector3(16.2, 0, -26.4)
 size_m = Vector3(4.6, 7, 0.8)
+
+[node name="Greatsword" parent="Scenery" instance=ExtResource("ground_item")]
+position = Vector3(4.5, 0, -31)
+id = &"main_1_boss_greatsword"
+gear = &"greatsword"

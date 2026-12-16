@@ -13,12 +13,14 @@ signal blocked(hit: Hit)
 signal weapons_swapped(which: Hand)
 ## Escudo levantado na hora: o golpe voltou para quem bateu.
 signal parried(hit: Hit)
+## O poder sai agora (começo da parte que bate).
+signal power_struck(power: PowerData)
 signal hurt(hit: Hit)
 signal guard_broken
 ## O gole desceu: é aqui que a dose sai e o efeito vale.
 signal item_taken(item: ItemData)
 
-enum State { FREE, WINDUP, CHARGE, ACTIVE, RECOVER, BLOCK, STAGGER, DEAD, USE, REST, DOWN, SWAP }
+enum State { FREE, WINDUP, CHARGE, ACTIVE, RECOVER, BLOCK, STAGGER, DEAD, USE, REST, DOWN, SWAP, POWER_WINDUP, POWER_ACTIVE, POWER_RECOVER }
 enum Hand { LEFT, RIGHT }
 
 ## Parte da volta a partir da qual o próximo golpe pode emendar.
@@ -58,6 +60,10 @@ const REST_S := 2.1
 
 ## Porcentagem tirada de cada golpe, pela armadura vestida.
 ## Há quanto tempo o escudo está baixado, e se a próxima subida apara.
+## O poder em curso.
+var power: PowerData
+var _power_before := 0.0
+var _grounded := true
 var _power := 0.0
 var _power_s := 0.0
 var _lowered_s := 99.0
@@ -117,6 +123,7 @@ func weapon(which: Hand) -> WeaponData:
 
 
 func step(input: PlayerInput, grounded: bool, delta: float) -> void:
+	_grounded = grounded
 	_time += delta
 	_shove_time += delta
 	tick_boost(delta)
@@ -165,6 +172,24 @@ func step(input: PlayerInput, grounded: bool, delta: float) -> void:
 		State.USE:
 			if _time - delta < item.effect_at_s - 0.0001 and _time >= item.effect_at_s - 0.0001:
 				item_taken.emit(item)
+			if _done():
+				_enter(State.FREE, 0.0)
+		State.POWER_WINDUP:
+			direction = input.facing
+			if not grounded:
+				cancel()
+			elif _done():
+				_enter(State.POWER_ACTIVE, power.active_s)
+				_power_before = 0.0
+				power_struck.emit(power)
+		State.POWER_ACTIVE:
+			_advanced = progress - _power_before
+			_power_before = progress
+			if _done():
+				_enter(State.POWER_RECOVER, power.recover_s)
+		State.POWER_RECOVER:
+			# O último passo da parte ativa já valeu no quadro anterior.
+			_advanced = 0.0
 			if _done():
 				_enter(State.FREE, 0.0)
 		State.SWAP:
@@ -250,6 +275,9 @@ func move_scale() -> float:
 func forced_velocity(delta: float) -> Variant:
 	if swing_progress >= 0.0:
 		return direction * attack.step_m * _advanced / delta
+	# O agarrão avança um pouco; o salto é do movimento.
+	if state in [State.POWER_ACTIVE, State.POWER_RECOVER] and power.radius_m <= 0.0 and _advanced > 0.0:
+		return direction * power.travel_m * _advanced / delta
 	if _shove_time < SHIELD_PUSH_S + delta and state in [State.BLOCK, State.FREE, State.STAGGER]:
 		var left := 1.0 - minf(_shove_time / SHIELD_PUSH_S, 1.0)
 		var before := 1.0 - clampf((_shove_time - delta) / SHIELD_PUSH_S, 0.0, 1.0)
@@ -264,7 +292,7 @@ func forced_velocity(delta: float) -> Variant:
 
 
 func can_turn() -> bool:
-	return state in [State.FREE, State.BLOCK, State.WINDUP, State.CHARGE, State.USE]
+	return state in [State.FREE, State.BLOCK, State.WINDUP, State.CHARGE, State.USE, State.POWER_WINDUP]
 
 
 func can_dodge() -> bool:
@@ -306,6 +334,18 @@ func use(p_item: ItemData, which := Hand.RIGHT) -> bool:
 	item = p_item
 	hand = which
 	_enter(State.USE, item.use_s)
+	return true
+
+
+## Um poder de parte demoníaca. Só de pés no chão e mãos livres, com fôlego.
+func use_power(p_power: PowerData) -> bool:
+	# Diferente dos golpes: precisa do fôlego inteiro, para não sair de graça.
+	if p_power == null or not is_free() or not _grounded or _stamina.current < p_power.stamina_cost:
+		return false
+	_stamina.drain(p_power.stamina_cost)
+	power = p_power
+	hand = Hand.LEFT
+	_enter(State.POWER_WINDUP, power.windup_s)
 	return true
 
 
@@ -420,6 +460,9 @@ static func _flown(seconds: float) -> float:
 
 
 func _stagger(hit: Hit, seconds: float) -> void:
+	# Pancada no aviso do poder: ele não saiu, o fôlego volta.
+	if state == State.POWER_WINDUP:
+		_stamina.restore(power.stamina_cost)
 	direction = hit.direction
 	charge = 0.0
 	_force_heavy = false

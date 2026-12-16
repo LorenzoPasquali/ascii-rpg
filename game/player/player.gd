@@ -10,12 +10,14 @@ signal impact(strength: float)
 signal died
 ## O que está nas mãos mudou.
 signal gear_changed
+## Pancada no chão (o salto esmagador): a câmera treme com isto.
+signal shook(strength: float)
 
 const GAME_ACTIONS: Array[StringName] = [
 	&"move_forward", &"move_back", &"move_left", &"move_right",
 	&"attack_left", &"attack_right", &"attack_left_heavy", &"attack_right_heavy",
 	&"dodge", &"sprint", &"jump", &"use_slot_1", &"use_slot_2", &"interact",
-	&"swap_right", &"swap_left",
+	&"swap_right", &"swap_left", &"use_power",
 ]
 const ARM_STUMP := preload("res://player/rig/parts/arm_left_stump.tscn")
 const ARM_DEMON := preload("res://player/rig/parts/arm_left_demon.tscn")
@@ -29,6 +31,8 @@ const REST_M := 1.35
 const SINK_M := 0.35
 const ENEMY_MASK := 0b0100
 const FALL_LIMIT_Y := -10.0
+## Os dois ombros valem juntos se o segundo vier até este tempo depois.
+const COMBO_S := 0.12
 const SAFE_EVERY_S := 0.5
 ## Folga antes de desligar a corrida por clique no L3 (evita perder corrida numa mexida rápida).
 const SPRINT_STOP_GRACE_S := 0.22
@@ -58,6 +62,8 @@ var progress := Progress.new()
 var belt: Belt
 ## O que ele veste e segura: carga e defesa.
 var equipment: Equipment
+## O que os poderes fazem no mundo.
+var powers: PlayerPowers
 var interactor := Interactor.new()
 
 ## Com uma tela aberta, as teclas são dela, e não do corpo.
@@ -80,6 +86,9 @@ var _kept := false
 var _wanted_slot := -1
 ## Troca pedida no meio de um golpe: sai quando ele acabar.
 var _wanted_swap := -1
+## Os dois ombros: há quanto tempo um está apertado, e se os dois já estavam.
+var _shoulder_s := 0.0
+var _shoulders_both := false
 var _wanted_wait := 0.0
 var _holds_flask := false
 ## As mãos já receberam alguma coisa.
@@ -106,6 +115,9 @@ func _ready() -> void:
 	fighter.item_taken.connect(_on_item_taken)
 	fighter.weapons_swapped.connect(_on_weapons_swapped)
 	fighter.parried.connect(_on_parried)
+	powers = PlayerPowers.new(self)
+	fighter.power_struck.connect(powers.struck)
+	motor.leap_landed.connect(_on_leap_landed)
 	belt = Belt.new(progress, belt_items)
 	equipment = Equipment.new(progress)
 	equipment.changed.connect(_dress)
@@ -137,6 +149,7 @@ func _physics_process(delta: float) -> void:
 		return
 	fighter.step(_input, is_on_floor() and motor.state == PlayerMotor.State.GROUND, delta)
 	velocity = motor.step(_input, is_on_floor(), delta)
+	powers.step()
 	move_and_slide()
 	# Devolve a velocidade real: encostado na parede, ele está parado.
 	motor.velocity = velocity
@@ -366,6 +379,7 @@ func _read_input(delta: float) -> void:
 	if fighter.weapon(Fighter.Hand.LEFT) == null:
 		right_light_only = right_light_only or left_light_only
 		left_light_only = false
+	_read_power(controls, delta)
 	_input.left.update(left_clicked, left_held, delta, left_heavy_clicked, left_heavy_held, left_light_only)
 	_input.right.update(right_clicked, right_held, delta, right_heavy_clicked, right_heavy_held, right_light_only)
 	_read_lock(controls)
@@ -513,6 +527,27 @@ func _sweep() -> void:
 		impact.emit(0.65 if fighter.is_heavy() else 0.35)
 
 
+## F, ou os dois ombros do controle juntos (o primeiro golpe que já tinha
+## começado é desfeito: ainda estava no aviso, sem gastar fôlego).
+func _read_power(controls: Node, delta: float) -> void:
+	var asked := InputMap.has_action(&"use_power") and Input.is_action_just_pressed(&"use_power")
+	if controls != null:
+		var left: bool = controls.is_gamepad_binding_pressed(&"attack_left")
+		var right: bool = controls.is_gamepad_binding_pressed(&"attack_right")
+		_shoulder_s = (_shoulder_s + delta) if (left or right) else 0.0
+		if left and right and not _shoulders_both and _shoulder_s <= COMBO_S + delta:
+			asked = true
+			if fighter.state == Fighter.State.WINDUP:
+				fighter.cancel()
+		_shoulders_both = left and right
+	if not asked:
+		return
+	var chosen := PowerCatalog.find(progress.chosen_power())
+	if chosen != null and not _holds_flask and fighter.use_power(chosen):
+		_input.left.reset()
+		_input.right.reset()
+
+
 func _read_swap() -> void:
 	for which: Fighter.Hand in [Fighter.Hand.RIGHT, Fighter.Hand.LEFT]:
 		var action := &"swap_right" if which == Fighter.Hand.RIGHT else &"swap_left"
@@ -552,6 +587,9 @@ func _dress() -> void:
 
 
 func _on_swung() -> void:
+	var held := fighter.weapon(fighter.hand)
+	if held != null and held.heavy_shake > 0.0 and fighter.attack == held.heavy:
+		shook.emit(held.heavy_shake * lerpf(0.6, 1.0, fighter.charge))
 	_swing.begin()
 
 
@@ -564,6 +602,12 @@ func _on_struck(hit: Hit) -> void:
 		facing = -hit.direction if facing.dot(hit.direction) <= 0.0 else hit.direction
 	freeze(hit.freeze_s)
 	impact.emit(1.0 if hit.launch_m > 0.0 else 0.3 if fighter.state == Fighter.State.BLOCK else 0.6)
+
+
+func _on_leap_landed() -> void:
+	powers.crush()
+	_raise_dust()
+	shook.emit(0.5)
 
 
 func _on_parried(hit: Hit) -> void:

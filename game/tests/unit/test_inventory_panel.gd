@@ -256,3 +256,23 @@ func test_hand_boxes_show_what_is_worn():
 	assert_string_contains(world.hands[1].text, GearCatalog.find(&"sword").glyph)
 	player.abilities.second_hand = true
 	assert_string_contains(world.hands[0].text, GearCatalog.find(&"claw").glyph)
+
+
+func test_choosing_a_power():
+	player.progress.altars = [&"boss_0", &"boss_1"] as Array[StringName]
+	world.open_inventory()
+	_go_to_row(&"power")
+	assert_string_contains(_text(), "agarrão")
+	_press("interact")
+	assert_eq(panel._cells(), [&"grab", &"leap"] as Array[StringName])
+	_pick(&"leap")
+	assert_string_contains(_text(), "fôlego 45")
+	_press("interact")
+	assert_eq(player.progress.chosen_power(), &"leap")
+
+
+func test_without_parts_there_is_no_power():
+	world.open_inventory()
+	_go_to_row(&"power")
+	_press("interact")
+	assert_eq(panel._cells().size(), 0)
