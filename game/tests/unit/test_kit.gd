@@ -5,7 +5,7 @@ const DIR := "res://world/kit/"
 const SOLID := [
 	"wall_tall", "parapet", "stairs", "house_wall_plain", "house_wall_door", "house_wall_window",
 	"house_wall_ruined", "gate", "bridge", "fence", "well", "cart", "barrel", "crates", "brazier",
-	"cloister", "altar", "maiden",
+	"cloister", "altar", "maiden", "chest",
 ]
 const SOFT := ["paving", "rafters", "demon_piece"]
 ## Largura em metros de quem precisa encostar no vizinho sem fresta.

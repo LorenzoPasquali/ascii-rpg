@@ -193,6 +193,10 @@ player_position={
 "type": "vec3",
 "value": Vector3(0, 0, 0)
 }
+ascii_focus_m={
+"type": "float",
+"value": 12.0
+}
 ascii_glyph_atlas={
 "type": "sampler2D",
 "value": "res://ascii/glyphs/glyph_atlas.png"

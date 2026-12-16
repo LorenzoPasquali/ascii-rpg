@@ -17,7 +17,24 @@ progresso só dele.
 **Controles**: **WASD** anda; **Shift** segurado corre; **Shift** tocado
 esquiva; **Espaço** pula; o personagem olha para o **cursor do mouse**.
 **H** liga e desliga a segunda mão; **J**, o pulo; **K** troca o que está
-na mão esquerda (garra, escudo, espada).
+na mão esquerda, no laboratório. **Esc** (ou **Start**) abre o inventário;
+**F2**, a tela de controles.
+
+### Fase 9a: baú e inventário (esperando o teste)
+
+1. Andando, as letras das lajotas e das paredes ficam paradas no lugar? Ainda
+   dá tontura?
+2. A espada enferrujada parece velha e quebrada?
+3. Aldeia de baixo, casa sem telhado à esquerda do caminho: o baú chama a
+   atenção? Há mais dois: moeda (casa à direita) e escudo (no alto).
+4. Inventário: trocar a espada é claro no teclado, no mouse e no controle?
+5. A espada encontrada é forte demais ou de menos?
+
+Decisões do Claude, para confirmar: a espada encontrada dá 50% a mais no golpe
+leve; o jogo não pausa com o inventário aberto, e apanhar o fecha; sem peso,
+sem desgaste e sem atributo mínimo; quem já tinha progresso também recomeça com
+a enferrujada e acha a outra no baú. FPS durante luta não foi medido. A revisão
+do código foi feita pelo próprio Claude.
 
 ### Fase 7: HUB e caminho principal (aprovada; ajustes finos quando quiser)
 

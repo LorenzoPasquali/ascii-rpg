@@ -34,6 +34,7 @@ var zoom := 1.0:
 		if is_equal_approx(clamped, zoom):
 			return
 		zoom = clamped
+		RenderingServer.global_shader_parameter_set(&"ascii_focus_m", DISTANCE_M / zoom)
 		zoom_changed.emit(zoom)
 
 ## Alvo travado: a câmera se desloca um pouco para ele.
@@ -59,6 +60,7 @@ static func follow(from: Vector3, to: Vector3, delta: float) -> Vector3:
 
 
 func _ready() -> void:
+	RenderingServer.global_shader_parameter_set(&"ascii_focus_m", DISTANCE_M / zoom)
 	fov = FOV_DEG
 	near = 0.5
 	far = 120.0

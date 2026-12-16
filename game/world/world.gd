@@ -41,6 +41,10 @@ const LAB := "res://lab/lab.tscn"
 ## Só aparece quando há algo a avisar.
 @export var notice: Label
 @export var level_panel: LevelPanel
+@export var inventory: InventoryPanel
+## Esquerda e direita, nesta ordem.
+@export var hands: Array[HandBox] = []
+@export var gain: GainNotice
 @export var dropped: DroppedMoney
 @export var letters: MoneyLetters
 @export var player: Player
@@ -102,6 +106,8 @@ func _ready() -> void:
 	dropped.taken.connect(_on_money_taken)
 	level_panel.leveled.connect(_on_leveled)
 	level_panel.closed.connect(player.leave_menu)
+	inventory.closed.connect(player.leave_menu)
+	inventory.controls_asked.connect(func() -> void: get_node("/root/Controls").open_panel())
 	player.health.changed.connect(func(_current: float, _maximum: float) -> void: _unsaved = true)
 	player.abilities.changed_ability.connect(func(_ability: StringName) -> void: _unsaved = true)
 	_file = SaveFile.new(save_path)
@@ -148,12 +154,27 @@ func _unhandled_input(event: InputEvent) -> void:
 		else:
 			_sure_wait = SURE_S
 			_refresh_notice()
+	elif event.is_action_pressed("menu"):
+		if open_inventory():
+			get_viewport().set_input_as_handled()
 	elif event.is_action_pressed("open_lab"):
 		_open_other_scene(LAB)
 	elif event.is_action_pressed("lab_zoom_in"):
 		camera.zoom *= GameCamera.ZOOM_STEP
 	elif event.is_action_pressed("lab_zoom_out"):
 		camera.zoom /= GameCamera.ZOOM_STEP
+
+
+## Falso se ele está morto, descansando, mudando de área ou noutra tela.
+func open_inventory() -> bool:
+	var controls := get_node_or_null("/root/Controls")
+	if controls != null and controls.is_open():
+		return false
+	if _moving or player.in_menu or player.is_resting() or player.fighter.state == Fighter.State.DEAD:
+		return false
+	player.in_menu = true
+	inventory.open(player)
+	return true
 
 
 ## Desligado, mostra o 3D puro.
@@ -178,6 +199,7 @@ func go_to(wanted: StringName, entrance: StringName) -> bool:
 	if not fade.cross(_arrive.bind(wanted, entrance)):
 		return false
 	_moving = true
+	inventory.close()
 	player.in_menu = true
 	return true
 
@@ -229,6 +251,8 @@ func _open_area(wanted: StringName) -> void:
 			node.taken.connect(_on_piece_taken)
 		elif node is Gate:
 			node.opened.connect(_on_gate_opened)
+		elif node is Chest:
+			node.looted.connect(_on_looted)
 	ascii.convert(area)
 	rain.set_enabled(area.rain)
 	moon.light_energy = area.moonlight
@@ -328,6 +352,12 @@ func _on_piece_taken(piece: DemonPiece) -> void:
 			node.refresh()
 
 
+func _on_looted(chest: Chest) -> void:
+	_save()
+	letters.burst(chest.global_position + Vector3.UP * 0.5, maxi(chest.money, OFFER_LETTERS / 2))
+	gain.show_gain(chest.prize())
+
+
 func _on_gate_opened(_gate: Gate) -> void:
 	camera.shake(0.35)
 	AreaPaths.build(area)
@@ -371,6 +401,8 @@ func _begin(progress: Progress) -> void:
 	money.watch(progress)
 	for i in slots.size():
 		slots[i].watch(player.belt, i)
+	hands[0].watch(player, Fighter.Hand.LEFT)
+	hands[1].watch(player, Fighter.Hand.RIGHT)
 	_fallen.clear()
 	_open_area(progress.area)
 	progress.area = area.id
@@ -379,6 +411,7 @@ func _begin(progress: Progress) -> void:
 
 func _erase_progress() -> void:
 	level_panel.close()
+	inventory.close()
 	fade.cross(func() -> void:
 		_file.erase()
 		player.fighter.revive()

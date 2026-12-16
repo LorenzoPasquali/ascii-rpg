@@ -18,6 +18,7 @@ const CLOAK := Color("#4b4f57")
 const TRIM := Color("#7d828b")
 const LEATHER := Color("#6f5f50")
 const LEATHER_DARK := Color("#4a4038")
+const RUST := Color("#6e5344")
 const WOOD := Color("#9c8f7d")
 const SKIN := Color("#b3a89c")
 const VOID := Color("#05060a")
@@ -61,6 +62,7 @@ func build() -> void:
 	_save("fist_demon", _demon_fist(), _box(-0.15, -0.09, -0.1, 0.1, 0.11, 0.11), 0.0075, 0.4)
 	_save("hand_demon", _demon_hand(), _box(-0.12, -0.28, -0.11, 0.07, 0.13, 0.16), 0.0075, 0.5)
 	_save("shield", _shield(), _box(-0.37, -0.37, -0.2, 0.37, 0.37, 0.16), 0.0125, 0.5)
+	_save("rusty_blade", _rusty_blade(), _box(-0.2, -0.08, -0.34, 0.2, 0.08, 0.95), 0.012, 0.2)
 	_save("blade", _blade(), _box(-0.2, -0.08, -0.34, 0.2, 0.08, 1.34), 0.012, 0.2)
 
 
@@ -612,6 +614,31 @@ func _blade() -> Array:
 			var q := Vector3(absf(p.x), p.y, p.z)
 			var d := S.limb(q, Vector3(0, 0, 0.1), Vector3(0.16, 0, 0.14), 0.026, 0.016)
 			return minf(d, S.ball(p, Vector3(0, 0, -0.2), Vector3(0.036, 0.036, 0.036))), PLATE],
+	]
+
+
+## A mesma espada, velha: partida no meio, com o fio comido e ferrugem.
+func _rusty_blade() -> Array:
+	var rust := func(p: Vector3, _n: Vector3) -> Color:
+		var spots := 0.5 + 0.28 * sin(p.z * 31.0 + sin(p.x * 60.0) * 1.7) + 0.22 * sin(p.z * 73.0 + p.x * 90.0)
+		# Mais velha perto da ponta partida.
+		return PLATE.lerp(RUST, clampf(spots * 0.8 + smoothstep(0.2, 0.8, p.z) * 0.5, 0.0, 1.0))
+	return [
+		[func(p: Vector3) -> float:
+			var along := clampf((p.z - 0.12) / 1.12, 0.0, 1.0)
+			# Mordidas no fio, dos dois lados e em alturas diferentes.
+			var bite := 0.012 * maxf(sin(p.z * 37.0 + signf(p.x) * 1.9) - 0.45, 0.0) + 0.02 * exp(-pow((p.z - 0.43 - p.x) * 34.0, 2.0)) * (1.0 if p.x > 0.0 else 0.0)
+			var half_width := lerpf(0.05, 0.034, along) - bite
+			var edge := absf(p.x) / half_width + absf(p.y) / 0.02 - 1.0
+			# Quebrou na diagonal, em dentes.
+			var end := 0.76 + p.x * 1.7 + 0.022 * sin(p.x * 190.0)
+			return maxf(edge * 0.016, maxf(0.1 - p.z, (p.z - end) * 0.5)), rust],
+		[func(p: Vector3) -> float: return S.limb(p, Vector3(0, 0, -0.16), Vector3(0, 0, 0.1), 0.02, 0.024), LEATHER_DARK],
+		# Um dos braços da guarda se foi.
+		[func(p: Vector3) -> float:
+			var d := S.limb(p, Vector3(0, 0, 0.1), Vector3(0.16, 0, 0.14), 0.026, 0.016)
+			d = minf(d, S.limb(p, Vector3(0, 0, 0.1), Vector3(-0.07, 0, 0.115), 0.026, 0.02))
+			return minf(d, S.ball(p, Vector3(0, 0, -0.2), Vector3(0.036, 0.036, 0.036))), rust],
 	]
 
 

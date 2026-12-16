@@ -180,7 +180,8 @@ func test_losing_focus_releases_charge_and_block():
 	await wait_physics_frames(10)
 	await _press_and_lose_focus("attack_right", Fighter.State.CHARGE)
 	player.abilities.second_hand = true
-	player.cycle_left_weapon()
+	player.progress.gain(&"shield")
+	player.wear(Fighter.Hand.LEFT, &"shield")
 	await _press_and_lose_focus("attack_left", Fighter.State.BLOCK)
 
 
@@ -206,7 +207,8 @@ func test_a_dodge_goes_through_the_blow():
 func test_the_shield_in_front_saves_the_life():
 	await wait_physics_frames(10)
 	player.abilities.second_hand = true
-	player.cycle_left_weapon()
+	player.progress.gain(&"shield")
+	player.wear(Fighter.Hand.LEFT, &"shield")
 	Input.action_press("attack_left")
 	await wait_physics_frames(15)
 	_struck(25.0, -player.facing)
@@ -339,3 +341,27 @@ func test_in_a_menu_the_keys_do_not_move_him():
 	await wait_physics_frames(20)
 	assert_lt(absf(player.global_position.x), 0.05)
 	assert_eq(player.fighter.state, Fighter.State.FREE)
+
+
+func test_no_change_in_the_middle_of_a_blow():
+	await wait_physics_frames(10)
+	player.progress.gain(&"sword")
+	await _tap("attack_right")
+	await wait_physics_frames(3)
+	assert_false(player.fighter.is_free())
+	assert_false(player.wear(Fighter.Hand.RIGHT, &"sword"))
+	assert_eq(player.progress.in_right, &"rusty_sword")
+	await wait_seconds(1.2)
+	assert_true(player.wear(Fighter.Hand.RIGHT, &"sword"))
+	assert_eq(player.rig.get_part(&"hand_right").scene_file_path, GearCatalog.find(&"sword").weapon.part.resource_path)
+
+
+func test_the_shield_works_in_the_right_hand():
+	await wait_physics_frames(10)
+	player.progress.gain(&"shield")
+	assert_true(player.wear(Fighter.Hand.RIGHT, &"shield"))
+	Input.action_press("attack_right")
+	await wait_physics_frames(15)
+	assert_eq(player.fighter.state, Fighter.State.BLOCK)
+	_struck(25.0, -player.facing)
+	assert_eq(player.health.current, 100.0)

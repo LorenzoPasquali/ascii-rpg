@@ -187,7 +187,8 @@ func test_only_one_of_three_attacks_at_a_time():
 func test_the_shield_stops_it():
 	_player(Vector3(0, 0, 1.3))
 	player.abilities.second_hand = true
-	player.cycle_left_weapon()
+	player.progress.gain(&"shield")
+	player.wear(Fighter.Hand.LEFT, &"shield")
 	var enemy := _enemy("lost_1", Vector3.ZERO)
 	player.lock.toggle(player.global_position, Vector3.FORWARD, [enemy] as Array[Node3D])
 	Input.action_press("attack_left")

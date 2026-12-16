@@ -17,7 +17,7 @@ func before_each():
 	health = Health.new(100.0)
 	fighter = Fighter.new(stamina, health)
 	input = PlayerInput.new()
-	sword = load("res://combat/weapons/sword.tres")
+	sword = load("res://combat/weapons/rusty_sword.tres")
 	fighter.set_weapon(R, sword)
 	swings = []
 	fighter.swung.connect(func(): swings.append(fighter.damage()))

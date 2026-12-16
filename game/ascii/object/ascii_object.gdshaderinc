@@ -29,12 +29,19 @@ uniform vec2 cell_px = vec2(8.0, 12.0);
 varying vec3 world_pos;
 varying vec3 world_normal;
 varying vec3 paint;
-// Onde a origem da peça cai na tela, em pixels inteiros. A grade de letras
-// parte daí: anda junto com a peça, e as letras ficam coladas nela.
-varying flat vec2 grid_origin;
+// Lugar na folha de letras do cenário, em pixels vistos à distância do foco.
+// A folha é presa à peça e só depende de para onde a câmera olha, nunca de
+// onde ela está: andando, nenhuma letra escorrega, treme ou troca.
+varying vec2 sheet_px;
+// Distância, em metros, em que uma letra tem o tamanho pedido em `cell_px`.
+global uniform float ascii_focus_m;
 
 void vertex() {
 	world_pos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	// Antes do vento, para as letras balançarem junto com a folha.
+	vec3 from_origin = world_pos - MODEL_MATRIX[3].xyz;
+	float px_per_m = VIEWPORT_SIZE.y * 0.5 * abs(PROJECTION_MATRIX[1][1]) / ascii_focus_m;
+	sheet_px = vec2(dot(from_origin, INV_VIEW_MATRIX[0].xyz), -dot(from_origin, INV_VIEW_MATRIX[1].xyz)) * px_per_m;
 	if (use_vertex_color && COLOR.a < 0.99) {
 		// A onda mora no mundo: quem corre atravessa mais ondas, e o pano
 		// bate mais depressa.
@@ -43,18 +50,14 @@ void vertex() {
 		world_pos += sway;
 		VERTEX = (inverse(MODEL_MATRIX) * vec4(world_pos, 1.0)).xyz;
 	}
-	vec4 clip = PROJECTION_MATRIX * VIEW_MATRIX * vec4(MODEL_MATRIX[3].xyz, 1.0);
-	vec2 ndc = clip.xy / max(clip.w, 1.0);
-	// No navegador a imagem é desenhada de cabeça para baixo e desvirada.
-	ndc.y *= sign(PROJECTION_MATRIX[1][1]);
-	grid_origin = character > 0.0 ? vec2(0.0) : floor(vec2(ndc.x + 1.0, 1.0 - ndc.y) * 0.5 * VIEWPORT_SIZE);
 	world_normal = normalize(MODEL_NORMAL_MATRIX * NORMAL);
 	UV *= uv_scale;
 	paint = use_vertex_color ? pow(COLOR.rgb, vec3(2.2)) : vec3(1.0);
 }
 
 void fragment() {
-	vec2 grid_px = FRAGCOORD.xy - grid_origin;
+	// O boneco se mexe o tempo todo: a grade dele é a da própria tela.
+	vec2 grid_px = character > 0.0 ? FRAGCOORD.xy : sheet_px;
 	bool in_reflection = (CAMERA_VISIBLE_LAYERS & LAYER_REFLECTION) != 0u;
 #ifdef PEEK
 	// A sombra do luar é desenhada sem perspectiva: nela nada some.
@@ -66,16 +69,27 @@ void fragment() {
 
 	// Tudo é medido no centro da célula, para o glifo sair inteiro: anda do
 	// pixel até o centro pela derivada. O limite evita exageros nas quinas.
-	vec2 to_center = in_reflection ? vec2(0.0) : ascii_cell_center(grid_px, cell_px) - grid_px;
-	// dFdy cresce para cima na tela do OpenGL; FRAGCOORD cresce para baixo.
 	vec3 dx = dFdx(world_pos);
 	vec3 dy = dFdy(world_pos);
-	float down = sign(dFdy(FRAGCOORD.y));
-	vec3 pos = world_pos + dx * to_center.x + dy * to_center.y * down;
-	vec3 normal = normalize(world_normal + dFdx(world_normal) * to_center.x + dFdy(world_normal) * to_center.y * down);
-	vec2 uv = UV + dFdx(UV) * to_center.x + dFdy(UV) * to_center.y * down;
+	vec2 grid_dx = dFdx(grid_px);
+	vec2 grid_dy = dFdy(grid_px);
+	// Quantos pixels da folha cabem num pixel da tela.
+	float turn = grid_dx.x * grid_dy.y - grid_dy.x * grid_dx.y;
+	float shrink = sqrt(max(abs(turn), 0.0001));
+	// Muito perto da câmera (telhados), as letras sairiam enormes: ali cabem
+	// duas no lugar de uma.
+	vec2 cell = shrink < 0.62 ? cell_px * 0.5 : cell_px;
+	vec2 to_center = vec2(0.0);
+	if (!in_reflection && abs(turn) > 0.0001) {
+		vec2 left = ascii_cell_center(grid_px, cell) - grid_px;
+		to_center = vec2(left.x * grid_dy.y - left.y * grid_dy.x, left.y * grid_dx.x - left.x * grid_dx.y) / turn;
+		to_center = clamp(to_center, -cell * 2.0, cell * 2.0);
+	}
+	vec3 pos = world_pos + dx * to_center.x + dy * to_center.y;
+	vec3 normal = normalize(world_normal + dFdx(world_normal) * to_center.x + dFdy(world_normal) * to_center.y);
+	vec2 uv = UV + dFdx(UV) * to_center.x + dFdy(UV) * to_center.y;
 	vec2 uv_px = max(fwidth(UV) * max(cell_px.x, cell_px.y), vec2(0.00001));
-	vec3 cell_paint = clamp(paint + dFdx(paint) * to_center.x + dFdy(paint) * to_center.y * down, 0.0, 1.0);
+	vec3 cell_paint = clamp(paint + dFdx(paint) * to_center.x + dFdy(paint) * to_center.y, 0.0, 1.0);
 	vec3 base = albedo.rgb * cell_paint * textureGrad(albedo_texture, uv, vec2(uv_px.x, 0.0), vec2(0.0, uv_px.y)).rgb;
 
 	vec3 light = ascii_light_at(pos, normal, 0.0);
@@ -94,7 +108,9 @@ void fragment() {
 		// O reflexo só guarda a cor; quem põe os glifos é a água.
 		ALBEDO = color;
 	} else {
-		float glyph = ascii_glyph(grid_px, cell_px, ascii_varied_index(ascii_brightness(color), floor(grid_px / cell_px)));
+		// O lugar é da peça, mas a letra fica sempre em pé na tela.
+		vec2 from_center = -vec2(to_center.x, to_center.y * sign(dFdy(FRAGCOORD.y)));
+		float glyph = ascii_glyph_at(from_center, cell / shrink, ascii_varied_index(ascii_brightness(color), floor(grid_px / cell)));
 		vec3 gap = mix(ascii_background.rgb, color * 0.45, character);
 		ALBEDO = mix(gap, ascii_ink(color), glyph);
 	}

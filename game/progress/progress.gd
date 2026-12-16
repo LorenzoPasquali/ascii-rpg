@@ -31,6 +31,10 @@ var opened: Array[StringName] = []
 ## Pedaços de demônio no bolso, e os já entregues.
 var pieces: Array[StringName] = []
 var altars: Array[StringName] = []
+## Equipamento que ele tem, e o que está em cada mão (ver `GearCatalog`).
+var gear: Array[StringName] = [GearCatalog.FIRST_RIGHT, GearCatalog.FIRST_LEFT]
+var in_right := GearCatalog.FIRST_RIGHT
+var in_left := GearCatalog.FIRST_LEFT
 
 
 func earn(amount: int) -> void:
@@ -96,6 +100,45 @@ func offer(demon: StringName) -> bool:
 	return true
 
 
+## Guarda um equipamento. Falso se já o tinha, ou se ele não existe.
+func gain(id: StringName) -> bool:
+	if id in gear or GearCatalog.find(id) == null:
+		return false
+	gear.append(id)
+	changed.emit()
+	return true
+
+
+## Põe na mão algo que ele tem. Há um de cada: se estava na outra mão, as duas
+## trocam. A direita nunca fica vazia; sem o que pôr nela, nada muda.
+func equip(hand: Fighter.Hand, id: StringName) -> bool:
+	if id not in gear or not GearCatalog.fits(id, hand):
+		return false
+	var right := in_right
+	var left := in_left
+	if hand == Fighter.Hand.RIGHT:
+		if id == left:
+			left = right
+		right = id
+	else:
+		if id == right:
+			right = left if GearCatalog.fits(left, Fighter.Hand.RIGHT) else _spare_right(id)
+			if right == &"":
+				return false
+		left = id
+	in_right = right
+	in_left = left
+	changed.emit()
+	return true
+
+
+func _spare_right(taken: StringName) -> StringName:
+	for id in gear:
+		if id != taken and GearCatalog.fits(id, Fighter.Hand.RIGHT):
+			return id
+	return &""
+
+
 func to_dict() -> Dictionary:
 	var plain_counts := {}
 	for id: StringName in counts:
@@ -120,6 +163,9 @@ func to_dict() -> Dictionary:
 		"opened": opened.map(func(id: StringName) -> String: return String(id)),
 		"pieces": pieces.map(func(id: StringName) -> String: return String(id)),
 		"altars": altars.map(func(id: StringName) -> String: return String(id)),
+		"gear": gear.map(func(id: StringName) -> String: return String(id)),
+		"in_right": String(in_right),
+		"in_left": String(in_left),
 	}
 
 
@@ -147,6 +193,14 @@ static func from_dict(data: Dictionary) -> Progress:
 	made.opened = _names(data.get("opened"))
 	made.pieces = _names(data.get("pieces"))
 	made.altars = _names(data.get("altars"))
+	for id in _names(data.get("gear")):
+		made.gain(id)
+	var right := _name(data.get("in_right"))
+	if right in made.gear and GearCatalog.fits(right, Fighter.Hand.RIGHT):
+		made.in_right = right
+	var left := _name(data.get("in_left"))
+	if left in made.gear and left != made.in_right:
+		made.in_left = left
 	var at: Variant = data.get("dropped_at")
 	if at is Array and at.size() == 3 and at.all(_is_number):
 		made.dropped_at = Vector3(at[0], at[1], at[2])

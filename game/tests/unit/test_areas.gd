@@ -111,6 +111,12 @@ func test_main_1_can_be_crossed_without_jumping():
 	for group in area.groups:
 		enemies += group.count()
 	assert_between(enemies, 9, 12)
+	var chests := 0
+	for node in area.pieces():
+		if node is Chest:
+			chests += 1
+			assert_true(_reaches(area, start, node.global_position + node.global_basis.z * 1.1), node.name)
+	assert_eq(chests, 3)
 	for node in area.pieces():
 		if node is EnemySpot:
 			assert_true(_reaches(area, start, node.global_position), node.name)

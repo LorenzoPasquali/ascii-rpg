@@ -8,7 +8,7 @@ var swing: SwingArea
 
 
 func before_each():
-	attack = load("res://combat/weapons/sword.tres").light[0]
+	attack = load("res://combat/weapons/rusty_sword.tres").light[0]
 	world = add_child_autofree(Node3D.new())
 	swing = SwingArea.new()
 	swing.begin()

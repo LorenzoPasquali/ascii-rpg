@@ -50,7 +50,7 @@ const ACTION_NAMES := {
 	&"use_slot_2": "Usar item 2 (Poção)",
 	&"lock_target": "Travar alvo",
 	&"switch_target": "Trocar alvo",
-	&"menu": "Menu / Controles",
+	&"menu": "Inventário",
 	&"move_forward": "Mover frente",
 	&"move_back": "Mover trás",
 	&"move_left": "Mover esquerda",

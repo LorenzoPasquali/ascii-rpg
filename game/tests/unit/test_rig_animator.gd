@@ -222,7 +222,7 @@ func test_flask_reaches_the_mouth():
 func _arm_left_with(path: String) -> void:
 	var stamina := Stamina.new(100.0, 30.0, 0.8)
 	var fighter := Fighter.new(stamina, Health.new(100.0))
-	fighter.set_weapon(Fighter.Hand.RIGHT, load("res://combat/weapons/sword.tres"))
+	fighter.set_weapon(Fighter.Hand.RIGHT, load("res://combat/weapons/rusty_sword.tres"))
 	var weapon: WeaponData = load(path)
 	fighter.set_weapon(Fighter.Hand.LEFT, weapon)
 	animator.fighter = fighter

@@ -56,6 +56,7 @@ dexterity_scale = 0.03
 script = ExtResource("weapon")
 light = Array[ExtResource("attack")]([SubResource("l1"), SubResource("l2")])
 heavy = SubResource("h")
+left_handed = true
 trail_axis = Vector3(0, -1, 0)
 trail_from_m = 0.02
 trail_to_m = 0.3

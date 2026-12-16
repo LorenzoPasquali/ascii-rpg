@@ -141,8 +141,9 @@ func _input(event: InputEvent) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if is_open():
 		return
-	var wants_open := event.is_action_pressed(&"menu")
-	if not wants_open and event is InputEventKey:
+	# A tecla de menu abre o inventário, e de lá se chega aqui.
+	var wants_open := false
+	if event is InputEventKey:
 		var key := event as InputEventKey
 		var code := key.physical_keycode if key.physical_keycode != KEY_NONE else key.keycode
 		wants_open = key.pressed and not key.echo and code == KEY_F2

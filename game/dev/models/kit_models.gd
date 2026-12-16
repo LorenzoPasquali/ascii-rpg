@@ -8,6 +8,9 @@ const WOOD := Color("#b8a78f")
 const WOOD_DARK := Color("#7d7062")
 const PLASTER := Color("#c6c6bf")
 const IRON := Color("#7d8794")
+const CHEST_WOOD := Color("#c9a77c")
+const CHEST_SIDE := Color("#a1835f")
+const CHEST_IRON := Color("#dbe4f0")
 
 
 func build() -> void:
@@ -29,6 +32,7 @@ func build() -> void:
 	_cart()
 	_barrel()
 	_crates()
+	_chest()
 	_brazier()
 	_cloister()
 	_altar()
@@ -284,6 +288,47 @@ func _crates() -> void:
 	_crate(_at(0.55, 0.3, 0.15, Vector3(0, -0.4, 0)), 0.58)
 	_crate(_at(-0.25, 1.06, 0.02, Vector3(0, 0.6, 0)), 0.52)
 	_end_blocks("crates")
+
+
+## Um bloco que guarda a cor pedida, só com o grão da peça: sem musgo e sem o
+## escuro do chão, o baú se destaca do resto da casa.
+func _chest_block(place: Transform3D, size: Vector3, color: Color) -> void:
+	var first := _colors.size()
+	_block(place, size, color)
+	for i in range(first, _colors.size()):
+		_colors[i] = _tint(color, clampf(_colors[i].get_luminance() / color.get_luminance() * 1.7, 0.6, 1.1))
+
+
+## Baú de tábuas com cintas de ferro. A tampa é outra malha, com a origem na
+## dobradiça, atrás, para girar na cena.
+func _chest() -> void:
+	_begin_blocks(787)
+	for y: float in [0.13, 0.32]:
+		for side: float in [-1.0, 1.0]:
+			_chest_block(_at(0, y, side * 0.29), Vector3(1.0, 0.18, 0.06), CHEST_WOOD)
+			_chest_block(_at(side * 0.49, y, 0), Vector3(0.06, 0.18, 0.56), CHEST_SIDE)
+	_chest_block(_at(0, 0.05, 0), Vector3(0.98, 0.06, 0.56), CHEST_SIDE)
+	for x: float in [-0.36, 0.36]:
+		for side: float in [-1.0, 1.0]:
+			_chest_block(_at(x, 0.22, side * 0.325), Vector3(0.09, 0.44, 0.03), CHEST_IRON)
+	for x: float in [-0.5, 0.5]:
+		for side: float in [-1.0, 1.0]:
+			_chest_block(_at(x, 0.22, side * 0.3), Vector3(0.08, 0.46, 0.08), CHEST_IRON)
+	_chest_block(_at(0, 0.36, 0.34), Vector3(0.15, 0.15, 0.04), CHEST_IRON)
+	_end_blocks("chest")
+	_begin_blocks(797)
+	# Meio cilindro de tábuas, de trás para a frente.
+	for i in 6:
+		var a := PI * (i + 0.5) / 6.0
+		var out := Vector3(0, sin(a) * 0.23, 0.31 - cos(a) * 0.31)
+		var lean := Basis(Vector3.RIGHT, a - PI * 0.5)
+		_chest_block(Transform3D(lean, out), Vector3(1.02, 0.05, 0.17), CHEST_WOOD)
+		for x: float in [-0.36, 0.36]:
+			_chest_block(Transform3D(lean, out + lean.y * 0.025), Vector3(0.09, 0.04, 0.18), CHEST_IRON)
+	for x: float in [-0.49, 0.49]:
+		_chest_block(_at(x, 0.08, 0.31), Vector3(0.05, 0.16, 0.54), CHEST_SIDE)
+	_chest_block(_at(0, 0.0, 0.64), Vector3(0.11, 0.14, 0.04), CHEST_IRON)
+	_end_blocks("chest_lid")
 
 
 ## Pedestal de ferro com um prato: a chama entra por cima, na cena.

@@ -148,7 +148,7 @@ func test_stop_clears_everything():
 
 func _armed() -> Fighter:
 	var fighter := Fighter.new(stamina, Health.new(100.0))
-	fighter.set_weapon(Fighter.Hand.RIGHT, load("res://combat/weapons/sword.tres"))
+	fighter.set_weapon(Fighter.Hand.RIGHT, load("res://combat/weapons/rusty_sword.tres"))
 	motor.fighter = fighter
 	return fighter
 

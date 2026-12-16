@@ -1,7 +1,7 @@
 class_name GameArea
 extends Node3D
 ## Raiz de toda área do jogo. Acha sozinha as peças que estão dentro dela
-## (entradas, saídas, descansos, inimigos, portões, altares) e as apresenta ao
+## (entradas, saídas, descansos, inimigos, portões, altares, baús) e as apresenta ao
 ## `World`. Para montar uma área basta arrastar peças: nada se liga à mão.
 
 signal enemy_spawned(enemy: Enemy)
@@ -26,7 +26,7 @@ var groups: Array[EnemyGroup] = []
 ## desde o último descanso.
 func begin(progress: Progress, fallen: Array[StringName] = []) -> void:
 	for node in pieces():
-		if node is Gate or node is Altar or node is DemonPiece:
+		if node is Gate or node is Altar or node is DemonPiece or node is Chest:
 			node.begin(progress)
 	_gather_enemies()
 	for group in groups:
@@ -44,7 +44,7 @@ func reset_enemies() -> void:
 func pieces() -> Array[Node]:
 	return find_children("*", "Node3D", true, false).filter(func(node: Node) -> bool:
 		return node is Entrance or node is AreaExit or node is RestPoint or node is EnemySpot \
-				or node is Gate or node is Altar or node is DemonPiece)
+				or node is Gate or node is Altar or node is DemonPiece or node is Chest)
 
 
 ## A entrada ou o descanso com este nome; sem ele, a primeira entrada.
@@ -77,7 +77,7 @@ func problems(known_areas: Array = []) -> PackedStringArray:
 		var id_of: Variant = node.get(&"id")
 		if node is Entrance:
 			entrances += 1
-		if node is Entrance or node is RestPoint or node is Gate:
+		if node is Entrance or node is RestPoint or node is Gate or node is Chest:
 			if id_of == &"":
 				found.append("%s está sem id." % node.name)
 			elif owner_of.has(id_of):
@@ -90,6 +90,11 @@ func problems(known_areas: Array = []) -> PackedStringArray:
 				found.append("%s leva a uma área que não existe (%s)." % [node.name, node.target_area])
 		if (node is Altar or node is DemonPiece) and node.demon == &"":
 			found.append("%s não diz de qual demônio é." % node.name)
+		if node is Chest:
+			if node.gear != &"" and GearCatalog.find(node.gear) == null:
+				found.append("%s guarda algo que não existe (%s)." % [node.name, node.gear])
+			elif node.prize() == "":
+				found.append("%s está vazio." % node.name)
 	if entrances == 0:
 		found.append("Esta área não tem nenhuma entrada.")
 	return found

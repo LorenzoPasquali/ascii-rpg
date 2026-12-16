@@ -85,6 +85,7 @@ deixe-a dentro do grupo que combina com ela (só organização).
 | `entrance` | **Id**: o nome do lugar onde se chega |
 | `area_exit` | **Target Area**: a área de destino. **Target Entrance**: a entrada de lá |
 | `gate` | **Id** e **Opens**: por dentro (quem está do lado da seta azul), com um pedaço, ou nunca |
+| `chest` | **Id**: um nome que nenhum outro tenha. **Money**: quanto de moeda. **Gear**: `sword` ou `shield` (pode ficar vazio). A frente é a seta azul. Ponha um `paving` embaixo, para o capim não o esconder |
 | `altar`, `demon_piece` | **Demon**: de qual demônio é |
 
 O ponto de descanso fica em `world/interact/rest_point.tscn` e precisa de um

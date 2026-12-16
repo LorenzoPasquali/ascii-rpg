@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="GearData" format=3]
+
+[ext_resource type="Script" path="res://items/gear_data.gd" id="gear"]
+[ext_resource type="Resource" path="res://combat/weapons/claw.tres" id="weapon"]
+
+[resource]
+script = ExtResource("gear")
+id = &"claw"
+title = "garra"
+text = "O próprio braço. Curta e rápida."
+glyph = "ψ"
+weapon = ExtResource("weapon")
+left_only = true

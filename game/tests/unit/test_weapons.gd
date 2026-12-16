@@ -24,8 +24,31 @@ func test_every_weapon_file_is_complete():
 	assert_eq(count, 4)
 
 
-func test_the_sword_matches_the_plan():
-	var sword: WeaponData = load(DIR + "sword.tres")
+func test_the_first_sword_matches_the_plan():
+	var sword: WeaponData = load(DIR + "rusty_sword.tres")
 	assert_eq([sword.light[0].damage, sword.light[1].damage, sword.heavy.damage], [20.0, 22.0, 45.0])
 	assert_almost_eq(sword.light[0].reach_m, 2.0, 0.001)
 	assert_almost_eq(sword.heavy.reach_m, 2.2, 0.001)
+
+
+func test_the_found_sword_is_better_than_the_rusty_one():
+	var rusty: WeaponData = load(DIR + "rusty_sword.tres")
+	var sword: WeaponData = load(DIR + "sword.tres")
+	for i in 2:
+		assert_gt(sword.light[i].damage, rusty.light[i].damage)
+		assert_gt(sword.light[i].reach_m, rusty.light[i].reach_m)
+	assert_gt(sword.heavy.damage_full, rusty.heavy.damage_full)
+	assert_gt(sword.trail_to_m, rusty.trail_to_m)
+
+
+func test_the_other_hand_mirrors_the_blade_side():
+	var sword: WeaponData = load(DIR + "sword.tres")
+	assert_eq(sword.for_hand(Fighter.Hand.RIGHT), sword)
+	var left := sword.for_hand(Fighter.Hand.LEFT)
+	assert_eq(left, sword.for_hand(Fighter.Hand.LEFT))
+	assert_eq(left.light.size(), 2)
+	for i in 2:
+		assert_ne(left.light[i].from_right, sword.light[i].from_right)
+		assert_eq(left.light[i].damage, sword.light[i].damage)
+	var claw: WeaponData = load(DIR + "claw.tres")
+	assert_eq(claw.for_hand(Fighter.Hand.LEFT), claw)

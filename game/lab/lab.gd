@@ -3,7 +3,8 @@ extends World
 ## desligar efeitos. Guarda o progresso dele em outro arquivo.
 
 const CELL_LIMITS := Vector2(4, 24)
-const LEFT_NAMES: Array[String] = ["garra", "escudo", "espada"]
+## A tecla K passa por estes, na mão esquerda.
+const LEFT_TURNS: Array[StringName] = [&"claw", &"shield", &"rusty_sword"]
 ## A tecla N passa por estas turmas, nesta ordem.
 const ENEMY_TURNS: Array[Array] = [[], ["lost_1"], ["lost_2"], ["lost_3"], ["lost_1", "lost_2", "lost_3"]]
 const ENEMY_NAMES: Array[String] = ["nenhum", "arrastado", "ligeiro", "pesado", "os três"]
@@ -51,7 +52,8 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed("lab_left_hand"):
 		# Sem a segunda mão não há o que trocar: a primeira vez só a liga.
 		if player.abilities.second_hand:
-			player.cycle_left_weapon()
+			var next := LEFT_TURNS.find(player.progress.in_left) + 1
+			player.wear(Fighter.Hand.LEFT, LEFT_TURNS[next % LEFT_TURNS.size()])
 		player.abilities.second_hand = true
 	elif event.is_action_pressed("lab_enemies"):
 		_set_enemies((_enemy_turn + 1) % ENEMY_TURNS.size())
@@ -107,6 +109,14 @@ func _give_back() -> void:
 	pass
 
 
+## Aqui ele já tem tudo, para testar.
+func _begin(progress: Progress) -> void:
+	for id in GearCatalog.IDS:
+		if progress.gain(id) and id == &"sword":
+			progress.equip(Fighter.Hand.RIGHT, id)
+	super(progress)
+
+
 func _new_game() -> Progress:
 	var progress := Progress.new()
 	# No jogo o pulo é recuperado depois; aqui já vem ligado para testar.
@@ -148,11 +158,11 @@ func _update_legend() -> void:
 		"[G] grama: nível %d" % _grass_level,
 		"[R] chuva: %s   [L] masmorra: %s" % [_on_off(_rain_on), _on_off(_dungeon_on)],
 		"[H] segunda mão: %s   [J] pulo: %s" % [_on_off(player.abilities.second_hand), _on_off(player.abilities.jump)],
-		"[K] mão esquerda: %s" % (LEFT_NAMES[player.left_choice] if player.abilities.second_hand else "nada"),
+		"[K] mão esquerda: %s" % (GearCatalog.find(player.progress.in_left).title if player.abilities.second_hand else "nada"),
 		"[N] inimigos: %s" % ENEMY_NAMES[_enemy_turn],
 		"[clique] golpe de cada mão   [Q] travar   [Tab] trocar alvo",
 		"[C] frasco   [V] poção   [E] usar   [M] +%d   [P] apagar progresso" % TEST_MONEY,
 		"[ [ ] ou - = ] célula: %dx%d  personagem: %dx%d" % [_scenery_px.x, _scenery_px.y, _character_px.x, _character_px.y],
-		"[roda do mouse] zoom: %.2f   [Start / Esc / F2] controles" % camera.zoom,
+		"[roda do mouse] zoom: %.2f   [Esc] inventário   [F2] controles" % camera.zoom,
 		"[F4] voltar ao jogo",
 	])

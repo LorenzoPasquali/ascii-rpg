@@ -8,6 +8,8 @@ signal hit_landed(target: Hurtbox, hit: Hit)
 ## Pancada dada ou levada, de 0 a 1: a câmera treme com isto.
 signal impact(strength: float)
 signal died
+## O que está nas mãos mudou.
+signal gear_changed
 
 const GAME_ACTIONS: Array[StringName] = [
 	&"move_forward", &"move_back", &"move_left", &"move_right",
@@ -42,9 +44,6 @@ const SPRINT_STOP_GRACE_S := 0.22
 @export var hurtbox: Hurtbox
 @export var sparks: HitSparks
 @export var trail: BladeTrail
-@export var right_weapon: WeaponData
-## O que a mão esquerda pode segurar; a primeira é a garra.
-@export var left_options: Array[WeaponData] = []
 ## O que está nos espaços C e V.
 @export var belt_items: Array[ItemData] = []
 
@@ -54,7 +53,6 @@ var facing := Vector3.BACK
 var health: Health
 var fighter: Fighter
 var lock := LockOn.new()
-var left_choice := 0
 var progress := Progress.new()
 var belt: Belt
 var interactor := Interactor.new()
@@ -79,6 +77,8 @@ var _kept := false
 var _wanted_slot := -1
 var _wanted_wait := 0.0
 var _holds_flask := false
+## As mãos já receberam alguma coisa.
+var _dressed := false
 ## Evita trocar de alvo travado em vários quadros seguidos num único toque do analógico direito.
 var _stick_switch := 0
 ## Corrida ligada por clique no L3: mantém correndo até parar de andar.
@@ -103,11 +103,10 @@ func _ready() -> void:
 	motor.fighter = fighter
 	animator.fighter = fighter
 	hurtbox.struck.connect(_on_struck)
-	_equip(Fighter.Hand.RIGHT, right_weapon)
 	if abilities.second_hand:
 		_on_ability_changed(&"second_hand")
 	else:
-		_equip_left()
+		_dress()
 	motor.landed.connect(_raise_dust)
 	motor.dodged.connect(_raise_dust)
 	water_steps.stepped.connect(stepped_in_water.emit)
@@ -188,6 +187,7 @@ func load_progress(saved: Progress) -> void:
 	belt = Belt.new(progress, belt_items)
 	abilities.second_hand = saved.second_hand
 	abilities.jump = saved.jump
+	_dress()
 	# Antes da vida guardada: senão ela seria cortada no máximo antigo.
 	apply_attributes()
 	stamina.end_boost()
@@ -254,10 +254,22 @@ func noise_m() -> float:
 	return 2.5 if Vector2(velocity.x, velocity.z).length() > 0.5 else 0.0
 
 
-## Passa para a próxima opção da mão esquerda.
-func cycle_left_weapon() -> void:
-	left_choice = (left_choice + 1) % left_options.size()
-	_equip_left()
+## Troca o que está na mão. Falso no meio de um golpe, de um gole ou do
+## descanso, ou se ele não tem isso: nada muda.
+func wear(which: Fighter.Hand, id: StringName) -> bool:
+	if not fighter.is_free() or _holds_flask or (which == Fighter.Hand.LEFT and not abilities.second_hand):
+		return false
+	if not progress.equip(which, id):
+		return false
+	_dress()
+	return true
+
+
+## O equipamento nesta mão; `null` se não há mão, ou nada nela.
+func worn(which: Fighter.Hand) -> GearData:
+	if which == Fighter.Hand.RIGHT:
+		return GearCatalog.find(progress.in_right)
+	return GearCatalog.find(progress.in_left) if abilities.second_hand else null
 
 
 func _read_input(delta: float) -> void:
@@ -468,12 +480,18 @@ func _sweep() -> void:
 
 
 func _equip(which: Fighter.Hand, weapon: WeaponData) -> void:
+	if fighter.weapon(which) == weapon and _dressed:
+		return
 	fighter.set_weapon(which, weapon)
 	rig.set_part(&"hand_left" if which == Fighter.Hand.LEFT else &"hand_right", weapon.part if weapon != null else null)
 
 
-func _equip_left() -> void:
-	_equip(Fighter.Hand.LEFT, left_options[left_choice] if abilities.second_hand and not left_options.is_empty() else null)
+## As mãos passam a segurar o que o progresso diz.
+func _dress() -> void:
+	_equip(Fighter.Hand.RIGHT, GearCatalog.find(progress.in_right).weapon.for_hand(Fighter.Hand.RIGHT))
+	_equip(Fighter.Hand.LEFT, GearCatalog.find(progress.in_left).weapon.for_hand(Fighter.Hand.LEFT) if abilities.second_hand else null)
+	_dressed = true
+	gear_changed.emit()
 
 
 func _on_swung() -> void:
@@ -532,4 +550,4 @@ func _raise_dust() -> void:
 func _on_ability_changed(ability: StringName) -> void:
 	if ability == &"second_hand":
 		rig.set_part(&"arm_left", ARM_DEMON if abilities.second_hand else ARM_STUMP)
-		_equip_left()
+		_dress()

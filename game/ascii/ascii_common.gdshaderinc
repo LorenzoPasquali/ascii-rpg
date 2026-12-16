@@ -12,16 +12,21 @@ vec2 ascii_cell_center(vec2 frag, vec2 cell) {
 	return (floor(frag / cell) + 0.5) * cell;
 }
 
-// Quanto o pixel `frag` está dentro do traço do glifo `index` (0 a 1).
-// `frag` cresce para baixo, como a tela.
-float ascii_glyph(vec2 frag, vec2 cell, float index) {
-	float lod = max(log2(ASCII_ATLAS_CELL_PX.y / cell.y), 0.0);
-	vec2 uv = fract(frag / cell);
+// Quanto um pixel está dentro do traço do glifo `index` (0 a 1), dado o quanto
+// ele dista do centro da letra, em pixels da tela (para baixo = positivo).
+float ascii_glyph_at(vec2 from_center, vec2 size_px, float index) {
+	float lod = max(log2(ASCII_ATLAS_CELL_PX.y / size_px.y), 0.0);
+	vec2 uv = from_center / size_px + 0.5;
 	// Não deixa a filtragem pegar o glifo vizinho no atlas.
 	vec2 margin = 0.5 * exp2(lod) / ASCII_ATLAS_CELL_PX;
 	uv = clamp(uv, margin, 1.0 - margin);
 	uv.x = (clamp(index, 0.0, ascii_glyph_count - 1.0) + uv.x) / ascii_glyph_count;
 	return textureLod(ascii_glyph_atlas, uv, lod).a;
+}
+
+// O mesmo, numa grade presa à tela: `frag` é o pixel.
+float ascii_glyph(vec2 frag, vec2 cell, float index) {
+	return ascii_glyph_at((fract(frag / cell) - 0.5) * cell, cell, index);
 }
 
 // Brilho percebido (0 a 1) de uma cor linear.

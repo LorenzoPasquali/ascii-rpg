@@ -11,7 +11,7 @@ func test_rt_tap_triggers_heavy_attack_and_hold_charges_to_full():
 	var health := Health.new(100.0)
 	var fighter := Fighter.new(stamina, health)
 	var input := PlayerInput.new()
-	fighter.set_weapon(Fighter.Hand.RIGHT, load("res://combat/weapons/sword.tres"))
+	fighter.set_weapon(Fighter.Hand.RIGHT, load("res://combat/weapons/rusty_sword.tres"))
 	var swings: Array[float] = []
 	fighter.swung.connect(func() -> void: swings.append(fighter.damage()))
 
@@ -43,7 +43,7 @@ func test_rb_held_slightly_long_stays_light_and_lb_still_blocks_with_shield():
 	var health := Health.new(100.0)
 	var fighter := Fighter.new(stamina, health)
 	var input := PlayerInput.new()
-	fighter.set_weapon(Fighter.Hand.RIGHT, load("res://combat/weapons/sword.tres"))
+	fighter.set_weapon(Fighter.Hand.RIGHT, load("res://combat/weapons/rusty_sword.tres"))
 	fighter.set_weapon(Fighter.Hand.LEFT, load("res://combat/weapons/shield.tres"))
 	var swings: Array[float] = []
 	fighter.swung.connect(func() -> void: swings.append(fighter.damage()))
