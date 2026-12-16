@@ -19,7 +19,7 @@ esquiva; **Espaço** pula; o personagem olha para o **cursor do mouse**.
 **H** liga e desliga a segunda mão; **J**, o pulo; **K** troca o que está
 na mão esquerda (garra, escudo, espada).
 
-### Fase 7: HUB e caminho principal (esperando o teste)
+### Fase 7: HUB e caminho principal (aprovada; ajustes finos quando quiser)
 
 Começa no prólogo, com uma mão só. **F8** duas vezes apaga tudo e recomeça.
 
