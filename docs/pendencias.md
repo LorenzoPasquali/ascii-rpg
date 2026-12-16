@@ -210,7 +210,7 @@ Nenhuma atrapalha o teste; ficam para quando a pessoa quiser.
 - **Do outro lado da ponte partida** há um baú com 400 de moeda: o prêmio de
   quem volta com o pulo. A Região 2 ainda não existe.
 
-## Fase 9: equipamento (esperando teste)
+## Fase 9: equipamento (aprovada)
 
 - **Roupa inicial**: o boneco de sempre (já com placas claras) virou a roupa
   inicial, com nomes que combinam com ele: capuz, peitoral gasto,
