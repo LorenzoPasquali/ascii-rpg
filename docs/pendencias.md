@@ -201,7 +201,7 @@ Nenhuma atrapalha o teste; ficam para quando a pessoa quiser.
 - Enquanto volta ao posto, o inimigo não perde vida, mas as faíscas do golpe
   ainda aparecem.
 
-## Fase 8: chefes (esperando teste)
+## Fase 8: chefes (aprovada; perguntas abertas)
 
 - **Nomes**: na barra estão `DEMÔNIO` e `DRAGÃO`, provisórios. Quais nomes?
 - **Dificuldade**: numa simulação, quem esquiva de 7 em cada 10 golpes vence
