@@ -14,7 +14,7 @@ const BODY_W := 32
 const GRID_W := 44
 const INFO_W := 36
 ## Linhas de dentro das colunas.
-const ROWS := 14
+const ROWS := 15
 const CELL := 4
 const PER_ROW := GRID_W / CELL
 const BRIGHT := "#e8f0ff"
@@ -34,7 +34,7 @@ const PLACES := [
 	{key = &"right_0", label = "direita"}, {key = &"right_1", label = "  reserva"},
 	{key = &"left_0", label = "esquerda"}, {key = &"left_1", label = "  reserva"},
 	{key = &"belt_0", label = "C"}, {key = &"belt_1", label = "V"},
-	{key = &"power", label = "poder"},
+	{key = &"power", label = "poder"}, {key = &"spell", label = "magia"},
 	{key = &"controls", label = "controles"},
 ]
 
@@ -312,6 +312,8 @@ func _cells() -> Array[StringName]:
 			made.append_array(_owned().filter(func(id: StringName) -> bool: return GearCatalog.fits_body(id, key)))
 		elif key == &"power":
 			made.append_array(PowerCatalog.unlocked(_player.progress.altars))
+		elif key == &"spell":
+			made.append_array(PowerCatalog.spells(_player.progress.altars))
 		elif key.begins_with("belt"):
 			made.append_array(_items())
 		else:
@@ -362,6 +364,8 @@ func _current_id(place: int) -> StringName:
 		return &""
 	if key == &"power":
 		return progress.chosen_power()
+	if key == &"spell":
+		return progress.chosen_spell()
 	var hand := Fighter.Hand.RIGHT if key.begins_with("right") else Fighter.Hand.LEFT
 	if hand == Fighter.Hand.LEFT and not _player.abilities.second_hand:
 		return &""
@@ -395,6 +399,8 @@ func _put(place: int, id: StringName) -> bool:
 	var key: StringName = PLACES[place].key
 	if key == &"power":
 		return _player.progress.choose_power(id)
+	if key == &"spell":
+		return _player.progress.choose_spell(id)
 	if key in Equipment.BODY:
 		return _player.put_on(key, id)
 	if key.begins_with("belt"):
@@ -445,7 +451,7 @@ func _body_column() -> Array[String]:
 		var shown := ""
 		if key != &"controls":
 			var id := _current_id(i)
-			if key == &"power":
+			if key in [&"power", &"spell"]:
 				var power := PowerCatalog.find(id)
 				shown = power.title if power != null else "—"
 			elif key.begins_with("belt"):
@@ -526,7 +532,7 @@ func _info_column() -> Array[String]:
 
 
 func _power_column(power: PowerData) -> Array[String]:
-	var made: Array[String] = [_pad(" " + power.title, INFO_W, BRIGHT), _pad(" poder · fôlego %d" % roundi(power.stamina_cost), INFO_W, DIM), " ".repeat(INFO_W)]
+	var made: Array[String] = [_pad(" " + power.title, INFO_W, BRIGHT), _pad(" %s · fôlego %d" % ["magia" if power.spell else "poder", roundi(power.stamina_cost)], INFO_W, DIM), " ".repeat(INFO_W)]
 	made.append(_pad(" dano     %d" % roundi(power.damage_for(_player.progress.attributes)), INFO_W, SOFT))
 	made.append(_pad(" aviso    %s s" % _num(power.windup_s), INFO_W, SOFT))
 	made.append(" ".repeat(INFO_W))

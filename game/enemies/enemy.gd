@@ -66,6 +66,7 @@ var _path_step := Vector3.ZERO
 @export var outline_mark: Node3D
 var _layer := 0
 var _posed := false
+var _tempo := 1.0
 
 
 func _ready() -> void:
@@ -89,6 +90,9 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
+	# No silêncio, o tempo dele corre mais devagar.
+	_tempo = HushZone.ENEMY_TEMPO if HushZone.holds(self, false) else 1.0
+	delta *= _tempo
 	if _freeze_s > 0.0:
 		_freeze_s -= delta
 		return
@@ -218,7 +222,9 @@ func _move(delta: float) -> void:
 	else:
 		flat = flat.move_toward(_way(delta) * brain.speed(), ACCEL * delta)
 	velocity = Vector3(flat.x, 0.0 if is_on_floor() else velocity.y - GRAVITY * delta, flat.z)
+	velocity *= _tempo
 	move_and_slide()
+	velocity /= _tempo
 	_watch_progress(delta)
 
 

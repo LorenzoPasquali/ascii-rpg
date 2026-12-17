@@ -58,6 +58,8 @@ var _from_pose := {}
 var _from_weight := 0.0
 var _last_attack: AttackData
 var _knock := Vector2.ZERO
+## Quanto estava caído ao começar a se levantar.
+var _fallen := 0.0
 
 
 func _ready() -> void:
@@ -100,6 +102,14 @@ func show_state(state: EnemyBrain.State, progress: float, attack: AttackData, sh
 	# Caído pelo agarrão: deita como na morte e se levanta, sem se desfazer.
 	if state == EnemyBrain.State.DOWN:
 		dead = FALL_PART * (1.0 - smoothstep(0.65, 1.0, progress))
+	elif state == EnemyBrain.State.COLLAPSED:
+		# No fim, os ossos tremem: vai voltar.
+		dead = FALL_PART * smoothstep(0.0, 0.12, progress)
+		torso.position.x += 0.02 * sin(_time * 50.0) * smoothstep(0.7, 1.0, progress)
+	elif state == EnemyBrain.State.RISING:
+		dead = _fallen * (1.0 - smoothstep(0.0, 1.0, progress))
+	if state != EnemyBrain.State.RISING:
+		_fallen = dead if state == EnemyBrain.State.COLLAPSED else 0.0
 	_pose_body(dead)
 	_pose_leg(leg_left, phase, hip_side_m, 0.0)
 	_pose_leg(leg_right, fposmod(phase + 0.5, 1.0), -hip_side_m, limp)

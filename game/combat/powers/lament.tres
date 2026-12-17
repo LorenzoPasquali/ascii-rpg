@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="PowerData" format=3]
+
+[ext_resource type="Script" path="res://combat/power_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"lament"
+title = "lamento"
+text = "Voa devagar e persegue\nquem está na mira."
+glyph = "~"
+part = &"boss_catacombs"
+spell = true
+scales_with = &"voice"
+stamina_cost = 35.0
+windup_s = 0.5
+active_s = 0.15
+recover_s = 0.55
+damage = 45.0
+reach_m = 14.0
+arc_deg = 360.0
+pose = &"sing_lament"

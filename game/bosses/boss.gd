@@ -41,6 +41,8 @@ var _player: Player
 var _swing := SwingArea.new()
 var _home := Transform3D.IDENTITY
 var _freeze_s := 0.0
+## Menos que 1 dentro do silêncio do jogador.
+var _tempo := 1.0
 var _path_wait := 0.0
 var _path_step := Vector3.ZERO
 var _shape_homes: Array[Vector3] = []
@@ -64,6 +66,8 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
+	_tempo = HushZone.BOSS_TEMPO if HushZone.holds(self, false) else 1.0
+	delta *= _tempo
 	if _freeze_s > 0.0:
 		_freeze_s -= delta
 		return
@@ -144,7 +148,9 @@ func _move(delta: float) -> void:
 	if out.length() > roam_m and flat.dot(out) > 0.0:
 		flat -= out.normalized() * flat.dot(out.normalized())
 	velocity = Vector3(flat.x, 0.0 if is_on_floor() else velocity.y - GRAVITY * delta, flat.z)
+	velocity *= _tempo
 	move_and_slide()
+	velocity /= _tempo
 
 
 func _way(delta: float) -> Vector3:

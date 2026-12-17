@@ -6,7 +6,7 @@ extends Control
 signal leveled(cost: int)
 signal closed
 
-const NAMES := {&"vigor": "Vigor", &"endurance": "Fôlego", &"strength": "Força", &"dexterity": "Destreza"}
+const NAMES := {&"vigor": "Vigor", &"endurance": "Fôlego", &"strength": "Força", &"dexterity": "Destreza", &"voice": "Voz"}
 ## Letras entre as duas bordas.
 const INNER := 35
 const LABEL := 13
@@ -18,6 +18,8 @@ const DIM := "#5b6b7a"
 var _player: Player
 var _draft: LevelDraft
 var _row := 0
+## A Voz só aparece depois que volta: antes, seria ponto jogado fora.
+var _shown: Array[StringName] = []
 var _stick_v := 0
 var _stick_h := 0
 
@@ -45,6 +47,8 @@ func open(player: Player) -> void:
 	if is_open():
 		return
 	_player = player
+	_shown = LevelRules.ATTRIBUTES.filter(func(id: StringName) -> bool:
+		return id != &"voice" or not PowerCatalog.spells(player.progress.altars).is_empty())
 	_draft = LevelDraft.new(player.progress)
 	_draft.changed.connect(_write)
 	player.progress.changed.connect(_write)
@@ -90,11 +94,11 @@ func _unhandled_input(event: InputEvent) -> void:
 					_mark_handled()
 					return
 				JOY_BUTTON_DPAD_LEFT:
-					_draft.remove(LevelRules.ATTRIBUTES[_row])
+					_draft.remove(_shown[_row])
 					_mark_handled()
 					return
 				JOY_BUTTON_DPAD_RIGHT:
-					_draft.add(LevelRules.ATTRIBUTES[_row])
+					_draft.add(_shown[_row])
 					_mark_handled()
 					return
 				JOY_BUTTON_A:
@@ -110,9 +114,9 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed("move_back"):
 		_choose(_row + 1)
 	elif event.is_action_pressed("move_right"):
-		_draft.add(LevelRules.ATTRIBUTES[_row])
+		_draft.add(_shown[_row])
 	elif event.is_action_pressed("move_left"):
-		_draft.remove(LevelRules.ATTRIBUTES[_row])
+		_draft.remove(_shown[_row])
 	elif event.is_action_pressed("interact"):
 		_confirm()
 	elif event.is_action_pressed("menu"):
@@ -136,10 +140,10 @@ func _handle_stick(jm: InputEventJoypadMotion) -> bool:
 	if jm.axis == JOY_AXIS_LEFT_X:
 		if jm.axis_value <= -0.6 and _stick_h != -1:
 			_stick_h = -1
-			_draft.remove(LevelRules.ATTRIBUTES[_row])
+			_draft.remove(_shown[_row])
 		elif jm.axis_value >= 0.6 and _stick_h != 1:
 			_stick_h = 1
-			_draft.add(LevelRules.ATTRIBUTES[_row])
+			_draft.add(_shown[_row])
 		elif absf(jm.axis_value) < 0.3:
 			_stick_h = 0
 		return true
@@ -152,7 +156,7 @@ func _mark_handled() -> void:
 
 
 func _choose(row: int) -> void:
-	_row = posmod(row, LevelRules.ATTRIBUTES.size())
+	_row = posmod(row, _shown.size())
 	_write()
 
 
@@ -171,10 +175,10 @@ func _on_meta_clicked(meta: Variant) -> void:
 		return
 	var parts := str(meta).split(":")
 	if parts.size() == 2:
-		_choose(LevelRules.ATTRIBUTES.find(StringName(parts[1])))
+		_choose(_shown.find(StringName(parts[1])))
 	match parts[0]:
-		"add": _draft.add(LevelRules.ATTRIBUTES[_row])
-		"remove": _draft.remove(LevelRules.ATTRIBUTES[_row])
+		"add": _draft.add(_shown[_row])
+		"remove": _draft.remove(_shown[_row])
 		"confirm": _confirm()
 		"close": close()
 
@@ -183,7 +187,7 @@ func _write() -> void:
 	var now := _player.progress.attributes
 	var then := _draft.result()
 	var lines: Array[String] = [_header(now), _side("")]
-	for i in LevelRules.ATTRIBUTES.size():
+	for i in _shown.size():
 		lines.append(_attribute_line(i, now))
 	lines.append(_side(""))
 	lines.append(_stat("vida", LevelRules.life(now[&"vigor"]), LevelRules.life(then[&"vigor"])))
@@ -213,7 +217,7 @@ func _header(now: Dictionary) -> String:
 
 
 func _attribute_line(i: int, now: Dictionary) -> String:
-	var id := LevelRules.ATTRIBUTES[i]
+	var id := _shown[i]
 	var chosen := i == _row
 	var plain := ("▸ " if chosen else "  ") + (NAMES[id] as String).rpad(LABEL)
 	var value := _change(now[id], _draft.value(id)).rpad(INNER - 2 - LABEL - 7)

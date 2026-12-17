@@ -1,7 +1,7 @@
 extends GutTest
 # As áreas de verdade: montadas sem erro e possíveis de atravessar a pé.
 
-const NAMES: Array[StringName] = [&"prologue", &"hub", &"main_1", &"main_1_boss", &"swamp", &"ruins"]
+const NAMES: Array[StringName] = [&"prologue", &"hub", &"main_1", &"main_1_boss", &"swamp", &"ruins", &"catacombs"]
 const PATH := "user://test_save.json"
 
 func after_each():
@@ -388,6 +388,50 @@ func test_the_ruins_shortcut_joins_the_start():
 	var map := area.get_world_3d().navigation_map
 	var before := _length(NavigationServer3D.map_get_path(map, rest, start, true))
 	_gate(area, &"ruins_shortcut").open()
+	await wait_physics_frames(2)
+	AreaPaths.build(area)
+	await wait_seconds(0.4)
+	assert_lt(_length(NavigationServer3D.map_get_path(map, rest, start, true)), before - 10.0)
+
+
+func test_the_hub_gate_leads_to_the_catacombs():
+	var area := await _area(&"hub")
+	var start := area.place_named(&"from_prologue")
+	var beyond := _find(area, "ToCatacombs").global_position
+	assert_false(_reaches(area, start, beyond))
+	_gate(area, &"hub_catacombs").open()
+	await wait_physics_frames(2)
+	AreaPaths.build(area)
+	await wait_seconds(0.4)
+	assert_true(_reaches(area, start, beyond))
+
+
+func test_the_catacombs_can_be_crossed_to_the_boss():
+	var area := await _area(&"catacombs")
+	var start := area.place_named(&"start")
+	assert_true(area.dark)
+	assert_true(_reaches(area, start, _find(area, "ToHub").global_position))
+	assert_true(_reaches(area, start, area.rest_point(&"catacombs_rest").seat()))
+	assert_true(_reaches(area, start, area.arenas()[0].global_position))
+	assert_true(_reaches(area, start, _find(area, "SingerPiece").global_position))
+	var enemies := 0
+	for group in area.groups:
+		enemies += group.count()
+	assert_between(enemies, 9, 12)
+	for node in area.pieces():
+		if node is EnemySpot or node is GroundItem:
+			assert_true(_reaches(area, start, node.global_position), node.name)
+		elif node is Chest:
+			assert_true(_reaches(area, start, node.global_position + node.global_basis.z * 1.1), node.name)
+
+
+func test_the_catacombs_shortcut_joins_the_start():
+	var area := await _area(&"catacombs")
+	var rest := area.rest_point(&"catacombs_rest").seat()
+	var start := area.place_named(&"start")
+	var map := area.get_world_3d().navigation_map
+	var before := _length(NavigationServer3D.map_get_path(map, rest, start, true))
+	_gate(area, &"catacombs_shortcut").open()
 	await wait_physics_frames(2)
 	AreaPaths.build(area)
 	await wait_seconds(0.4)

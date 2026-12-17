@@ -13,8 +13,7 @@ var _lean_before := Vector2.ZERO
 
 
 func advance_boss(brain: BossBrain, velocity: Vector3, facing: Vector3, delta: float) -> void:
-	# O boneco está em escala: o passo é medido no tamanho dele.
-	super(brain, velocity / rig.scale.x, facing, delta)
+	super(brain, velocity, facing, delta)
 	var lean := Vector2(torso.rotation.x, torso.rotation.z)
 	var pushed := (lean - _lean_before) / maxf(delta, 0.0001) * PULL
 	_lean_before = lean

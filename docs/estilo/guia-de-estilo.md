@@ -206,6 +206,19 @@ detalhe miúdo. O manto e as pontas do cachecol têm ossos (`ClothChain`), e a s
 - Aviso dos ouvidos: `»` azul-pálido em volta do meio da tela, longe das
   barras, no máximo três.
 
+## As Catacumbas
+
+- Escuro total com vista de 8 m, como no Pântano, mas em corredores de pedra.
+  Os braseiros marcam encruzilhadas, o descanso e a porta da arena.
+- Ossos em marfim sujo (`#cfccbf`), nunca branco puro. Caveiras em painéis
+  nas paredes, em fileiras: de longe viram textura.
+- A voz é azul muito claro, feita de letras soltas: leque no grito (`AOo.`),
+  rastro no lamento (`S~-.`) e anel baixo no silêncio (`·.°-`). As mesmas
+  formas servem ao jogador e ao chefe.
+- Cantor: alto, pálido, rosto liso de olhos fechados e sem boca; gargantas
+  com dentes em ziguezague no peito; túnica cinza até o chão.
+- Modelos em `dev/models/bone_models.gd` (`-- ossos`).
+
 ## Ciclo souls
 
 | Efeito | Letras | Cor |

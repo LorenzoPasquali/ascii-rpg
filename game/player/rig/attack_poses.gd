@@ -68,6 +68,16 @@ const POWER_POSES := {
 	&"grab": [
 		{torso = Vector3(18, 34, 4), shoulder = Vector3(-40, 50, 20), elbow = -95.0, blade = Vector2.ZERO, crouch = 0.14, stance = 0.12},
 		{torso = Vector3(30, -20, -2), shoulder = Vector3(-92, -6, 6), elbow = -12.0, blade = Vector2.ZERO, crouch = 0.1, stance = 0.38}],
+	# Cantar: a mão vai à garganta e solta a voz.
+	&"sing_shout": [
+		{torso = Vector3(-14, 10, 0), shoulder = Vector3(-60, 40, 30), elbow = -128.0, blade = Vector2.ZERO, crouch = 0.04, stance = 0.06},
+		{torso = Vector3(24, -8, 0), shoulder = Vector3(-84, -20, 20), elbow = -14.0, blade = Vector2.ZERO, crouch = 0.12, stance = 0.24}],
+	&"sing_lament": [
+		{torso = Vector3(-8, 16, 4), shoulder = Vector3(-56, 46, 34), elbow = -130.0, blade = Vector2.ZERO, crouch = 0.02, stance = 0.04},
+		{torso = Vector3(12, -10, 0), shoulder = Vector3(-104, -8, 8), elbow = -20.0, blade = Vector2.ZERO, crouch = 0.06, stance = 0.14}],
+	&"sing_hush": [
+		{torso = Vector3(10, 0, 0), shoulder = Vector3(-50, 44, 30), elbow = -134.0, blade = Vector2.ZERO, crouch = 0.1, stance = 0.02},
+		{torso = Vector3(26, 0, 0), shoulder = Vector3(-38, -14, 34), elbow = -8.0, blade = Vector2.ZERO, crouch = 0.24, stance = 0.08}],
 	&"leap": [
 		{torso = Vector3(38, 0, 0), shoulder = Vector3(30, 20, -30), elbow = -60.0, blade = Vector2.ZERO, crouch = 0.32, stance = 0.0},
 		{torso = Vector3(46, 0, 0), shoulder = Vector3(-150, 10, 10), elbow = -20.0, blade = Vector2.ZERO, crouch = 0.42, stance = 0.25}],

@@ -15,8 +15,11 @@ extends Resource
 @export var active_s := 0.3
 @export var recover_s := 0.8
 @export var damage := 40.0
-## Quanto o dano cresce por ponto de Força acima de 10: 0.05 é 5%.
+## Magia: vem com a voz, sai por outro botão e cresce com ela.
+@export var spell := false
+## Quanto o dano cresce por ponto do atributo acima de 10: 0.05 é 5%.
 @export var strength_scale := 0.05
+@export var scales_with := &"strength"
 @export var reach_m := 2.5
 @export var arc_deg := 60.0
 ## Quanto ele anda (o salto).
@@ -30,4 +33,4 @@ extends Resource
 
 
 func damage_for(attributes: Dictionary) -> float:
-	return damage * (1.0 + strength_scale * LevelRules.effective(attributes.get(&"strength", LevelRules.START)))
+	return damage * (1.0 + strength_scale * LevelRules.effective(attributes.get(scales_with, LevelRules.START)))

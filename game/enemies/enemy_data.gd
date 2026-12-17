@@ -3,6 +3,8 @@ extends Resource
 ## Números de um tipo de inimigo.
 
 @export var life := 60.0
+## Golpe leve só o desmonta: volta uma vez, com metade da vida (o esqueleto).
+@export var revives := false
 ## Fica enterrado na lama até chegarem a `rise_m` metros (o afogado).
 @export var buried := false
 @export var rise_m := 3.0

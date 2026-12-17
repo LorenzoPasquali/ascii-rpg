@@ -31,6 +31,7 @@ var dodge_progress := 0.0
 var band := LoadRules.Band.MEDIUM
 ## Dentro da água rasa.
 var wading := false
+var hushed := false
 
 var _tuning: PlayerTuning
 var _abilities: PlayerAbilities
@@ -116,6 +117,8 @@ func _step_ground(input: PlayerInput, delta: float) -> void:
 	var pace := fighter.move_scale() if fighter != null else 1.0
 	if band == LoadRules.Band.OVER:
 		pace *= OVER_WALK
+	if hushed:
+		pace *= HushZone.PLAYER_PACE
 	if wading:
 		pace *= WADE
 	running = input.run and moving and not _exhausted and pace >= 1.0 and band != LoadRules.Band.OVER

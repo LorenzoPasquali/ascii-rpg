@@ -156,7 +156,7 @@ func _update_legend() -> void:
 	legend.text = "\n".join([
 		"[0] letras: %s" % _on_off(_ascii_on),
 		"[G] grama: nível %d" % _grass_level,
-		"[R] chuva: %s   [L] masmorra: %s" % [_on_off(_rain_on), _on_off(_dungeon_on)],
+		"[B] chuva: %s   [L] masmorra: %s" % [_on_off(_rain_on), _on_off(_dungeon_on)],
 		"[H] segunda mão: %s   [J] pulo: %s" % [_on_off(player.abilities.second_hand), _on_off(player.abilities.jump)],
 		"[K] mão esquerda: %s" % (GearCatalog.find(player.progress.in_left).title if player.abilities.second_hand else "nada"),
 		"[N] inimigos: %s" % ENEMY_NAMES[_enemy_turn],

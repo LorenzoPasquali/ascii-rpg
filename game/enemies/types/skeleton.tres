@@ -1,0 +1,47 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3]
+
+[ext_resource type="Script" path="res://enemies/enemy_data.gd" id="data"]
+[ext_resource type="Script" path="res://combat/attack_data.gd" id="attack"]
+
+[sub_resource type="Resource" id="a"]
+script = ExtResource("attack")
+pose = &"club_side"
+windup_s = 0.65
+active_s = 0.16
+recover_s = 0.7
+damage = 24.0
+stamina_cost = 0.0
+reach_m = 1.6
+arc_deg = 120.0
+step_m = 0.5
+freeze_s = 0.06
+from_right = true
+
+[sub_resource type="Resource" id="b"]
+script = ExtResource("attack")
+pose = &"club_lunge"
+windup_s = 0.8
+active_s = 0.28
+recover_s = 0.7
+damage = 30.0
+stamina_cost = 0.0
+reach_m = 1.4
+arc_deg = 70.0
+step_m = 2.0
+freeze_s = 0.06
+from_right = true
+
+[resource]
+script = ExtResource("data")
+life = 80.0
+revives = true
+drops = Array[StringName]([&"stamina_potion", &"strength_potion"])
+drop_chance = 0.12
+money = 70
+walk_mps = 1.2
+chase_mps = 3.2
+radius_m = 0.32
+height_m = 1.6
+turn_deg_per_s = 300.0
+attacks = Array[ExtResource("attack")]([SubResource("a"), SubResource("b")])
+attack_ranges_m = Array[float]([1.7, 3.1])

@@ -296,3 +296,13 @@ Todas dão para desfazer.
   descanso e encurta a volta à entrada (não leva direto ao HUB).
 - **O cavaleiro é o único chefe que se apara** (cortes e estocada): é um
   duelo de espada e devolve justo os ouvidos, que aumentam o aparo.
+- **Cantor mais fraco que no plano**: vida 1100 (era 1300) e golpes uns 10%
+  mais leves. Com os números do plano, a simulação dava 9% de vitória para
+  quem esquiva 7 de 10 golpes; agora dá 35% com a roupa inicial e 73% com a
+  malha. A simulação não conta a lentidão do silêncio.
+- **Magia no `R`** (LT e RT juntos no controle), e a chuva do laboratório
+  passou para o `B`.
+- **Voz escondida na tela de nível** até o altar das Catacumbas ser aceso:
+  antes disso seria ponto jogado fora.
+- **Nomes provisórios das Catacumbas**: "esqueleto", "foice de osso", "CANTOR
+  SEM BOCA", "grito", "lamento", "silêncio".

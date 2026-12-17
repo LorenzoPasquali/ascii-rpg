@@ -18,4 +18,5 @@ func advance_boss(brain: BossBrain, velocity: Vector3, facing: Vector3, delta: f
 	# Pesado demais para o golpe o empurrar: morto, cai para a frente.
 	# Aparado, a guarda abre para trás.
 	var shove := -facing if brain.state == BossBrain.State.STAGGER else facing
-	show_state(STATES[brain.state], brain.progress, brain.attack, shove, velocity, facing, delta)
+	# Boneco em escala: o passo é medido no tamanho dele.
+	show_state(STATES[brain.state], brain.progress, brain.attack, shove, velocity / rig.scale.x, facing, delta)

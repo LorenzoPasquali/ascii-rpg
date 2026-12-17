@@ -552,7 +552,16 @@ id = &"from_ruins"
 position = Vector3(-9, 0, 14.5)
 rotation_degrees = Vector3(0, 180, 0)
 id = &"hub_catacombs"
-opens = 2
+
+[node name="ToCatacombs" parent="Passages" instance=ExtResource("area_exit")]
+position = Vector3(-9, 0, 17.3)
+target_area = &"catacombs"
+target_entrance = &"start"
+
+[node name="EntranceCatacombs" parent="Passages" instance=ExtResource("entrance")]
+position = Vector3(-9, 0, 12)
+rotation_degrees = Vector3(0, 180, 0)
+id = &"from_catacombs"
 
 [node name="Gate5" parent="Passages" instance=ExtResource("gate")]
 position = Vector3(2, 0, 14.5)
@@ -603,8 +612,24 @@ position = Vector3(20.4, 0, -6)
 size_m = Vector3(1, 6, 5)
 
 [node name="Limit3" parent="Limits" instance=ExtResource("limit")]
-position = Vector3(0, 0, 14.9)
-size_m = Vector3(36, 6, 1)
+position = Vector3(-14.5, 0, 14.9)
+size_m = Vector3(7, 6, 1)
+
+[node name="Limit3b" parent="Limits" instance=ExtResource("limit")]
+position = Vector3(5.5, 0, 14.9)
+size_m = Vector3(25, 6, 1)
+
+[node name="LimitCatacombsA" parent="Limits" instance=ExtResource("limit")]
+position = Vector3(-11.1, 0, 16.7)
+size_m = Vector3(1, 6, 3.6)
+
+[node name="LimitCatacombsB" parent="Limits" instance=ExtResource("limit")]
+position = Vector3(-6.9, 0, 16.7)
+size_m = Vector3(1, 6, 3.6)
+
+[node name="LimitCatacombsC" parent="Limits" instance=ExtResource("limit")]
+position = Vector3(-9, 0, 19)
+size_m = Vector3(5, 6, 1)
 
 [node name="Limit4" parent="Limits" instance=ExtResource("limit")]
 position = Vector3(4, 0, -18.5)

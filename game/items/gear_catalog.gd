@@ -3,7 +3,7 @@ extends RefCounted
 ## Tudo o que pode ser equipado no jogo.
 
 const DIR := "res://items/gear/"
-const IDS: Array[StringName] = [&"rusty_sword", &"sword", &"shield", &"claw", &"spear", &"greatsword",
+const IDS: Array[StringName] = [&"rusty_sword", &"sword", &"shield", &"claw", &"spear", &"greatsword", &"scythe",
 	&"hood", &"jerkin", &"gloves", &"trousers",
 	&"mail_head", &"mail_chest", &"mail_hands", &"mail_legs",
 	&"plate_helm", &"plate_chest", &"plate_hands", &"plate_legs"]

@@ -55,6 +55,7 @@ const ACTION_NAMES := {
 	&"swap_left": "Trocar arma (esq.)",
 	&"lock_target": "Travar alvo",
 	&"switch_target": "Trocar alvo",
+	&"use_spell": "Magia (LT + RT)",
 	&"menu": "Inventário",
 	&"move_forward": "Mover frente",
 	&"move_back": "Mover trás",
@@ -83,6 +84,7 @@ const KEYBOARD_HINTS := {
 	&"swap_left": "2",
 	&"lock_target": "Q",
 	&"switch_target": "Tab",
+	&"use_spell": "R",
 	&"menu": "Esc",
 	&"move_forward": "W",
 	&"move_back": "S",
@@ -141,7 +143,7 @@ func binding_for(action: StringName) -> GamepadBinding:
 
 
 ## O poder sai dos dois ombros juntos: não se troca, nem aparece na lista.
-const COMBOS := {&"use_power": "LB + RB"}
+const COMBOS := {&"use_power": "LB + RB", &"use_spell": "LT + RT"}
 
 
 func label_for(action: StringName) -> String:

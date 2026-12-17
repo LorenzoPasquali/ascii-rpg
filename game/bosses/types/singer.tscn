@@ -1,0 +1,138 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://bosses/singer.gd" id="enemy"]
+[ext_resource type="Script" path="res://bosses/biped_boss_animator.gd" id="anim"]
+[ext_resource type="Script" path="res://combat/hurtbox.gd" id="hurt"]
+[ext_resource type="Resource" path="res://bosses/types/singer.tres" id="data"]
+[ext_resource type="Material" path="res://materials/painted.tres" id="painted"]
+[ext_resource type="PackedScene" path="res://world/fx/dissolve_letters.tscn" id="letters"]
+[ext_resource type="ArrayMesh" path="res://world/catacombs/meshes/singer_torso.res" id="torso"]
+[ext_resource type="ArrayMesh" path="res://world/catacombs/meshes/singer_head.res" id="head"]
+[ext_resource type="ArrayMesh" path="res://world/catacombs/meshes/singer_arm.res" id="arm"]
+[ext_resource type="ArrayMesh" path="res://world/catacombs/meshes/singer_forearm.res" id="forearm"]
+[ext_resource type="ArrayMesh" path="res://world/catacombs/meshes/singer_robe.res" id="robe"]
+
+[sub_resource type="CapsuleShape3D" id="capsule"]
+radius = 0.6
+height = 3.0
+
+[node name="Singer" type="CharacterBody3D" node_paths=PackedStringArray("rig", "animator", "hurtboxes", "lock_mark") groups=["ascii_character"]]
+collision_layer = 4
+collision_mask = 7
+floor_snap_length = 0.25
+script = ExtResource("enemy")
+data = ExtResource("data")
+rig = NodePath("Rig")
+animator = NodePath("Rig/Animator")
+hurtboxes = [NodePath("Hurtbox")]
+lock_mark = NodePath("Hurtbox")
+roam_m = 11.0
+
+[node name="Shape" type="CollisionShape3D" parent="."]
+position = Vector3(0, 1.5, 0)
+shape = SubResource("capsule")
+
+[node name="Hurtbox" type="Area3D" parent="."]
+position = Vector3(0, 0.95, 0)
+collision_layer = 4
+script = ExtResource("hurt")
+radius_m = 0.6
+
+[node name="Rig" type="Node3D" parent="."]
+scale = Vector3(1.5, 1.5, 1.5)
+
+[node name="Body" type="Node3D" parent="Rig"]
+
+[node name="Hips" type="Node3D" parent="Rig/Body"]
+position = Vector3(0, 0.86, 0)
+
+[node name="Rags" type="MeshInstance3D" parent="Rig/Body/Hips"]
+material_override = ExtResource("painted")
+mesh = ExtResource("robe")
+
+[node name="LegLeft" type="Node3D" parent="Rig/Body/Hips"]
+position = Vector3(0.09, 0, 0)
+
+[node name="Shin" type="Node3D" parent="Rig/Body/Hips/LegLeft"]
+position = Vector3(0, -0.42, 0)
+
+[node name="LegRight" type="Node3D" parent="Rig/Body/Hips"]
+position = Vector3(-0.09, 0, 0)
+
+[node name="Shin" type="Node3D" parent="Rig/Body/Hips/LegRight"]
+position = Vector3(0, -0.42, 0)
+
+[node name="Torso" type="Node3D" parent="Rig/Body"]
+position = Vector3(0, 0.86, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rig/Body/Torso"]
+material_override = ExtResource("painted")
+mesh = ExtResource("torso")
+
+[node name="Head" type="Node3D" parent="Rig/Body/Torso"]
+position = Vector3(0, 1.0, 0.03)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rig/Body/Torso/Head"]
+material_override = ExtResource("painted")
+mesh = ExtResource("head")
+
+[node name="ArmLeft" type="Node3D" parent="Rig/Body/Torso"]
+position = Vector3(0.25, 0.63, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rig/Body/Torso/ArmLeft"]
+material_override = ExtResource("painted")
+mesh = ExtResource("arm")
+
+[node name="Forearm" type="Node3D" parent="Rig/Body/Torso/ArmLeft"]
+position = Vector3(0, -0.4, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rig/Body/Torso/ArmLeft/Forearm"]
+material_override = ExtResource("painted")
+mesh = ExtResource("forearm")
+
+[node name="ArmRight" type="Node3D" parent="Rig/Body/Torso"]
+position = Vector3(-0.25, 0.63, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rig/Body/Torso/ArmRight"]
+material_override = ExtResource("painted")
+mesh = ExtResource("arm")
+
+[node name="Forearm" type="Node3D" parent="Rig/Body/Torso/ArmRight"]
+position = Vector3(0, -0.4, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rig/Body/Torso/ArmRight/Forearm"]
+material_override = ExtResource("painted")
+mesh = ExtResource("forearm")
+
+[node name="Glow" type="OmniLight3D" parent="Rig/Body/Torso" groups=["ascii_light"]]
+visible = false
+position = Vector3(0, 0.4, 0.5)
+light_color = Color(0.82, 0.9, 1, 1)
+light_energy = 0.0
+omni_range = 4.0
+
+[node name="Letters" parent="Rig" instance=ExtResource("letters")]
+
+[node name="Animator" type="Node" parent="Rig" node_paths=PackedStringArray("rig", "body", "hips", "torso", "head", "leg_left", "leg_right", "arm_left", "arm_right", "glow", "letters")]
+script = ExtResource("anim")
+rig = NodePath("..")
+body = NodePath("../Body")
+hips = NodePath("../Body/Hips")
+torso = NodePath("../Body/Torso")
+head = NodePath("../Body/Torso/Head")
+leg_left = NodePath("../Body/Hips/LegLeft")
+leg_right = NodePath("../Body/Hips/LegRight")
+arm_left = NodePath("../Body/Torso/ArmLeft")
+arm_right = NodePath("../Body/Torso/ArmRight")
+glow = NodePath("../Body/Torso/Glow")
+letters = NodePath("../Letters")
+hip_m = 0.86
+thigh_m = 0.42
+shin_m = 0.45
+hip_side_m = 0.09
+stoop_deg = 8.0
+head_deg = 6.0
+sway_deg = 5.0
+crawl = 0.0
+arm_rest = Vector3(-10, 0, 10)
+elbow_rest_deg = -34.0

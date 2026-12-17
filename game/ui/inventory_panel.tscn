@@ -6,7 +6,7 @@
 [node name="InventoryPanel" type="Control" node_paths=PackedStringArray("text_label")]
 visible = false
 offset_right = 1300.0
-offset_bottom = 405.0
+offset_bottom = 428.0
 script = ExtResource("1")
 text_label = NodePath("Text")
 

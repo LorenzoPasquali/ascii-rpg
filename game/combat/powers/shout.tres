@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="PowerData" format=3]
+
+[ext_resource type="Script" path="res://combat/power_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"shout"
+title = "grito"
+text = "Um cone de voz que machuca\ne joga longe."
+glyph = "<"
+part = &"boss_catacombs"
+spell = true
+scales_with = &"voice"
+stamina_cost = 30.0
+windup_s = 0.35
+active_s = 0.2
+recover_s = 0.5
+damage = 30.0
+reach_m = 5.0
+arc_deg = 90.0
+launch_m = 3.0
+pose = &"sing_shout"

@@ -276,3 +276,15 @@ func test_without_parts_there_is_no_power():
 	_go_to_row(&"power")
 	_press("interact")
 	assert_eq(panel._cells().size(), 0)
+
+
+func test_choosing_a_spell():
+	player.progress.altars = [&"boss_catacombs"] as Array[StringName]
+	world.open_inventory()
+	_go_to_row(&"spell")
+	_press("interact")
+	assert_eq(panel._cells(), [&"shout", &"lament", &"hush"] as Array[StringName])
+	_pick(&"lament")
+	assert_string_contains(_text(), "magia · fôlego 35")
+	_press("interact")
+	assert_eq(player.progress.chosen_spell(), &"lament")

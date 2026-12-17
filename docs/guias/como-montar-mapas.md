@@ -91,11 +91,12 @@ deixe-a dentro do grupo que combina com ela (só organização).
 | `world/swamp/swamp_water` | **Size M**: tamanho da água rasa e barrenta; deixa o passo mais lento |
 | `world/swamp/boardwalk`, `hut`, `reeds`, `swamp_tree` | peças do Pântano (passarela, cabana afundada, juncos, árvore torta) |
 | `world/ruins/arch_broken`, `rubble`, `bell_fallen`, `altar_stone`, `statue` | peças das Ruínas. A `statue` é só enfeite, igual ao inimigo **Sentinela** parado: misture as duas |
+| `world/catacombs/bone_pile`, `sarcophagus`, `skull_wall` | peças das Catacumbas: monte de ossos, túmulo e painel de caveiras (encoste na parede; a frente é a seta azul). Corredor de 4 m não cabe painel de um lado e ossos do outro |
 | `ground` (lama) | marque **Mud** para lama escura |
 | `ground_item` | **Id**: um nome que nenhum outro tenha. **Gear** (equipamento, como `mail_head`) ou **Item** (utilizável, como `strength_potion`) e **Count**. O nome aparece em letras quando o personagem chega a 3 m |
 | `enemy_spot` (presente) | **Gift** e **Gift Id**: equipamento que cai na primeira morte desse inimigo, uma vez só |
 
-**Área escura** (como o Pântano): na raiz da área, em **Clima**, marque **Dark** e ajuste **View M** (até onde se vê sem os olhos). O `enemy_spot` do tipo **Afogado** fica enterrado até o personagem chegar perto.
+**Área escura** (como o Pântano): na raiz da área, em **Clima**, marque **Dark** e ajuste **View M** (até onde se vê sem os olhos). O `enemy_spot` do tipo **Afogado** fica enterrado até o personagem chegar perto. O tipo **Esqueleto** volta uma vez se cair com golpe leve.
 
 **Lugar que só se alcança pulando**: um `ground` de 5 × 5 m com **Depth** 0,9, subido 0,9 m, com um `paving` em cima e a peça no meio. Da beira a mão não alcança; o pulo (1,2 m) sobe.
 

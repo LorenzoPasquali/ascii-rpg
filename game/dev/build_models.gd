@@ -17,6 +17,7 @@ const SETS := {
 	"armas": "res://dev/models/weapon_models.gd",
 	"pantano": "res://dev/models/swamp_models.gd",
 	"ruinas": "res://dev/models/ruin_models.gd",
+	"ossos": "res://dev/models/bone_models.gd",
 }
 
 

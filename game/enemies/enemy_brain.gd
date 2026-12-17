@@ -7,7 +7,7 @@ signal attack_started
 signal swung
 signal died
 
-enum State { PATROL, ALERT, CHASE, CIRCLE, WINDUP, ACTIVE, RECOVER, STAGGER, RETURN, DEAD, PARRIED, GRABBED, DOWN, BURIED, RISING }
+enum State { PATROL, ALERT, CHASE, CIRCLE, WINDUP, ACTIVE, RECOVER, STAGGER, RETURN, DEAD, PARRIED, GRABBED, DOWN, BURIED, RISING, COLLAPSED }
 
 const ALERT_S := 0.35
 const STAGGER_S := 0.4
@@ -16,6 +16,8 @@ const PARRIED_S := 1.6
 const RIPOSTE := 3.0
 ## Batido no chão pelo agarrão: caído este tempo, sem atacar.
 const DOWN_S := 1.2
+## Desmontado, antes de se juntar de novo.
+const COLLAPSE_S := 3.0
 ## Subindo da lama: é o aviso de que ele vai atacar.
 const RISE_S := 0.6
 const POISE_S := 0.5
@@ -50,6 +52,8 @@ var _unseen := 0.0
 var _wait := 0.0
 var _poise := 0.0
 var _choice := 0
+## Já voltou uma vez.
+var _rebuilt := false
 
 
 func _init(data: EnemyData, health: Health, rng: RandomNumberGenerator) -> void:
@@ -102,6 +106,10 @@ func step(sees: bool, distance_m: float, from_home_m: float, may_attack: bool, d
 		State.RETURN:
 			if from_home_m <= HOME_M:
 				_enter(State.BURIED if _data.buried else State.PATROL)
+		State.COLLAPSED:
+			if _done():
+				_health.heal(_health.maximum * 0.5 - _health.current)
+				_enter(State.RISING, RISE_S)
 		State.BURIED:
 			# Não precisa ver: sente quem pisa perto.
 			if distance_m <= _data.rise_m:
@@ -117,6 +125,18 @@ func receive(hit: Hit) -> bool:
 		return false
 	_unseen = 0.0
 	push = hit.direction
+	if state == State.COLLAPSED:
+		# Espalhar os ossos caídos acaba com ele.
+		_health.take(_health.current)
+		_enter(State.DEAD, DEAD_S)
+		died.emit()
+		return true
+	if _data.revives and not _rebuilt and not hit.heavy and state != State.PARRIED and hit.damage >= _health.current:
+		_rebuilt = true
+		_health.take(_health.current - 1.0)
+		swing_progress = -1.0
+		_enter(State.COLLAPSED, COLLAPSE_S)
+		return true
 	var riposte := state == State.PARRIED
 	_health.take(hit.damage * (RIPOSTE if riposte else 1.0))
 	var thrown := hit.launch_m > 0.0
@@ -187,7 +207,7 @@ func is_hunting() -> bool:
 func can_turn() -> bool:
 	if state == State.WINDUP:
 		return progress < AIM_UNTIL
-	return state not in [State.ACTIVE, State.RECOVER, State.STAGGER, State.DEAD, State.PARRIED, State.GRABBED, State.DOWN]
+	return state not in [State.ACTIVE, State.RECOVER, State.STAGGER, State.DEAD, State.PARRIED, State.GRABBED, State.DOWN, State.COLLAPSED]
 
 
 func speed() -> float:

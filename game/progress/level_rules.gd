@@ -2,7 +2,7 @@ class_name LevelRules
 extends RefCounted
 ## As contas de nível e atributos, num lugar só. Cada ponto é um nível.
 
-const ATTRIBUTES: Array[StringName] = [&"vigor", &"endurance", &"strength", &"dexterity"]
+const ATTRIBUTES: Array[StringName] = [&"vigor", &"endurance", &"strength", &"dexterity", &"voice"]
 const START := 10
 const MAX := 50
 ## Daqui para cima, cada ponto vale a metade.

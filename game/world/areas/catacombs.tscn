@@ -1,0 +1,1167 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://world/areas/game_area.gd" id="area_script"]
+[ext_resource type="PackedScene" path="res://world/kit/ground.tscn" id="ground"]
+[ext_resource type="PackedScene" path="res://world/kit/entrance.tscn" id="entrance"]
+[ext_resource type="PackedScene" path="res://world/kit/area_exit.tscn" id="area_exit"]
+[ext_resource type="PackedScene" path="res://world/kit/gate.tscn" id="gate"]
+[ext_resource type="PackedScene" path="res://world/props/gate_arch.tscn" id="gate_arch"]
+[ext_resource type="PackedScene" path="res://world/kit/wall_tall.tscn" id="wall"]
+[ext_resource type="PackedScene" path="res://world/props/column.tscn" id="column"]
+[ext_resource type="PackedScene" path="res://world/props/column_broken.tscn" id="column_broken"]
+[ext_resource type="PackedScene" path="res://world/kit/brazier.tscn" id="brazier"]
+[ext_resource type="PackedScene" path="res://world/kit/paving.tscn" id="paving"]
+[ext_resource type="PackedScene" path="res://world/kit/limit.tscn" id="limit"]
+[ext_resource type="PackedScene" path="res://world/interact/rest_point.tscn" id="rest_point"]
+[ext_resource type="PackedScene" path="res://world/kit/chest.tscn" id="chest"]
+[ext_resource type="PackedScene" path="res://world/kit/ground_item.tscn" id="ground_item"]
+[ext_resource type="PackedScene" path="res://world/kit/demon_piece.tscn" id="demon_piece"]
+[ext_resource type="PackedScene" path="res://bosses/boss_arena.tscn" id="boss_arena"]
+[ext_resource type="PackedScene" path="res://bosses/types/singer.tscn" id="singer"]
+[ext_resource type="PackedScene" path="res://world/kit/enemy_spot.tscn" id="enemy_spot"]
+[ext_resource type="PackedScene" path="res://world/catacombs/bone_pile.tscn" id="bone_pile"]
+[ext_resource type="PackedScene" path="res://world/catacombs/sarcophagus.tscn" id="sarcophagus"]
+[ext_resource type="PackedScene" path="res://world/catacombs/skull_wall.tscn" id="skull_wall"]
+
+[node name="Catacombs" type="Node3D"]
+script = ExtResource("area_script")
+id = &"catacombs"
+rain = false
+grass_level = 0
+dark = true
+view_m = 8.0
+
+[node name="Ground" type="Node3D" parent="."]
+
+[node name="Ground1" parent="Ground" instance=ExtResource("ground")]
+position = Vector3(2, 0, 0)
+size_m = Vector2(66, 88)
+mud = true
+
+[node name="Passages" type="Node3D" parent="."]
+
+[node name="Start" parent="Passages" instance=ExtResource("entrance")]
+position = Vector3(0, 0, 33)
+rotation_degrees = Vector3(0, 180, 0)
+id = &"start"
+
+[node name="ToHub" parent="Passages" instance=ExtResource("area_exit")]
+position = Vector3(0, 0, 37.2)
+target_area = &"hub"
+target_entrance = &"from_catacombs"
+
+[node name="Shortcut" parent="Passages" instance=ExtResource("gate")]
+position = Vector3(0, 0, 16)
+rotation_degrees = Vector3(0, 180, 0)
+id = &"catacombs_shortcut"
+
+[node name="ArenaDoor" parent="Passages" instance=ExtResource("gate")]
+position = Vector3(0, 0, -12)
+id = &"catacombs_arena_door"
+opens = 3
+
+[node name="Scenery" type="Node3D" parent="."]
+
+[node name="Paving1" parent="Scenery" instance=ExtResource("paving")]
+position = Vector3(0, 0, 34)
+rotation_degrees = Vector3(0, 270, 0)
+
+[node name="GateArch1" parent="Scenery" instance=ExtResource("gate_arch")]
+position = Vector3(0, 0, 36)
+
+[node name="Wall1" parent="Scenery" instance=ExtResource("wall")]
+position = Vector3(-2, 0, 34)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="Wall2" parent="Scenery" instance=ExtResource("wall")]
+position = Vector3(2, 0, 34)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="Paving2" parent="Scenery" instance=ExtResource("paving")]
+position = Vector3(0, 0, 30)
+rotation_degrees = Vector3(0, 270, 0)
+
+[node name="Wall3" parent="Scenery" instance=ExtResource("wall")]
+position = Vector3(-2, 0, 30)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="Wall4" parent="Scenery" instance=ExtResource("wall")]
+position = Vector3(2, 0, 30)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="Paving3" parent="Scenery" instance=ExtResource("paving")]
+position = Vector3(-12, 0, 26)
+rotation_degrees = Vector3(0, 270, 0)
+
+[node name="Wall5" parent="Scenery" instance=ExtResource("wall")]
+position = Vector3(-12, 0, 28)
+
+[node name="Wall6" parent="Scenery" instance=ExtResource("wall")]
+position = Vector3(-14, 0, 26)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="Paving4" parent="Scenery" instance=ExtResource("paving")]
+position = Vector3(-8, 0, 26)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="Wall7" parent="Scenery" instance=ExtResource("wall")]
+position = Vector3(-8, 0, 28)
+
+[node name="Wall8" parent="Scenery" instance=ExtResource("wall")]
+position = Vector3(-8, 0, 24)
+
+[node name="Paving5" parent="Scenery" instance=ExtResource("paving")]
+position = Vector3(-4, 0, 26)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="Wall9" parent="Scenery" instance=ExtResource("wall")]
+position = Vector3(-4, 0, 28)
+
+[node name="Wall10" parent="Scenery" instance=ExtResource("wall")]
+position = Vector3(-4, 0, 24)
+
+[node name="Paving6" parent="Scenery" instance=ExtResource("paving")]
+position = Vector3(0, 0, 26)
+rotation_degrees = Vector3(0, 270, 0)
+
+[node name="Paving7" parent="Scenery" instance=ExtResource("paving")]
+position = Vector3(4, 0, 26)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="Wall11" parent="Scenery" instance=ExtResource("wall")]
+position = Vector3(4, 0, 28)
+
+[node name="Wall12" parent="Scenery" instance=ExtResource("wall")]
+position = Vector3(4, 0, 24)
+
+[node name="Paving8" parent="Scenery" instance=ExtResource("paving")]
+position = Vector3(8, 0, 26)
+
+[node name="Wall13" parent="Scenery" instance=ExtResource("wall")]
+position = Vector3(8, 0, 28)
+
+[node name="Wall14" parent="Scenery" instance=ExtResource("wall")]
+position = Vector3(8, 0, 24)
+
+[node name="Paving9" parent="Scenery" instance=ExtResource("paving")]
+position = Vector3(12, 0, 26)
+rotation_degrees = Vector3(0, 270, 0)
+
+[node name="Wall15" parent="Scenery" instance=ExtResource("wall")]
+position = Vector3(12, 0, 28)
+
+[node name="Wall16" parent="Scenery" instance=ExtResource("wall")]
+position = Vector3(12, 0, 24)
+
+[node name="Paving10" parent="Scenery" instance=ExtResource("paving")]
+position = Vector3(16, 0, 26)
+rotation_degrees = Vector3(0, 180, 0)
+
+[node name="Wall17" parent="Scenery" instance=ExtResource("wall")]
+position = Vector3(16, 0, 28)
+
+[node name="Wall18" parent="Scenery" instance=ExtResource("wall")]
+position = Vector3(18, 0, 26)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="Paving11" parent="Scenery" instance=ExtResource("paving")]
+position = Vector3(-12, 0, 22)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="Wall19" parent="Scenery" instance=ExtResource("wall")]
+position = Vector3(-14, 0, 22)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="Wall20" parent="Scenery" instance=ExtResource("wall")]
+position = Vector3(-10, 0, 22)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="Paving12" parent="Scenery" instance=ExtResource("paving")]
+position = Vector3(0, 0, 22)
+
+[node name="Wall21" parent="Scenery" instance=ExtResource("wall")]
+position = Vector3(-2, 0, 22)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="Wall22" parent="Scenery" instance=ExtResource("wall")]
+position = Vector3(2, 0, 22)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="Paving13" parent="Scenery" instance=ExtResource("paving")]
+position = Vector3(16, 0, 22)
+
+[node name="Wall23" parent="Scenery" instance=ExtResource("wall")]
+position = Vector3(14, 0, 22)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="Wall24" parent="Scenery" instance=ExtResource("wall")]
+position = Vector3(18, 0, 22)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="Paving14" parent="Scenery" instance=ExtResource("paving")]
+position = Vector3(-12, 0, 18)
+rotation_degrees = Vector3(0, 270, 0)
+
+[node name="Wall25" parent="Scenery" instance=ExtResource("wall")]
+position = Vector3(-14, 0, 18)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="Wall26" parent="Scenery" instance=ExtResource("wall")]
+position = Vector3(-10, 0, 18)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="Paving15" parent="Scenery" instance=ExtResource("paving")]
+position = Vector3(0, 0, 18)
+rotation_degrees = Vector3(0, 270, 0)
+
+[node name="Wall27" parent="Scenery" instance=ExtResource("wall")]
+position = Vector3(-2, 0, 18)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="Wall28" parent="Scenery" instance=ExtResource("wall")]
+position = Vector3(2, 0, 18)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="Paving16" parent="Scenery" instance=ExtResource("paving")]
+position = Vector3(16, 0, 18)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="Wall29" parent="Scenery" instance=ExtResource("wall")]
+position = Vector3(14, 0, 18)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="Wall30" parent="Scenery" instance=ExtResource("wall")]
+position = Vector3(18, 0, 18)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="Paving17" parent="Scenery" instance=ExtResource("paving")]
+position = Vector3(-20, 0, 14)
+
+[node name="Wall31" parent="Scenery" instance=ExtResource("wall")]
+position = Vector3(-20, 0, 16)
+
+[node name="Wall32" parent="Scenery" instance=ExtResource("wall")]
+position = Vector3(-22, 0, 14)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="Paving18" parent="Scenery" instance=ExtResource("paving")]
+position = Vector3(-16, 0, 14)
+
+[node name="Wall33" parent="Scenery" instance=ExtResource("wall")]
+position = Vector3(-16, 0, 16)
+
+[node name="Paving19" parent="Scenery" instance=ExtResource("paving")]
+position = Vector3(-12, 0, 14)
+
+[node name="Wall34" parent="Scenery" instance=ExtResource("wall")]
+position = Vector3(-10, 0, 14)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="Paving20" parent="Scenery" instance=ExtResource("paving")]
+position = Vector3(-4, 0, 14)
+
+[node name="Wall35" parent="Scenery" instance=ExtResource("wall")]
+position = Vector3(-4, 0, 16)
+
+[node name="Wall36" parent="Scenery" instance=ExtResource("wall")]
+position = Vector3(-6, 0, 14)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="Paving21" parent="Scenery" instance=ExtResource("paving")]
+position = Vector3(0, 0, 14)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="Paving22" parent="Scenery" instance=ExtResource("paving")]
+position = Vector3(4, 0, 14)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="Wall37" parent="Scenery" instance=ExtResource("wall")]
+position = Vector3(4, 0, 16)
+
+[node name="Wall38" parent="Scenery" instance=ExtResource("wall")]
+position = Vector3(6, 0, 14)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="Paving23" parent="Scenery" instance=ExtResource("paving")]
+position = Vector3(16, 0, 14)
+
+[node name="Wall39" parent="Scenery" instance=ExtResource("wall")]
+position = Vector3(14, 0, 14)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="Paving24" parent="Scenery" instance=ExtResource("paving")]
+position = Vector3(20, 0, 14)
+rotation_degrees = Vector3(0, 270, 0)
+
+[node name="Wall40" parent="Scenery" instance=ExtResource("wall")]
+position = Vector3(20, 0, 16)
+
+[node name="Paving25" parent="Scenery" instance=ExtResource("paving")]
+position = Vector3(24, 0, 14)
+rotation_degrees = Vector3(0, 180, 0)
+
+[node name="Wall41" parent="Scenery" instance=ExtResource("wall")]
+position = Vector3(24, 0, 16)
+
+[node name="Wall42" parent="Scenery" instance=ExtResource("wall")]
+position = Vector3(26, 0, 14)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="Paving26" parent="Scenery" instance=ExtResource("paving")]
+position = Vector3(-20, 0, 10)
+rotation_degrees = Vector3(0, 270, 0)
+
+[node name="Wall43" parent="Scenery" instance=ExtResource("wall")]
+position = Vector3(-22, 0, 10)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="Paving27" parent="Scenery" instance=ExtResource("paving")]
+position = Vector3(-16, 0, 10)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="Paving28" parent="Scenery" instance=ExtResource("paving")]
+position = Vector3(-12, 0, 10)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="Wall44" parent="Scenery" instance=ExtResource("wall")]
+position = Vector3(-10, 0, 10)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="Paving29" parent="Scenery" instance=ExtResource("paving")]
+position = Vector3(-4, 0, 10)
+rotation_degrees = Vector3(0, 180, 0)
+
+[node name="Wall45" parent="Scenery" instance=ExtResource("wall")]
+position = Vector3(-6, 0, 10)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="Paving30" parent="Scenery" instance=ExtResource("paving")]
+position = Vector3(0, 0, 10)
+rotation_degrees = Vector3(0, 270, 0)
+
+[node name="Paving31" parent="Scenery" instance=ExtResource("paving")]
+position = Vector3(4, 0, 10)
+
+[node name="Wall46" parent="Scenery" instance=ExtResource("wall")]
+position = Vector3(6, 0, 10)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="Paving32" parent="Scenery" instance=ExtResource("paving")]
+position = Vector3(16, 0, 10)
+
+[node name="Wall47" parent="Scenery" instance=ExtResource("wall")]
+position = Vector3(14, 0, 10)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="Paving33" parent="Scenery" instance=ExtResource("paving")]
+position = Vector3(20, 0, 10)
+rotation_degrees = Vector3(0, 270, 0)
+
+[node name="Paving34" parent="Scenery" instance=ExtResource("paving")]
+position = Vector3(24, 0, 10)
+rotation_degrees = Vector3(0, 180, 0)
+
+[node name="Wall48" parent="Scenery" instance=ExtResource("wall")]
+position = Vector3(26, 0, 10)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="Paving35" parent="Scenery" instance=ExtResource("paving")]
+position = Vector3(-20, 0, 6)
+rotation_degrees = Vector3(0, 270, 0)
+
+[node name="Wall49" parent="Scenery" instance=ExtResource("wall")]
+position = Vector3(-20, 0, 4)
+
+[node name="Wall50" parent="Scenery" instance=ExtResource("wall")]
+position = Vector3(-22, 0, 6)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="Paving36" parent="Scenery" instance=ExtResource("paving")]
+position = Vector3(-16, 0, 6)
+
+[node name="Wall51" parent="Scenery" instance=ExtResource("wall")]
+position = Vector3(-16, 0, 4)
+
+[node name="Paving37" parent="Scenery" instance=ExtResource("paving")]
+position = Vector3(-12, 0, 6)
+rotation_degrees = Vector3(0, 180, 0)
+
+[node name="Wall52" parent="Scenery" instance=ExtResource("wall")]
+position = Vector3(-10, 0, 6)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="Paving38" parent="Scenery" instance=ExtResource("paving")]
+position = Vector3(-4, 0, 6)
+rotation_degrees = Vector3(0, 180, 0)
+
+[node name="Wall53" parent="Scenery" instance=ExtResource("wall")]
+position = Vector3(-4, 0, 4)
+
+[node name="Wall54" parent="Scenery" instance=ExtResource("wall")]
+position = Vector3(-6, 0, 6)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="Paving39" parent="Scenery" instance=ExtResource("paving")]
+position = Vector3(0, 0, 6)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="Paving40" parent="Scenery" instance=ExtResource("paving")]
+position = Vector3(4, 0, 6)
+rotation_degrees = Vector3(0, 180, 0)
+
+[node name="Wall55" parent="Scenery" instance=ExtResource("wall")]
+position = Vector3(4, 0, 4)
+
+[node name="Wall56" parent="Scenery" instance=ExtResource("wall")]
+position = Vector3(6, 0, 6)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="Paving41" parent="Scenery" instance=ExtResource("paving")]
+position = Vector3(16, 0, 6)
+
+[node name="Wall57" parent="Scenery" instance=ExtResource("wall")]
+position = Vector3(16, 0, 4)
+
+[node name="Wall58" parent="Scenery" instance=ExtResource("wall")]
+position = Vector3(14, 0, 6)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="Paving42" parent="Scenery" instance=ExtResource("paving")]
+position = Vector3(20, 0, 6)
+
+[node name="Paving43" parent="Scenery" instance=ExtResource("paving")]
+position = Vector3(24, 0, 6)
+
+[node name="Wall59" parent="Scenery" instance=ExtResource("wall")]
+position = Vector3(24, 0, 4)
+
+[node name="Wall60" parent="Scenery" instance=ExtResource("wall")]
+position = Vector3(26, 0, 6)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="Paving44" parent="Scenery" instance=ExtResource("paving")]
+position = Vector3(-12, 0, 2)
+rotation_degrees = Vector3(0, 270, 0)
+
+[node name="Wall61" parent="Scenery" instance=ExtResource("wall")]
+position = Vector3(-14, 0, 2)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="Wall62" parent="Scenery" instance=ExtResource("wall")]
+position = Vector3(-10, 0, 2)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="Paving45" parent="Scenery" instance=ExtResource("paving")]
+position = Vector3(0, 0, 2)
+
+[node name="Wall63" parent="Scenery" instance=ExtResource("wall")]
+position = Vector3(-2, 0, 2)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="Wall64" parent="Scenery" instance=ExtResource("wall")]
+position = Vector3(2, 0, 2)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="Paving46" parent="Scenery" instance=ExtResource("paving")]
+position = Vector3(20, 0, 2)
+rotation_degrees = Vector3(0, 180, 0)
+
+[node name="Wall65" parent="Scenery" instance=ExtResource("wall")]
+position = Vector3(18, 0, 2)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="Wall66" parent="Scenery" instance=ExtResource("wall")]
+position = Vector3(22, 0, 2)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="Paving47" parent="Scenery" instance=ExtResource("paving")]
+position = Vector3(-12, 0, -2)
+rotation_degrees = Vector3(0, 270, 0)
+
+[node name="Wall67" parent="Scenery" instance=ExtResource("wall")]
+position = Vector3(-12, 0, -4)
+
+[node name="Wall68" parent="Scenery" instance=ExtResource("wall")]
+position = Vector3(-14, 0, -2)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="Paving48" parent="Scenery" instance=ExtResource("paving")]
+position = Vector3(-8, 0, -2)
+
+[node name="Wall69" parent="Scenery" instance=ExtResource("wall")]
+position = Vector3(-8, 0, 0)
+
+[node name="Wall70" parent="Scenery" instance=ExtResource("wall")]
+position = Vector3(-8, 0, -4)
+
+[node name="Paving49" parent="Scenery" instance=ExtResource("paving")]
+position = Vector3(-4, 0, -2)
+
+[node name="Wall71" parent="Scenery" instance=ExtResource("wall")]
+position = Vector3(-4, 0, 0)
+
+[node name="Wall72" parent="Scenery" instance=ExtResource("wall")]
+position = Vector3(-4, 0, -4)
+
+[node name="Paving50" parent="Scenery" instance=ExtResource("paving")]
+position = Vector3(0, 0, -2)
+
+[node name="Wall73" parent="Scenery" instance=ExtResource("wall")]
+position = Vector3(2, 0, -2)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="Paving51" parent="Scenery" instance=ExtResource("paving")]
+position = Vector3(20, 0, -2)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="Wall74" parent="Scenery" instance=ExtResource("wall")]
+position = Vector3(18, 0, -2)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="Wall75" parent="Scenery" instance=ExtResource("wall")]
+position = Vector3(22, 0, -2)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="Paving52" parent="Scenery" instance=ExtResource("paving")]
+position = Vector3(0, 0, -6)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="Wall76" parent="Scenery" instance=ExtResource("wall")]
+position = Vector3(-2, 0, -6)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="Paving53" parent="Scenery" instance=ExtResource("paving")]
+position = Vector3(4, 0, -6)
+
+[node name="Wall77" parent="Scenery" instance=ExtResource("wall")]
+position = Vector3(4, 0, -4)
+
+[node name="Wall78" parent="Scenery" instance=ExtResource("wall")]
+position = Vector3(4, 0, -8)
+
+[node name="Paving54" parent="Scenery" instance=ExtResource("paving")]
+position = Vector3(8, 0, -6)
+rotation_degrees = Vector3(0, 270, 0)
+
+[node name="Wall79" parent="Scenery" instance=ExtResource("wall")]
+position = Vector3(8, 0, -4)
+
+[node name="Wall80" parent="Scenery" instance=ExtResource("wall")]
+position = Vector3(8, 0, -8)
+
+[node name="Paving55" parent="Scenery" instance=ExtResource("paving")]
+position = Vector3(12, 0, -6)
+rotation_degrees = Vector3(0, 270, 0)
+
+[node name="Wall81" parent="Scenery" instance=ExtResource("wall")]
+position = Vector3(12, 0, -4)
+
+[node name="Wall82" parent="Scenery" instance=ExtResource("wall")]
+position = Vector3(12, 0, -8)
+
+[node name="Paving56" parent="Scenery" instance=ExtResource("paving")]
+position = Vector3(16, 0, -6)
+rotation_degrees = Vector3(0, 270, 0)
+
+[node name="Wall83" parent="Scenery" instance=ExtResource("wall")]
+position = Vector3(16, 0, -4)
+
+[node name="Wall84" parent="Scenery" instance=ExtResource("wall")]
+position = Vector3(16, 0, -8)
+
+[node name="Paving57" parent="Scenery" instance=ExtResource("paving")]
+position = Vector3(20, 0, -6)
+rotation_degrees = Vector3(0, 270, 0)
+
+[node name="Wall85" parent="Scenery" instance=ExtResource("wall")]
+position = Vector3(20, 0, -8)
+
+[node name="Wall86" parent="Scenery" instance=ExtResource("wall")]
+position = Vector3(22, 0, -6)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="Paving58" parent="Scenery" instance=ExtResource("paving")]
+position = Vector3(0, 0, -10)
+
+[node name="Wall87" parent="Scenery" instance=ExtResource("wall")]
+position = Vector3(-2, 0, -10)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="Wall88" parent="Scenery" instance=ExtResource("wall")]
+position = Vector3(2, 0, -10)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="Paving59" parent="Scenery" instance=ExtResource("paving")]
+position = Vector3(-12, 0, -14)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="Wall89" parent="Scenery" instance=ExtResource("wall")]
+position = Vector3(-12, 0, -12)
+
+[node name="Wall90" parent="Scenery" instance=ExtResource("wall")]
+position = Vector3(-14, 0, -14)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="Paving60" parent="Scenery" instance=ExtResource("paving")]
+position = Vector3(-8, 0, -14)
+rotation_degrees = Vector3(0, 180, 0)
+
+[node name="Wall91" parent="Scenery" instance=ExtResource("wall")]
+position = Vector3(-8, 0, -12)
+
+[node name="Paving61" parent="Scenery" instance=ExtResource("paving")]
+position = Vector3(-4, 0, -14)
+rotation_degrees = Vector3(0, 180, 0)
+
+[node name="Wall92" parent="Scenery" instance=ExtResource("wall")]
+position = Vector3(-4, 0, -12)
+
+[node name="Paving62" parent="Scenery" instance=ExtResource("paving")]
+position = Vector3(0, 0, -14)
+
+[node name="Paving63" parent="Scenery" instance=ExtResource("paving")]
+position = Vector3(4, 0, -14)
+rotation_degrees = Vector3(0, 180, 0)
+
+[node name="Wall93" parent="Scenery" instance=ExtResource("wall")]
+position = Vector3(4, 0, -12)
+
+[node name="Paving64" parent="Scenery" instance=ExtResource("paving")]
+position = Vector3(8, 0, -14)
+rotation_degrees = Vector3(0, 180, 0)
+
+[node name="Wall94" parent="Scenery" instance=ExtResource("wall")]
+position = Vector3(8, 0, -12)
+
+[node name="Paving65" parent="Scenery" instance=ExtResource("paving")]
+position = Vector3(12, 0, -14)
+
+[node name="Wall95" parent="Scenery" instance=ExtResource("wall")]
+position = Vector3(12, 0, -12)
+
+[node name="Wall96" parent="Scenery" instance=ExtResource("wall")]
+position = Vector3(14, 0, -14)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="Paving66" parent="Scenery" instance=ExtResource("paving")]
+position = Vector3(-12, 0, -18)
+rotation_degrees = Vector3(0, 270, 0)
+
+[node name="Wall97" parent="Scenery" instance=ExtResource("wall")]
+position = Vector3(-14, 0, -18)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="Paving67" parent="Scenery" instance=ExtResource("paving")]
+position = Vector3(-8, 0, -18)
+
+[node name="Paving68" parent="Scenery" instance=ExtResource("paving")]
+position = Vector3(-4, 0, -18)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="Paving69" parent="Scenery" instance=ExtResource("paving")]
+position = Vector3(0, 0, -18)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="Paving70" parent="Scenery" instance=ExtResource("paving")]
+position = Vector3(4, 0, -18)
+
+[node name="Paving71" parent="Scenery" instance=ExtResource("paving")]
+position = Vector3(8, 0, -18)
+
+[node name="Paving72" parent="Scenery" instance=ExtResource("paving")]
+position = Vector3(12, 0, -18)
+
+[node name="Wall98" parent="Scenery" instance=ExtResource("wall")]
+position = Vector3(14, 0, -18)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="Paving73" parent="Scenery" instance=ExtResource("paving")]
+position = Vector3(-12, 0, -22)
+rotation_degrees = Vector3(0, 270, 0)
+
+[node name="Wall99" parent="Scenery" instance=ExtResource("wall")]
+position = Vector3(-14, 0, -22)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="Paving74" parent="Scenery" instance=ExtResource("paving")]
+position = Vector3(-8, 0, -22)
+rotation_degrees = Vector3(0, 270, 0)
+
+[node name="Paving75" parent="Scenery" instance=ExtResource("paving")]
+position = Vector3(-4, 0, -22)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="Paving76" parent="Scenery" instance=ExtResource("paving")]
+position = Vector3(0, 0, -22)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="Paving77" parent="Scenery" instance=ExtResource("paving")]
+position = Vector3(4, 0, -22)
+rotation_degrees = Vector3(0, 270, 0)
+
+[node name="Paving78" parent="Scenery" instance=ExtResource("paving")]
+position = Vector3(8, 0, -22)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="Paving79" parent="Scenery" instance=ExtResource("paving")]
+position = Vector3(12, 0, -22)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="Wall100" parent="Scenery" instance=ExtResource("wall")]
+position = Vector3(14, 0, -22)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="Paving80" parent="Scenery" instance=ExtResource("paving")]
+position = Vector3(-12, 0, -26)
+rotation_degrees = Vector3(0, 270, 0)
+
+[node name="Wall101" parent="Scenery" instance=ExtResource("wall")]
+position = Vector3(-14, 0, -26)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="Paving81" parent="Scenery" instance=ExtResource("paving")]
+position = Vector3(-8, 0, -26)
+rotation_degrees = Vector3(0, 270, 0)
+
+[node name="Paving82" parent="Scenery" instance=ExtResource("paving")]
+position = Vector3(-4, 0, -26)
+
+[node name="Paving83" parent="Scenery" instance=ExtResource("paving")]
+position = Vector3(0, 0, -26)
+rotation_degrees = Vector3(0, 270, 0)
+
+[node name="Paving84" parent="Scenery" instance=ExtResource("paving")]
+position = Vector3(4, 0, -26)
+rotation_degrees = Vector3(0, 270, 0)
+
+[node name="Paving85" parent="Scenery" instance=ExtResource("paving")]
+position = Vector3(8, 0, -26)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="Paving86" parent="Scenery" instance=ExtResource("paving")]
+position = Vector3(12, 0, -26)
+
+[node name="Wall102" parent="Scenery" instance=ExtResource("wall")]
+position = Vector3(14, 0, -26)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="Paving87" parent="Scenery" instance=ExtResource("paving")]
+position = Vector3(-12, 0, -30)
+rotation_degrees = Vector3(0, 180, 0)
+
+[node name="Wall103" parent="Scenery" instance=ExtResource("wall")]
+position = Vector3(-14, 0, -30)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="Paving88" parent="Scenery" instance=ExtResource("paving")]
+position = Vector3(-8, 0, -30)
+rotation_degrees = Vector3(0, 180, 0)
+
+[node name="Paving89" parent="Scenery" instance=ExtResource("paving")]
+position = Vector3(-4, 0, -30)
+
+[node name="Paving90" parent="Scenery" instance=ExtResource("paving")]
+position = Vector3(0, 0, -30)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="Paving91" parent="Scenery" instance=ExtResource("paving")]
+position = Vector3(4, 0, -30)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="Paving92" parent="Scenery" instance=ExtResource("paving")]
+position = Vector3(8, 0, -30)
+rotation_degrees = Vector3(0, 270, 0)
+
+[node name="Paving93" parent="Scenery" instance=ExtResource("paving")]
+position = Vector3(12, 0, -30)
+
+[node name="Wall104" parent="Scenery" instance=ExtResource("wall")]
+position = Vector3(14, 0, -30)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="Paving94" parent="Scenery" instance=ExtResource("paving")]
+position = Vector3(-12, 0, -34)
+
+[node name="Wall105" parent="Scenery" instance=ExtResource("wall")]
+position = Vector3(-12, 0, -36)
+
+[node name="Wall106" parent="Scenery" instance=ExtResource("wall")]
+position = Vector3(-14, 0, -34)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="Paving95" parent="Scenery" instance=ExtResource("paving")]
+position = Vector3(-8, 0, -34)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="Wall107" parent="Scenery" instance=ExtResource("wall")]
+position = Vector3(-8, 0, -36)
+
+[node name="Paving96" parent="Scenery" instance=ExtResource("paving")]
+position = Vector3(-4, 0, -34)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="Wall108" parent="Scenery" instance=ExtResource("wall")]
+position = Vector3(-4, 0, -36)
+
+[node name="Paving97" parent="Scenery" instance=ExtResource("paving")]
+position = Vector3(0, 0, -34)
+rotation_degrees = Vector3(0, 270, 0)
+
+[node name="Wall109" parent="Scenery" instance=ExtResource("wall")]
+position = Vector3(0, 0, -36)
+
+[node name="Paving98" parent="Scenery" instance=ExtResource("paving")]
+position = Vector3(4, 0, -34)
+rotation_degrees = Vector3(0, 180, 0)
+
+[node name="Wall110" parent="Scenery" instance=ExtResource("wall")]
+position = Vector3(4, 0, -36)
+
+[node name="Paving99" parent="Scenery" instance=ExtResource("paving")]
+position = Vector3(8, 0, -34)
+
+[node name="Wall111" parent="Scenery" instance=ExtResource("wall")]
+position = Vector3(8, 0, -36)
+
+[node name="Paving100" parent="Scenery" instance=ExtResource("paving")]
+position = Vector3(12, 0, -34)
+rotation_degrees = Vector3(0, 180, 0)
+
+[node name="Wall112" parent="Scenery" instance=ExtResource("wall")]
+position = Vector3(12, 0, -36)
+
+[node name="Wall113" parent="Scenery" instance=ExtResource("wall")]
+position = Vector3(14, 0, -34)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="GateArch2" parent="Scenery" instance=ExtResource("gate_arch")]
+position = Vector3(0, 0, 16)
+
+[node name="GateArch3" parent="Scenery" instance=ExtResource("gate_arch")]
+position = Vector3(0, 0, -12)
+
+[node name="SkullWall1" parent="Scenery" instance=ExtResource("skull_wall")]
+position = Vector3(-1.3, 0, 30)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="SkullWall2" parent="Scenery" instance=ExtResource("skull_wall")]
+position = Vector3(-8, 0, 27.3)
+rotation_degrees = Vector3(0, 180, 0)
+
+[node name="SkullWall3" parent="Scenery" instance=ExtResource("skull_wall")]
+position = Vector3(4, 0, 24.7)
+
+[node name="SkullWall4" parent="Scenery" instance=ExtResource("skull_wall")]
+position = Vector3(12, 0, 27.3)
+rotation_degrees = Vector3(0, 180, 0)
+
+[node name="SkullWall5" parent="Scenery" instance=ExtResource("skull_wall")]
+position = Vector3(-10.7, 0, 22)
+rotation_degrees = Vector3(0, -90, 0)
+
+[node name="SkullWall6" parent="Scenery" instance=ExtResource("skull_wall")]
+position = Vector3(14.7, 0, 22)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="SkullWall7" parent="Scenery" instance=ExtResource("skull_wall")]
+position = Vector3(-16, 0, 15.3)
+rotation_degrees = Vector3(0, 180, 0)
+
+[node name="SkullWall8" parent="Scenery" instance=ExtResource("skull_wall")]
+position = Vector3(-21.3, 0, 10)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="SkullWall9" parent="Scenery" instance=ExtResource("skull_wall")]
+position = Vector3(-16, 0, 4.7)
+
+[node name="SkullWall10" parent="Scenery" instance=ExtResource("skull_wall")]
+position = Vector3(20, 0, 15.3)
+rotation_degrees = Vector3(0, 180, 0)
+
+[node name="SkullWall11" parent="Scenery" instance=ExtResource("skull_wall")]
+position = Vector3(25.3, 0, 10)
+rotation_degrees = Vector3(0, -90, 0)
+
+[node name="SkullWall12" parent="Scenery" instance=ExtResource("skull_wall")]
+position = Vector3(1.3, 0, 6)
+rotation_degrees = Vector3(0, -90, 0)
+
+[node name="SkullWall13" parent="Scenery" instance=ExtResource("skull_wall")]
+position = Vector3(-5.3, 0, 10)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="SkullWall14" parent="Scenery" instance=ExtResource("skull_wall")]
+position = Vector3(-8, 0, -3.3)
+
+[node name="SkullWall15" parent="Scenery" instance=ExtResource("skull_wall")]
+position = Vector3(21.3, 0, 2)
+rotation_degrees = Vector3(0, -90, 0)
+
+[node name="SkullWall16" parent="Scenery" instance=ExtResource("skull_wall")]
+position = Vector3(8, 0, -7.3)
+
+[node name="SkullWall17" parent="Scenery" instance=ExtResource("skull_wall")]
+position = Vector3(16, 0, -4.7)
+rotation_degrees = Vector3(0, 180, 0)
+
+[node name="SkullWall18" parent="Scenery" instance=ExtResource("skull_wall")]
+position = Vector3(-8, 0, -12.7)
+rotation_degrees = Vector3(0, 180, 0)
+
+[node name="SkullWall19" parent="Scenery" instance=ExtResource("skull_wall")]
+position = Vector3(8, 0, -12.7)
+rotation_degrees = Vector3(0, 180, 0)
+
+[node name="SkullWall20" parent="Scenery" instance=ExtResource("skull_wall")]
+position = Vector3(-13.3, 0, -22)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="SkullWall21" parent="Scenery" instance=ExtResource("skull_wall")]
+position = Vector3(13.3, 0, -22)
+rotation_degrees = Vector3(0, -90, 0)
+
+[node name="SkullWall22" parent="Scenery" instance=ExtResource("skull_wall")]
+position = Vector3(-8, 0, -35.3)
+
+[node name="SkullWall23" parent="Scenery" instance=ExtResource("skull_wall")]
+position = Vector3(0, 0, -35.3)
+
+[node name="SkullWall24" parent="Scenery" instance=ExtResource("skull_wall")]
+position = Vector3(8, 0, -35.3)
+
+[node name="Sarcophagus1" parent="Scenery" instance=ExtResource("sarcophagus")]
+position = Vector3(-20.2, 0, 14)
+
+[node name="Sarcophagus2" parent="Scenery" instance=ExtResource("sarcophagus")]
+position = Vector3(-11.8, 0, 10)
+
+[node name="Sarcophagus3" parent="Scenery" instance=ExtResource("sarcophagus")]
+position = Vector3(16, 0, 10)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="Sarcophagus4" parent="Scenery" instance=ExtResource("sarcophagus")]
+position = Vector3(24.3, 0, 5.8)
+
+[node name="Sarcophagus5" parent="Scenery" instance=ExtResource("sarcophagus")]
+position = Vector3(15.7, 0, 14.2)
+
+[node name="BonePile1" parent="Scenery" instance=ExtResource("bone_pile")]
+position = Vector3(-12.9, 0, 26.9)
+rotation_degrees = Vector3(0, 151, 0)
+scale = Vector3(0.9, 0.9, 0.9)
+
+[node name="BonePile2" parent="Scenery" instance=ExtResource("bone_pile")]
+position = Vector3(17, 0, 27)
+rotation_degrees = Vector3(0, 38, 0)
+scale = Vector3(0.82, 0.82, 0.82)
+
+[node name="BonePile3" parent="Scenery" instance=ExtResource("bone_pile")]
+position = Vector3(-13.1, 0, 18)
+rotation_degrees = Vector3(0, 298, 0)
+scale = Vector3(0.96, 0.96, 0.96)
+
+[node name="BonePile4" parent="Scenery" instance=ExtResource("bone_pile")]
+position = Vector3(-20.9, 0, 5.1)
+rotation_degrees = Vector3(0, 7, 0)
+scale = Vector3(0.95, 0.95, 0.95)
+
+[node name="BonePile5" parent="Scenery" instance=ExtResource("bone_pile")]
+position = Vector3(-11.1, 0, 15)
+rotation_degrees = Vector3(0, 190, 0)
+scale = Vector3(0.96, 0.96, 0.96)
+
+[node name="BonePile6" parent="Scenery" instance=ExtResource("bone_pile")]
+position = Vector3(24.8, 0, 15)
+rotation_degrees = Vector3(0, 65, 0)
+scale = Vector3(1.04, 1.04, 1.04)
+
+[node name="BonePile7" parent="Scenery" instance=ExtResource("bone_pile")]
+position = Vector3(15.1, 0, 5.1)
+rotation_degrees = Vector3(0, 247, 0)
+scale = Vector3(1.01, 1.01, 1.01)
+
+[node name="BonePile8" parent="Scenery" instance=ExtResource("bone_pile")]
+position = Vector3(-12.9, 0, -2.9)
+rotation_degrees = Vector3(0, 69, 0)
+scale = Vector3(1.02, 1.02, 1.02)
+
+[node name="BonePile9" parent="Scenery" instance=ExtResource("bone_pile")]
+position = Vector3(20.9, 0, -6.9)
+rotation_degrees = Vector3(0, 93, 0)
+scale = Vector3(0.96, 0.96, 0.96)
+
+[node name="BonePile10" parent="Scenery" instance=ExtResource("bone_pile")]
+position = Vector3(5, 0, 15)
+rotation_degrees = Vector3(0, 159, 0)
+scale = Vector3(1.03, 1.03, 1.03)
+
+[node name="BonePile11" parent="Scenery" instance=ExtResource("bone_pile")]
+position = Vector3(-5, 0, 5)
+rotation_degrees = Vector3(0, 312, 0)
+scale = Vector3(0.86, 0.86, 0.86)
+
+[node name="BonePile12" parent="Scenery" instance=ExtResource("bone_pile")]
+position = Vector3(12, 0, -4.9)
+rotation_degrees = Vector3(0, 97, 0)
+scale = Vector3(0.84, 0.84, 0.84)
+
+[node name="BonePile13" parent="Scenery" instance=ExtResource("bone_pile")]
+position = Vector3(-12.6, 0, -13.4)
+rotation_degrees = Vector3(0, 322, 0)
+scale = Vector3(1.04, 1.04, 1.04)
+
+[node name="BonePile14" parent="Scenery" instance=ExtResource("bone_pile")]
+position = Vector3(12.6, 0, -13.4)
+rotation_degrees = Vector3(0, 100, 0)
+scale = Vector3(0.97, 0.97, 0.97)
+
+[node name="BonePile15" parent="Scenery" instance=ExtResource("bone_pile")]
+position = Vector3(-12.6, 0, -34.6)
+rotation_degrees = Vector3(0, 198, 0)
+scale = Vector3(1.02, 1.02, 1.02)
+
+[node name="BonePile16" parent="Scenery" instance=ExtResource("bone_pile")]
+position = Vector3(12.6, 0, -34.6)
+rotation_degrees = Vector3(0, 309, 0)
+scale = Vector3(0.82, 0.82, 0.82)
+
+[node name="Brazier1" parent="Scenery" instance=ExtResource("brazier")]
+position = Vector3(-1.3, 0, 33)
+
+[node name="Brazier2" parent="Scenery" instance=ExtResource("brazier")]
+position = Vector3(-14.8, 0, 15.1)
+
+[node name="Brazier3" parent="Scenery" instance=ExtResource("brazier")]
+position = Vector3(21.2, 0, 4.9)
+
+[node name="Brazier4" parent="Scenery" instance=ExtResource("brazier")]
+position = Vector3(1.3, 0, -10.8)
+
+[node name="Brazier5" parent="Scenery" instance=ExtResource("brazier")]
+position = Vector3(-1.2, 0, -3.2)
+
+[node name="Brazier6" parent="Scenery" instance=ExtResource("brazier")]
+position = Vector3(-8, 0, -18)
+
+[node name="Brazier7" parent="Scenery" instance=ExtResource("brazier")]
+position = Vector3(8, 0, -18)
+
+[node name="Brazier8" parent="Scenery" instance=ExtResource("brazier")]
+position = Vector3(-8, 0, -30)
+
+[node name="Brazier9" parent="Scenery" instance=ExtResource("brazier")]
+position = Vector3(8, 0, -30)
+
+[node name="Column1" parent="Scenery" instance=ExtResource("column")]
+position = Vector3(-10, 0, -24)
+
+[node name="Column2" parent="Scenery" instance=ExtResource("column")]
+position = Vector3(10, 0, -24)
+
+[node name="Rest" parent="Scenery" instance=ExtResource("rest_point")]
+position = Vector3(0, 0, 10.4)
+id = &"catacombs_rest"
+
+[node name="SingerPiece" parent="Scenery" instance=ExtResource("demon_piece")]
+position = Vector3(0, 0, -23)
+demon = &"boss_catacombs"
+
+[node name="ChestCatacombs" parent="Scenery" instance=ExtResource("chest")]
+position = Vector3(23.6, 0, 14)
+rotation_degrees = Vector3(0, 180, 0)
+id = &"catacombs_money"
+money = 900
+
+[node name="Items" type="Node3D" parent="."]
+
+[node name="Scythe" parent="Items" instance=ExtResource("ground_item")]
+position = Vector3(-20, 0, 10)
+id = &"catacombs_scythe"
+gear = &"scythe"
+
+[node name="Strength1" parent="Items" instance=ExtResource("ground_item")]
+position = Vector3(24, 0, 9.4)
+id = &"catacombs_strength"
+item = &"strength_potion"
+count = 2
+
+[node name="Stamina1" parent="Items" instance=ExtResource("ground_item")]
+position = Vector3(-4.4, 0, 14)
+id = &"catacombs_stamina"
+item = &"stamina_potion"
+count = 2
+
+[node name="BossArena1" parent="." node_paths=PackedStringArray("piece", "door") instance=ExtResource("boss_arena")]
+position = Vector3(0, 0, -24)
+demon = &"boss_catacombs"
+boss_scene = ExtResource("singer")
+piece = NodePath("../Scenery/SingerPiece")
+door = NodePath("../Passages/ArenaDoor")
+size_m = Vector2(26, 19)
+
+[node name="Enemies" type="Node3D" parent="."]
+
+[node name="EnemySpot1" parent="Enemies" instance=ExtResource("enemy_spot")]
+position = Vector3(-8, 0, 26)
+rotation_degrees = Vector3(0, 90, 0)
+type = 5
+
+[node name="EnemySpot2" parent="Enemies" instance=ExtResource("enemy_spot")]
+position = Vector3(12, 0, 26)
+rotation_degrees = Vector3(0, -90, 0)
+type = 5
+
+[node name="EnemySpot3" parent="Enemies" instance=ExtResource("enemy_spot")]
+position = Vector3(-16, 0, 10.6)
+type = 5
+group = &"west"
+
+[node name="EnemySpot4" parent="Enemies" instance=ExtResource("enemy_spot")]
+position = Vector3(-12, 0, 6)
+rotation_degrees = Vector3(0, 20, 0)
+type = 5
+group = &"west"
+
+[node name="EnemySpot5" parent="Enemies" instance=ExtResource("enemy_spot")]
+position = Vector3(-19.4, 0, 6.8)
+rotation_degrees = Vector3(0, 40, 0)
+type = 5
+group = &"west"
+
+[node name="EnemySpot6" parent="Enemies" instance=ExtResource("enemy_spot")]
+position = Vector3(19.4, 0, 13.4)
+type = 5
+group = &"east"
+
+[node name="EnemySpot7" parent="Enemies" instance=ExtResource("enemy_spot")]
+position = Vector3(20.4, 0, 9.2)
+type = 2
+group = &"east"
+
+[node name="EnemySpot8" parent="Enemies" instance=ExtResource("enemy_spot")]
+position = Vector3(-11.4, 0, -1.7)
+type = 5
+
+[node name="EnemySpot9" parent="Enemies" instance=ExtResource("enemy_spot")]
+position = Vector3(20, 0, -2)
+type = 5
+group = &"south"
+
+[node name="EnemySpot10" parent="Enemies" instance=ExtResource("enemy_spot")]
+position = Vector3(8, 0, -6)
+rotation_degrees = Vector3(0, 90, 0)
+type = 5
+
+[node name="Limits" type="Node3D" parent="."]
+
+[node name="Limit1" parent="Limits" instance=ExtResource("limit")]
+position = Vector3(-2.6, 0, 37.2)
+size_m = Vector3(1, 9, 3.5)
+
+[node name="Limit2" parent="Limits" instance=ExtResource("limit")]
+position = Vector3(2.6, 0, 37.2)
+size_m = Vector3(1, 9, 3.5)
+
+[node name="Limit3" parent="Limits" instance=ExtResource("limit")]
+position = Vector3(0, 0, 39.2)
+size_m = Vector3(6, 9, 1)

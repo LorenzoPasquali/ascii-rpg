@@ -79,7 +79,7 @@ func test_old_files_start_at_10():
 
 func test_strange_attributes_are_limited():
 	var odd := Progress.from_dict({"attributes": {"vigor": -3, "endurance": 1000, "strength": "x", "luck": 40}})
-	assert_eq(odd.attributes, {&"vigor": 10, &"endurance": 50, &"strength": 10, &"dexterity": 10})
+	assert_eq(odd.attributes, {&"vigor": 10, &"endurance": 50, &"strength": 10, &"dexterity": 10, &"voice": 10})
 	assert_eq(Progress.from_dict({"attributes": [1]}).attributes, LevelRules.starting())
 
 

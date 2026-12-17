@@ -1,0 +1,20 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://materials/painted.tres" id="painted"]
+[ext_resource type="ArrayMesh" path="res://world/catacombs/meshes/skull_wall.res" id="mesh"]
+
+[sub_resource type="BoxShape3D" id="s0"]
+size = Vector3(2.1, 2.3, 0.5)
+
+[node name="SkullWall" type="Node3D"]
+
+[node name="Mesh" type="MeshInstance3D" parent="."]
+material_override = ExtResource("painted")
+mesh = ExtResource("mesh")
+
+[node name="Body" type="StaticBody3D" parent="."]
+collision_mask = 0
+
+[node name="Shape0" type="CollisionShape3D" parent="Body"]
+position = Vector3(0, 1.15, 0)
+shape = SubResource("s0")

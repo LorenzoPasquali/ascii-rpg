@@ -44,6 +44,16 @@ const POSES := {
 	&"knight_toll": [
 		{torso = Vector3(-24, 0, 0), right = Vector3(-30, -10, -62), right_elbow = -26.0, left = Vector3(-30, 10, 62), left_elbow = -26.0, blade = Vector2(70, -40), crouch = 0.0, lift = 0.0},
 		{torso = Vector3(34, 0, 0), right = Vector3(26, 0, -54), right_elbow = -14.0, left = Vector3(26, 0, 54), left_elbow = -14.0, blade = Vector2(74, -60), crouch = 0.16, lift = 0.0}],
+	# O cantor: ergue-se, abre o peito e canta; as mãos compridas arranham.
+	&"chant_shout": [
+		{torso = Vector3(-22, 0, 0), right = Vector3(-20, -10, -70), right_elbow = -60.0, left = Vector3(-20, 10, 70), left_elbow = -60.0, blade = Vector2.ZERO, crouch = 0.0, lift = 0.0},
+		{torso = Vector3(30, 0, 0), right = Vector3(34, 0, -60), right_elbow = -10.0, left = Vector3(34, 0, 60), left_elbow = -10.0, blade = Vector2.ZERO, crouch = 0.1, lift = 0.0}],
+	&"chant_lament": [
+		{torso = Vector3(-10, 0, 8), right = Vector3(-70, 50, 0), right_elbow = -110.0, left = Vector3(-70, -50, 0), left_elbow = -110.0, blade = Vector2.ZERO, crouch = 0.0, lift = 0.0},
+		{torso = Vector3(16, 0, -4), right = Vector3(-92, -24, 0), right_elbow = -10.0, left = Vector3(-92, 24, 0), left_elbow = -10.0, blade = Vector2.ZERO, crouch = 0.06, lift = 0.0}],
+	&"chant_hush": [
+		{torso = Vector3(-16, 0, 0), right = Vector3(-168, 0, -18), right_elbow = -30.0, left = Vector3(-168, 0, 18), left_elbow = -30.0, blade = Vector2.ZERO, crouch = 0.0, lift = 0.0},
+		{torso = Vector3(34, 0, 0), right = Vector3(-50, 0, -26), right_elbow = -8.0, left = Vector3(-50, 0, 26), left_elbow = -8.0, blade = Vector2.ZERO, crouch = 0.22, lift = 0.0}],
 	# O demônio do prólogo: tudo sai do braço esquerdo, e o corpo vai atrás.
 	&"arm_slam": [
 		{torso = Vector3(-14, 22, 8), right = Vector3(-20, 0, -40), right_elbow = -20.0, left = Vector3(-168, 6, 14), left_elbow = -46.0, blade = Vector2.ZERO, crouch = 0.0, lift = 0.0},

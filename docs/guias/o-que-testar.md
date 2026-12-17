@@ -69,3 +69,24 @@ http://localhost:8000. Laboratório: `/?lab` ou F4.
 5. **Os ouvidos:** entregar no altar do HUB. **Observar:** a marca `»`
    aparece do lado certo quando alguém vai bater pelas costas? Ajuda ou
    atrapalha a tela?
+
+## Fase 11c — As Catacumbas
+
+1. **Chegar:** no HUB, o portão do sul, à esquerda, agora abre e leva às
+   Catacumbas.
+2. **Esqueletos:** um golpe leve que os mata só os desmonta; em 3 segundos
+   eles voltam, uma vez. Golpe pesado, ou bater nos ossos caídos, acaba com
+   eles. **Observar:** dá para entender a regra sem ninguém explicar?
+3. **Caminho:** a bifurcação do começo leva a duas salas; as duas se juntam
+   embaixo, antes do descanso. A grade ao norte do descanso abre o atalho
+   para a entrada. **Observar:** você se perdeu? Demais ou na medida?
+4. **Foice de osso:** no canto oeste da sala da esquerda. **Observar:** o
+   golpe largo ajuda contra grupos?
+5. **O cantor:** garra de perto, grito que derruba, lamento que persegue
+   (dá para esquivar no fim ou pôr uma coluna no meio) e silêncio, um
+   círculo que deixa você lento e sem poderes: é sair dele. **Observar:** os
+   gestos avisam a tempo? O silêncio é tenso ou só irrita?
+6. **A voz:** entregar no altar do HUB. Magia no `R`; no controle, LT e RT
+   juntos. Escolhe-se na linha "magia" do Esc, e o atributo **Voz** aparece
+   na tela de nível. **Observar:** as três magias têm uso? Qual sobra?
+7. No laboratório, a chuva passou da tecla `R` para a `B`.

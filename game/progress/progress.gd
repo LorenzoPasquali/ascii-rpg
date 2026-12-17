@@ -44,6 +44,8 @@ var worn := GearCatalog.FIRST_WORN.duplicate()
 var belt: Array[StringName] = []
 ## Poder escolhido (ver `PowerCatalog`). Vazio: o primeiro que tiver.
 var power := &""
+## Magia escolhida, do mesmo jeito.
+var spell := &""
 ## A arma da vez em cada mão.
 var in_right: StringName:
 	get: return hands[Fighter.Hand.RIGHT][active[Fighter.Hand.RIGHT]]
@@ -221,6 +223,21 @@ func chosen_power() -> StringName:
 	return open[0] if not open.is_empty() else &""
 
 
+func chosen_spell() -> StringName:
+	var open := PowerCatalog.spells(altars)
+	if spell in open:
+		return spell
+	return open[0] if not open.is_empty() else &""
+
+
+func choose_spell(id: StringName) -> bool:
+	if id not in PowerCatalog.spells(altars):
+		return false
+	spell = id
+	changed.emit()
+	return true
+
+
 func choose_power(id: StringName) -> bool:
 	if id not in PowerCatalog.unlocked(altars):
 		return false
@@ -258,6 +275,7 @@ func to_dict() -> Dictionary:
 		"active": {"right": active[Fighter.Hand.RIGHT], "left": active[Fighter.Hand.LEFT]},
 		"worn": _plain(worn),
 		"power": String(power),
+		"spell": String(spell),
 		"belt": belt.map(func(id: StringName) -> String: return String(id)),
 	}
 
@@ -292,6 +310,7 @@ static func from_dict(data: Dictionary) -> Progress:
 		made.gain(id)
 	made._read_hands(data)
 	made.power = _name(data.get("power"))
+	made.spell = _name(data.get("spell"))
 	var saved_belt := _names(data.get("belt"))
 	if saved_belt.size() == ItemCatalog.FIRST_BELT.size() and saved_belt.all(func(id: StringName) -> bool: return ItemCatalog.find(id) != null):
 		made.belt = saved_belt

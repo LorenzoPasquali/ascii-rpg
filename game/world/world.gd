@@ -11,6 +11,7 @@ const AREAS := {
 	&"main_1_boss": "res://world/areas/main_1_boss.tscn",
 	&"swamp": "res://world/areas/swamp.tscn",
 	&"ruins": "res://world/areas/ruins.tscn",
+	&"catacombs": "res://world/areas/catacombs.tscn",
 	&"lab": "res://lab/lab_area.tscn",
 }
 ## Primeiro se vê o gesto de ajoelhar; depois a tela escurece.

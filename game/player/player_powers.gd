@@ -27,6 +27,24 @@ func struck(power: PowerData) -> void:
 	elif power.id == &"leap":
 		_leaping = power
 		_player.motor.leap(_player.facing, _safe_distance(power.travel_m), power.active_s)
+	elif power.id == &"shout":
+		_shout(power)
+	elif power.id == &"lament":
+		_lament(power)
+	elif power.id == &"hush":
+		HushZone.open(_player, _player.global_position, false)
+
+
+## O grito: todos à frente apanham, e os comuns voam.
+func _shout(power: PowerData) -> void:
+	VoiceBurst.open(_player, _player.facing, power.reach_m, power.arc_deg)
+	_strike_around(power, power.reach_m, power.arc_deg)
+
+
+## O lamento vai atrás de quem está travado na mira, ou do mais perto à frente.
+func _lament(power: PowerData) -> void:
+	var target: Node3D = _player.lock.target if _player.lock.target != null else _nearest(power, 70.0)
+	Lament.open(_player, _player.facing, target, power.damage_for(_player.progress.attributes), power.reach_m, false)
 
 
 ## Caiu do salto: esmaga quem está em volta, uma vez.
@@ -35,6 +53,11 @@ func crush() -> void:
 	_leaping = null
 	if power == null:
 		return
+	_strike_around(power, power.radius_m, 360.0)
+
+
+## Bate uma vez em todos dentro do alcance e do ângulo.
+func _strike_around(power: PowerData, reach: float, arc_deg: float) -> void:
 	var center := _player.global_position
 	for node: Node in _player.get_tree().get_nodes_in_group("lock_target"):
 		var body := node as Node3D
@@ -43,9 +66,11 @@ func crush() -> void:
 		var away := body.global_position - center
 		away.y = 0.0
 		var radius: float = body.data.radius_m if body.get(&"data") != null else 0.3
-		if away.length() - radius > power.radius_m or absf(body.global_position.y - center.y) > 1.5:
+		if away.length() - radius > reach or absf(body.global_position.y - center.y) > 1.5:
 			continue
 		var way := away.normalized() if away.length() > 0.05 else _player.facing
+		if away.length() > radius and rad_to_deg(_player.facing.angle_to(way)) > arc_deg * 0.5:
+			continue
 		var hit := Hit.new(power.damage_for(_player.progress.attributes), way, true, _player)
 		hit.freeze_s = 0.08
 		hit.parryable = false
@@ -106,7 +131,8 @@ func _try_grab(power: PowerData) -> void:
 
 
 ## O mais perto à frente, dentro do alcance.
-func _nearest(power: PowerData) -> Node3D:
+func _nearest(power: PowerData, arc_deg := -1.0) -> Node3D:
+	var wide := arc_deg if arc_deg > 0.0 else power.arc_deg
 	var best: Node3D = null
 	var best_m := power.reach_m
 	for node: Node in _player.get_tree().get_nodes_in_group("lock_target"):
@@ -119,7 +145,7 @@ func _nearest(power: PowerData) -> Node3D:
 		var distance := to.length() - radius
 		if distance > best_m or absf(body.global_position.y - _player.global_position.y) > 1.0:
 			continue
-		if to.length() > 0.05 and rad_to_deg(_player.facing.angle_to(to.normalized())) > power.arc_deg * 0.5 + 15.0:
+		if to.length() > 0.05 and rad_to_deg(_player.facing.angle_to(to.normalized())) > wide * 0.5 + 15.0:
 			continue
 		best = body
 		best_m = distance

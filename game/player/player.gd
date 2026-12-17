@@ -17,7 +17,7 @@ const GAME_ACTIONS: Array[StringName] = [
 	&"move_forward", &"move_back", &"move_left", &"move_right",
 	&"attack_left", &"attack_right", &"attack_left_heavy", &"attack_right_heavy",
 	&"dodge", &"sprint", &"jump", &"use_slot_1", &"use_slot_2", &"interact",
-	&"swap_right", &"swap_left", &"use_power",
+	&"swap_right", &"swap_left", &"use_power", &"use_spell",
 ]
 const ARM_STUMP := preload("res://player/rig/parts/arm_left_stump.tscn")
 const ARM_DEMON := preload("res://player/rig/parts/arm_left_demon.tscn")
@@ -31,8 +31,6 @@ const REST_M := 1.35
 const SINK_M := 0.35
 const ENEMY_MASK := 0b0100
 const FALL_LIMIT_Y := -10.0
-## Os dois ombros valem juntos se o segundo vier até este tempo depois.
-const COMBO_S := 0.12
 const SAFE_EVERY_S := 0.5
 ## Folga antes de desligar a corrida por clique no L3 (evita perder corrida numa mexida rápida).
 const SPRINT_STOP_GRACE_S := 0.22
@@ -88,9 +86,10 @@ var _kept := false
 var _wanted_slot := -1
 ## Troca pedida no meio de um golpe: sai quando ele acabar.
 var _wanted_swap := -1
-## Os dois ombros: há quanto tempo um está apertado, e se os dois já estavam.
-var _shoulder_s := 0.0
-var _shoulders_both := false
+var _shoulders := PadCombo.new()
+var _triggers := PadCombo.new()
+## Dentro do silêncio do chefe: anda devagar, sem poder nem magia.
+var hushed := false
 var _wanted_wait := 0.0
 var _holds_flask := false
 ## As mãos já receberam alguma coisa.
@@ -159,6 +158,8 @@ func _physics_process(delta: float) -> void:
 	_remember_ground(delta)
 	water_steps.advance(global_position, is_on_floor())
 	motor.wading = water_steps.wading
+	hushed = HushZone.holds(self, true)
+	motor.hushed = hushed
 	dust.set_running(motor.running and is_on_floor() and not water_steps.in_water)
 	rig.rotation.y = lerp_angle(rig.rotation.y, atan2(facing.x, facing.z), 1.0 - exp(-TURN_PER_S * delta))
 	rig.position.y = move_toward(rig.position.y, -SINK_M if water_steps.in_water else 0.0, delta)
@@ -536,23 +537,25 @@ func _sweep() -> void:
 		impact.emit(0.65 if fighter.is_heavy() else 0.35)
 
 
-## F, ou os dois ombros do controle juntos (o primeiro golpe que já tinha
-## começado é desfeito: ainda estava no aviso, sem gastar fôlego).
+## Poder (F, ou os dois ombros juntos) e magia (R, ou os dois gatilhos). No
+## controle, o golpe que o primeiro botão já tinha começado é desfeito: ainda
+## estava no aviso, sem gastar fôlego.
 func _read_power(controls: Node, delta: float) -> void:
-	var asked := InputMap.has_action(&"use_power") and Input.is_action_just_pressed(&"use_power")
+	var power := Input.is_action_just_pressed(&"use_power")
+	var spell := Input.is_action_just_pressed(&"use_spell")
 	if controls != null:
-		var left: bool = controls.is_gamepad_binding_pressed(&"attack_left")
-		var right: bool = controls.is_gamepad_binding_pressed(&"attack_right")
-		_shoulder_s = (_shoulder_s + delta) if (left or right) else 0.0
-		if left and right and not _shoulders_both and _shoulder_s <= COMBO_S + delta:
-			asked = true
-			if fighter.state == Fighter.State.WINDUP:
-				fighter.cancel()
-		_shoulders_both = left and right
-	if not asked:
+		var together := func(left: StringName, right: StringName, combo: PadCombo) -> bool:
+			return combo.pressed(controls.is_gamepad_binding_pressed(left), controls.is_gamepad_binding_pressed(right), delta)
+		var power_pad: bool = together.call(&"attack_left", &"attack_right", _shoulders)
+		var spell_pad: bool = together.call(&"attack_left_heavy", &"attack_right_heavy", _triggers)
+		if (power_pad or spell_pad) and fighter.state in [Fighter.State.WINDUP, Fighter.State.CHARGE]:
+			fighter.cancel()
+		power = power or power_pad
+		spell = spell or spell_pad
+	if not power and not spell:
 		return
-	var chosen := PowerCatalog.find(progress.chosen_power())
-	if chosen != null and not _holds_flask and fighter.use_power(chosen):
+	var chosen := PowerCatalog.find(progress.chosen_spell() if spell else progress.chosen_power())
+	if chosen != null and not _holds_flask and not hushed and fighter.use_power(chosen):
 		_input.left.reset()
 		_input.right.reset()
 
